@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import { X, Pencil, Ban, Banknote, Printer } from 'lucide-react'
 import {
+  ClaimTag,
   MoneyLine,
   OrderConfirm,
   StageProgress,
 } from './orderUi'
+import { BUTTON, button } from './buttons'
 import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 
@@ -151,18 +153,14 @@ export default function OrderDrawer({
     popup.print()
   }
 
-  const snapshotTone = isPaid
-    ? 'border-emerald-200 bg-emerald-50/60'
-    : 'border-rose-200 bg-rose-50/70'
-
   return (
-    
-    <div className="fixed inset-0 z-[60] flex flex-col bg-neutral-50">
+    <div className="fixed inset-0 z-[60]">
       <div
         onClick={handleClose}
+        aria-hidden="true"
         className={`
           fixed inset-0 z-40
-          bg-stone-900/35
+          bg-ink-950/40
           transition-opacity duration-200
           ${visible ? 'opacity-100' : 'opacity-0'}
         `}
@@ -170,145 +168,147 @@ export default function OrderDrawer({
 
       <div
         role="dialog"
+        aria-modal="true"
         aria-label={`Order for ${order.customer_name}`}
         className={`
-          fixed z-50
-          bg-white
-          border-l border-stone-200
-          flex flex-col
+          fixed z-50 flex flex-col bg-white
 
-          inset-x-0
-          bottom-0
-          max-h-[92dvh]
-          rounded-t-2xl
+          inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl
 
-          md:inset-y-0
-          md:right-0
-          md:left-auto
-          md:w-[420px]
-          md:max-h-none
-          md:rounded-none
+          md:inset-y-0 md:right-0 md:left-auto md:w-[440px] md:max-h-none md:rounded-none
+          md:border-l md:border-ink-200
 
-          transition-transform
-          duration-200
-          ease-out
-
-          ${
-            visible
-              ? 'translate-y-0 md:translate-x-0'
-              : 'translate-y-full md:translate-x-full'
-          }
+          transition-transform duration-200 ease-out
+          ${visible ? 'translate-y-0 md:translate-x-0' : 'translate-y-full md:translate-x-full'}
         `}
       >
-        <div className="flex justify-center pt-2.5 pb-1 md:hidden">
-          <div className="w-9 h-1 bg-stone-200 rounded-full" />
+        <div className="flex justify-center pt-2.5 md:hidden" aria-hidden="true">
+          <div className="h-1 w-9 rounded-full bg-ink-200" />
         </div>
 
-        <div className="px-5 pt-3 pb-4 md:pt-5">
+        {/* HEADER: tag, customer, close */}
+        <header className="px-5 pt-3 md:pt-6">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-semibold text-stone-900 text-lg truncate leading-tight">
-                {order.customer_name}
-              </p>
-              <p className="text-xs text-stone-500 mt-1">
-                {code ? `Order #${code}` : 'Order'}
-                <span className="mx-1.5 text-stone-300">·</span>
-                {dayjs(order.created_at).format('MMM D, h:mm A')}
-              </p>
-              {order.created_by_email && (
-                <p className="text-xs text-stone-400 mt-0.5 truncate">
-                  Logged by {order.created_by_email}
-                </p>
-              )}
-            </div>
-
+            <ClaimTag code={code} size="lg" />
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close order"
-              className="
-                w-11 h-11 flex items-center justify-center
-                rounded-xl text-stone-600
-                bg-stone-100
-                hover:bg-stone-200
-                active:bg-stone-200
-              "
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-ink-600 hover:bg-ink-100 active:bg-ink-200"
             >
-              <X size={18} />
+              <X size={20} />
             </button>
           </div>
+          <h2 className="mt-4 text-xl font-semibold leading-tight text-ink-900">
+            {order.customer_name}
+          </h2>
+          <p className="mt-1 text-sm text-ink-500">
+            Dropped off {dayjs(order.created_at).format('MMM D, h:mm A')}
+            {order.created_by_email && <> by {order.created_by_email}</>}
+          </p>
+        </header>
 
-          <div className={`mt-4 rounded-xl border px-4 py-3 ${snapshotTone}`}>
-            <MoneyLine total={order.total} paid={isPaid} size="lg" />
-            <div className="mt-2.5">
-              <StageProgress status={order.status} />
-            </div>
+        {/* TOTAL AND PROGRESS */}
+        <div className="mx-5 mt-4 rounded-xl bg-ink-50 px-4 py-3.5">
+          <MoneyLine total={order.total} paid={isPaid} size="lg" />
+          <div className="mt-3">
+            <StageProgress status={order.status} />
           </div>
         </div>
 
-        <div className="h-px bg-stone-100" />
-
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-          <div>
-            <p className="text-xs font-semibold text-stone-500 mb-2">
+        {/* DETAILS */}
+        <div className="mt-4 flex-1 space-y-5 overflow-y-auto border-t border-ink-100 px-5 py-4">
+          <section aria-labelledby="order-items-heading">
+            <h3 id="order-items-heading" className="mb-1 text-sm font-semibold text-ink-900">
               {items.length} {items.length === 1 ? 'item' : 'items'}
-            </p>
-
-            <div className="rounded-xl border border-stone-200 divide-y divide-stone-100 overflow-hidden">
-              {items.length > 0 ? (
-                items.map(item => (
-                  <div
-                    key={item.id}
-                    className="flex justify-between items-center px-3.5 py-3"
-                  >
-                    <div className="min-w-0 pr-4">
-                      <p className="text-sm text-stone-800 truncate">{item.name}</p>
-                      <p className="text-xs text-stone-500 mt-0.5">
-                        ×{item.qty} @ {peso(item.unit)}
+            </h3>
+            {items.length > 0 ? (
+              <ul className="divide-y divide-ink-100">
+                {items.map(item => (
+                  <li key={item.id} className="flex items-baseline justify-between gap-4 py-2.5">
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] text-ink-900">{item.name}</p>
+                      <p className="figure text-xs text-ink-500">
+                        {item.qty} × {peso(item.unit)}
                       </p>
                     </div>
-                    <p className="text-sm font-semibold text-stone-900 shrink-0 tabular-nums">
+                    <p className="figure shrink-0 text-[15px] font-semibold text-ink-900">
                       {peso(item.subtotal)}
                     </p>
-                  </div>
-                ))
-              ) : (
-                <p className="text-sm text-stone-500 px-3.5 py-3">
-                  No items on this order
-                </p>
-              )}
-            </div>
-          </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="py-2 text-sm text-ink-500">This order has no items.</p>
+            )}
+          </section>
 
-          {order.customer_phone && <p className="text-sm text-stone-700">Phone: {order.customer_phone}</p>}
-          {order.pickup_at && <p className="text-sm text-stone-700">Pickup: {formatPickup(order.pickup_at)}</p>}
+          {(order.customer_phone || order.pickup_at) && (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+              {order.customer_phone && (
+                <>
+                  <dt className="text-ink-500">Phone</dt>
+                  <dd className="text-ink-900">
+                    <a href={`tel:${order.customer_phone.replace(/\s/g, '')}`} className="underline decoration-ink-300 underline-offset-2">
+                      {order.customer_phone}
+                    </a>
+                  </dd>
+                </>
+              )}
+              {order.pickup_at && (
+                <>
+                  <dt className="text-ink-500">Pickup</dt>
+                  <dd className="text-ink-900">{formatPickup(order.pickup_at)}</dd>
+                </>
+              )}
+            </dl>
+          )}
+
           {order.notes && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
-              <p className="text-xs font-semibold text-amber-800 mb-1">Note</p>
-              <p className="text-sm text-amber-950 leading-snug">{order.notes}</p>
-            </div>
+            <section className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
+              <h3 className="mb-0.5 text-xs font-semibold text-amber-900">Note</h3>
+              <p className="text-sm leading-snug text-amber-950">{order.notes}</p>
+            </section>
           )}
         </div>
 
-        <div className="border-t border-stone-100 bg-white px-5 py-3">
+        {/* ACTIONS */}
+        <div className="border-t border-ink-200 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {(panelError || actionError) && (
-            <p role="alert" className="mb-2 rounded-lg bg-rose-50 p-2 text-sm text-rose-700">{panelError || actionError}</p>
+            <p role="alert" className="mb-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{panelError || actionError}</p>
           )}
           {panel === 'payment' && (
-            <form className="space-y-2" onSubmit={submitPayment}>
-              <label className="block text-sm font-semibold text-stone-800">
-                Record payment of {peso(paymentUnconfirmed ? pendingPaymentAmount : order.total)}
-                <select
-                  className="mt-1 block h-11 w-full rounded-lg border border-stone-300 px-3"
-                  disabled={updating || paymentUnconfirmed}
-                  required
-                  value={paymentMethod}
-                  onChange={event => setPaymentMethod(event.target.value)}
-                >
-                  <option value="">Choose a payment method</option>
-                  {PAYMENT_METHODS.map(method => <option key={method.value} value={method.value}>{method.label}</option>)}
-                </select>
-              </label>
+            <form className="space-y-3" onSubmit={submitPayment}>
+              <fieldset disabled={updating || paymentUnconfirmed}>
+                <legend className="mb-2 text-sm font-semibold text-ink-900">
+                  Collect <span className="figure">{peso(paymentUnconfirmed ? pendingPaymentAmount : order.total)}</span> by
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {PAYMENT_METHODS.map(method => (
+                    <label
+                      key={method.value}
+                      className={`
+                        flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border text-sm font-semibold
+                        has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
+                        ${paymentMethod === method.value
+                          ? 'border-ink-900 bg-ink-900 text-white'
+                          : 'border-ink-200 bg-white text-ink-800 hover:border-ink-300'}
+                      `}
+                    >
+                      <input
+                        type="radio"
+                        name="payment-method"
+                        value={method.value}
+                        checked={paymentMethod === method.value}
+                        onChange={event => setPaymentMethod(event.target.value)}
+                        required
+                        className="sr-only"
+                      />
+                      {method.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <PanelActions
                 label={paymentUnconfirmed ? 'Retry payment' : 'Record payment'}
                 updating={updating}
@@ -319,11 +319,11 @@ export default function OrderDrawer({
             </form>
           )}
           {panel === 'void' && (
-            <form className="space-y-2" onSubmit={submitVoid}>
-              <label className="block text-sm font-semibold text-stone-800">
-                Reason for voiding
+            <form className="space-y-3" onSubmit={submitVoid}>
+              <label className="block text-sm font-semibold text-ink-900">
+                Why are you voiding this order?
                 <textarea
-                  className="mt-1 block w-full rounded-lg border border-stone-300 p-3"
+                  className="mt-1.5 block w-full rounded-[10px] border border-ink-200 p-3 font-normal focus:border-bluing-500 focus:outline-none"
                   disabled={updating}
                   required
                   maxLength={500}
@@ -333,7 +333,8 @@ export default function OrderDrawer({
                 />
               </label>
               <PanelActions
-                label="Confirm void"
+                label="Void order"
+                tone="danger"
                 updating={updating}
                 submitDisabled={!voidReason.trim()}
                 onCancel={() => showPanel(null)}
@@ -347,41 +348,41 @@ export default function OrderDrawer({
                   type="button"
                   onClick={() => showPanel('payment')}
                   disabled={updating}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-rose-50 px-3 text-sm font-semibold text-rose-700 disabled:opacity-50"
+                  className={`w-full ${button(releaseBlocked || !advance ? 'primary' : 'secondary')}`}
                 >
-                  <Banknote size={17} />
+                  <Banknote size={17} aria-hidden="true" />
                   Take payment
                 </button>
               )}
 
-              {advance && (
+              {advance && !releaseBlocked && (
                 <button
                   type="button"
                   onClick={askAdvance}
-                  disabled={updating || releaseBlocked}
-                  className="min-h-11 w-full rounded-xl bg-teal-600 px-3 text-sm font-semibold text-white disabled:bg-stone-100 disabled:text-stone-400"
+                  disabled={updating}
+                  className={`w-full ${button('primary')}`}
                 >
                   {updating ? 'Saving…' : advance.label}
                 </button>
               )}
-              {releaseBlocked && <p className="text-center text-xs text-stone-600">Take payment before releasing.</p>}
+              {releaseBlocked && <p className="text-center text-xs text-ink-500">Release after payment.</p>}
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-1 pt-1">
                 {order.status !== 'cancelled' && (
-                  <button type="button" onClick={printClaimStub} title="Print claim stub" className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700">
-                    <Printer size={15} />
-                    Print stub
+                  <button type="button" onClick={printClaimStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                    <Printer size={16} aria-hidden="true" />
+                    Print claim stub
                   </button>
                 )}
                 {canChangeOrder && onEdit && (
-                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700 disabled:opacity-50">
-                    <Pencil size={15} />
-                    Edit order
+                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                    <Pencil size={16} aria-hidden="true" />
+                    Edit
                   </button>
                 )}
                 {canChangeOrder && onVoid && (
-                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-rose-50 px-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
-                    <Ban size={15} />
+                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('danger')} bg-transparent`}>
+                    <Ban size={16} aria-hidden="true" />
                     Void
                   </button>
                 )}
@@ -397,11 +398,17 @@ export default function OrderDrawer({
 }
 
 
-function PanelActions({ label, updating, submitDisabled, cancelDisabled, onCancel }) {
+function PanelActions({ label, tone = 'primary', updating, submitDisabled, cancelDisabled, onCancel }) {
   return (
     <div className="flex gap-2">
-      <button type="button" onClick={onCancel} disabled={updating || cancelDisabled} className="min-h-11 flex-1 rounded-xl border px-3 text-sm font-semibold disabled:opacity-50">Cancel</button>
-      <button type="submit" disabled={updating || submitDisabled} className="min-h-11 flex-1 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white disabled:opacity-50">
+      <button type="button" onClick={onCancel} disabled={updating || cancelDisabled} className={`flex-1 ${button('secondary')}`}>
+        Cancel
+      </button>
+      <button
+        type="submit"
+        disabled={updating || submitDisabled}
+        className={`flex-1 ${tone === 'danger' ? `${BUTTON.base} bg-red-600 text-white hover:bg-red-700` : button('primary')}`}
+      >
         {updating ? 'Saving…' : label}
       </button>
     </div>

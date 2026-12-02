@@ -21,26 +21,30 @@ export default function UsersTable() {
     return () => controller.abort()
   }, [])
 
-  if (!result) return <p role="status" className="text-sm text-stone-600">Loading staff…</p>
-  if (result.error) return <p role="alert" className="text-sm text-rose-700">Could not load staff. Refresh to try again.</p>
-  if (!result.data.length) return <p className="text-sm text-stone-600">No staff accounts are available.</p>
+  if (!result) return <p role="status" className="text-sm text-ink-600">Loading staff…</p>
+  if (result.error) return <p role="alert" className="text-sm text-red-700">Could not load staff. Refresh to try again.</p>
+  if (!result.data.length) return <p className="text-sm text-ink-600">No staff accounts are available.</p>
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-ink-200 bg-white">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-stone-200 bg-stone-50 text-stone-600">
+        <thead className="bg-ink-50 text-xs text-ink-500">
           <tr>
-            <th scope="col" className="p-3">Name</th>
-            <th scope="col" className="p-3">Role</th>
-            <th scope="col" className="p-3">Status</th>
+            <th scope="col" className="px-5 py-2.5 font-medium">Name</th>
+            <th scope="col" className="px-5 py-2.5 font-medium">Role</th>
+            <th scope="col" className="px-5 py-2.5 font-medium">Access</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-stone-100">
+        <tbody className="divide-y divide-ink-100">
           {result.data.map(staff => (
             <tr key={staff.user_id}>
-              <td className="p-3 font-medium">{staff.display_name}</td>
-              <td className="p-3">{staff.role === 'manager' ? 'Manager' : 'Cashier'}</td>
-              <td className="p-3">{staff.active ? 'Active' : 'Inactive'}</td>
+              <td className="px-5 py-3.5 text-[15px] font-medium text-ink-900">{staff.display_name}</td>
+              <td className="px-5 py-3.5 text-ink-700">{staff.role === 'manager' ? 'Manager' : 'Cashier'}</td>
+              <td className="px-5 py-3.5">
+                {staff.active
+                  ? <span className="text-ink-700">Can sign in</span>
+                  : <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-500">Turned off</span>}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -42,13 +42,13 @@ export const STAGES = ['pending', 'done', 'released']
 
 export const STAGE_LABEL = {
   pending: 'Pending',
-  done: 'Done',
+  done: 'Ready',
   released: 'Released',
   cancelled: 'Voided',
 }
 
 export const NEXT_ACTION = {
-  pending: { next: 'done', label: 'Mark as done' },
+  pending: { next: 'done', label: 'Mark ready' },
   done: { next: 'released', label: 'Release order' },
   released: null,
 }
@@ -56,8 +56,10 @@ export const NEXT_ACTION = {
 export const ORDER_ROW_GRID =
   'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(132px,0.8fr)_104px_272px]'
 
+const PESO = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' })
+
 export function peso(n) {
-  return `₱${Number(n).toFixed(2)}`
+  return PESO.format(Number(n) || 0)
 }
 
 export function orderCode(order) {
@@ -67,7 +69,7 @@ export function orderCode(order) {
 }
 
 export function formatServices(items) {
-  if (!items || items.length === 0) return '—'
+  if (!items || items.length === 0) return 'No services'
 
   return items
     .map(item =>
@@ -75,7 +77,7 @@ export function formatServices(items) {
         ? `${item.service_name} ×${item.quantity}`
         : item.service_name
     )
-    .join(' · ')
+    .join(', ')
 }
 
 export function isOrderPaid(order) {
@@ -113,7 +115,8 @@ export function useOrderQuickActions({ order, onUpdateStatus }) {
       message:
         advance.next === 'released'
           ? 'Release this order to the customer?'
-          : 'Mark this order as done?',
+          : 'Mark this order ready for pickup?',
+      label: advance.label,
       action: runAdvance,
     })
   }

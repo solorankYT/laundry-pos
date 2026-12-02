@@ -1,41 +1,53 @@
-import { Banknote, CircleCheck } from 'lucide-react'
+import { Banknote, Check } from 'lucide-react'
 import ConfirmModal from '../ui/ConfirmModal'
 import { STAGES, STAGE_LABEL, peso } from './orderData'
 
-export function PaymentStatus({ paid, emphasis = false }) {
+// The yellow paper tag a customer keeps to claim their laundry.
+export function ClaimTag({ code, size = 'md' }) {
+  if (!code) return null
   return (
-    <span
-      className={`
-        inline-flex items-center gap-1
-        rounded-md px-1.5 py-0.5
-        font-semibold uppercase tracking-wide
-        ${emphasis ? 'text-sm' : 'text-[11px]'}
-        ${paid ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}
-      `}
-    >
-      {paid ? <CircleCheck size={emphasis ? 14 : 12} /> : <Banknote size={emphasis ? 14 : 12} />}
-      {paid ? 'Paid' : 'Unpaid'}
+    <span className="claim-tag" data-size={size}>
+      <span className="sr-only">Claim number </span>
+      {code}
     </span>
   )
 }
 
-export function OrderStatus({ status }) {
-  const styles = {
-    pending: 'bg-amber-50 text-amber-800',
-    done: 'bg-sky-50 text-sky-800',
-    released: 'bg-emerald-50 text-emerald-800',
-    cancelled: 'bg-stone-100 text-stone-600',
+// Unpaid needs action, so it stands out. Paid is quiet.
+export function PaymentStatus({ paid, emphasis = false }) {
+  if (paid) {
+    return (
+      <span className={`inline-flex items-center gap-1 font-medium text-ink-500 ${emphasis ? 'text-sm' : 'text-xs'}`}>
+        <Check size={emphasis ? 15 : 13} strokeWidth={2.5} aria-hidden="true" />
+        Paid
+      </span>
+    )
   }
-
   return (
     <span
       className={`
-        inline-flex items-center
-        rounded-md px-1.5 py-0.5
-        text-[11px] font-semibold
-        ${styles[status] ?? 'bg-stone-100 text-stone-600'}
+        inline-flex items-center gap-1 rounded-full bg-red-50 font-semibold text-red-700
+        ${emphasis ? 'px-2.5 py-0.5 text-sm' : 'px-2 py-0.5 text-xs'}
       `}
     >
+      <Banknote size={emphasis ? 15 : 13} aria-hidden="true" />
+      Unpaid
+    </span>
+  )
+}
+
+const STATUS_STYLE = {
+  pending: { dot: 'bg-amber-500', text: 'text-amber-900', bg: 'bg-amber-50' },
+  done: { dot: 'bg-green-600', text: 'text-green-800', bg: 'bg-green-50' },
+  released: { dot: 'bg-ink-400', text: 'text-ink-600', bg: 'bg-ink-100' },
+  cancelled: { dot: 'bg-ink-400', text: 'text-ink-500 line-through decoration-ink-400', bg: 'bg-ink-100' },
+}
+
+export function OrderStatus({ status }) {
+  const style = STATUS_STYLE[status] ?? STATUS_STYLE.released
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${style.bg} ${style.text}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
       {STAGE_LABEL[status] ?? status}
     </span>
   )
@@ -45,10 +57,10 @@ export function MoneyLine({ total, paid, size = 'md' }) {
   if (size === 'sm') {
     return (
       <div className="min-w-0">
-        <p className="text-base font-semibold text-stone-900 tabular-nums leading-tight">
+        <p className="figure text-lg font-bold leading-tight text-ink-900">
           {peso(total)}
         </p>
-        <div className="mt-1">
+        <div className="mt-0.5">
           <PaymentStatus paid={paid} />
         </div>
       </div>
@@ -57,12 +69,12 @@ export function MoneyLine({ total, paid, size = 'md' }) {
 
   const amountClass =
     size === 'lg'
-      ? 'text-[28px] leading-none font-semibold'
-      : 'text-xl leading-tight font-semibold'
+      ? 'text-[34px] leading-none font-bold'
+      : 'text-[22px] leading-tight font-bold'
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
-      <span className={`${amountClass} text-stone-900 tabular-nums`}>
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+      <span className={`figure ${amountClass} text-ink-900`}>
         {peso(total)}
       </span>
       <PaymentStatus paid={paid} emphasis />
@@ -70,37 +82,30 @@ export function MoneyLine({ total, paid, size = 'md' }) {
   )
 }
 
+// The order's path: Pending, then Ready, then Released.
 export function StageProgress({ status }) {
   if (status === 'cancelled') return <OrderStatus status={status} />
 
   const stageIndex = STAGES.indexOf(status)
 
   return (
-    <p className="text-xs text-stone-500">
+    <ol className="flex items-center gap-1.5 text-xs" aria-label="Order progress">
       {STAGES.map((stage, i) => {
-        const current = i === stageIndex
-        const passed = i < stageIndex
-
+        const reached = i <= stageIndex
         return (
-          <span key={stage}>
+          <li key={stage} className="flex items-center gap-1.5" aria-current={i === stageIndex ? 'step' : undefined}>
+            {i > 0 && <span className={`h-px w-4 ${reached ? 'bg-ink-700' : 'bg-ink-300'}`} aria-hidden="true" />}
             <span
-              className={
-                current
-                  ? 'font-semibold text-stone-900'
-                  : passed
-                    ? 'text-stone-500'
-                    : 'text-stone-300'
-              }
-            >
+              className={`h-2 w-2 rounded-full ${reached ? 'bg-ink-800' : 'border border-ink-300 bg-white'}`}
+              aria-hidden="true"
+            />
+            <span className={i === stageIndex ? 'font-semibold text-ink-900' : reached ? 'text-ink-600' : 'text-ink-400'}>
               {STAGE_LABEL[stage]}
             </span>
-            {i < STAGES.length - 1 && (
-              <span className="mx-1 text-stone-300">→</span>
-            )}
-          </span>
+          </li>
         )
       })}
-    </p>
+    </ol>
   )
 }
 
@@ -111,6 +116,7 @@ export function OrderConfirm({ confirm, onCancel }) {
     <ConfirmModal
       isOpen={true}
       message={confirm.message}
+      confirmLabel={confirm.label}
       onConfirm={confirm.action}
       onCancel={onCancel}
     />

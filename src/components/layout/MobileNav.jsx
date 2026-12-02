@@ -15,13 +15,13 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-stone-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-xl">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-ink-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-xl">
           {items.map(({ path, label, icon }) => (
             <NavLink
               key={path}
               to={path}
               className={({ isActive }) =>
-                `${ITEM_CLASS} ${isActive ? 'bg-blue-50 text-blue-700' : 'text-stone-600'}`
+                `${ITEM_CLASS} ${isActive ? 'bg-ink-100 text-ink-900' : 'text-ink-500'}`
               }
             >
               {createElement(icon, { size: 18, 'aria-hidden': true })}
@@ -33,7 +33,7 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
             onClick={() => setAccountOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={accountOpen}
-            className={`${ITEM_CLASS} ${accountOpen ? 'bg-blue-50 text-blue-700' : 'text-stone-600'}`}
+            className={`${ITEM_CLASS} ${accountOpen ? 'bg-ink-100 text-ink-900' : 'text-ink-500'}`}
           >
             <CircleUserRound size={18} aria-hidden="true" />
             <span className="max-w-full truncate text-[10px] font-semibold leading-none">Account</span>
@@ -43,7 +43,7 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
           type="button"
           onClick={() => navigate('/orders?action=new')}
           aria-label="Add order"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-blue-600 text-white shadow-lg"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-bluing-600 text-white shadow-lg"
         >
           <Plus size={24} aria-hidden="true" />
         </button>
@@ -83,17 +83,17 @@ function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="account-sheet-title" className="truncate text-base font-semibold text-stone-900">
+            <h2 id="account-sheet-title" className="truncate text-base font-semibold text-ink-900">
               {shopName || 'Account'}
             </h2>
-            {email && <p className="truncate text-sm text-stone-500">{email}</p>}
+            {email && <p className="truncate text-sm text-ink-500">{email}</p>}
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-stone-100 text-stone-600"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-600"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -102,16 +102,16 @@ function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
           <Link
             to="/change-password"
             onClick={onClose}
-            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-stone-800 hover:bg-stone-100"
+            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-800 hover:bg-ink-100"
           >
-            <KeyRound size={18} aria-hidden="true" className="text-stone-500" />
+            <KeyRound size={18} aria-hidden="true" className="text-ink-500" />
             Change password
           </Link>
           <button
             type="button"
             onClick={onSignOut}
             disabled={signingOut}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
           >
             <LogOut size={18} aria-hidden="true" />
             {signingOut ? 'Signing out…' : 'Sign out'}

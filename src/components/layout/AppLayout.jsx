@@ -57,17 +57,17 @@ export default function AppLayout() {
   )
 
   return (
-    <div className="min-h-screen bg-stone-50 flex">
+    <div className="min-h-screen bg-linen flex">
 
       {/* SIDEBAR */}
-      <aside className="hidden md:flex flex-col shrink-0 md:w-[72px] lg:w-60 h-screen sticky top-0 bg-white border-r border-stone-200 px-3 py-4">
+      <aside className="hidden md:flex flex-col shrink-0 md:w-[72px] lg:w-60 h-screen sticky top-0 bg-white border-r border-ink-200 px-3 py-4">
 
         <div className="mb-6 flex h-10 items-center gap-2.5 px-1.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-sm font-semibold text-white" aria-hidden="true">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-bold text-white" aria-hidden="true">
             {(shop?.name?.trim()?.[0] || 'L').toUpperCase()}
           </span>
 
-          <span className="hidden lg:block truncate text-[15px] font-semibold text-stone-900">
+          <span className="hidden lg:block truncate text-[15px] font-semibold text-ink-900">
             {shop?.name || 'Laundry POS'}
           </span>
         </div>
@@ -80,10 +80,10 @@ export default function AppLayout() {
               title={label}
               aria-label={label}
               className={({ isActive }) =>
-                `flex h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-colors md:justify-center lg:justify-start ${
+                `flex h-11 items-center gap-3 rounded-[10px] px-3.5 text-sm transition-colors md:justify-center lg:justify-start ${
                   isActive
-                    ? 'bg-teal-50 text-teal-700'
-                    : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'
+                    ? 'bg-ink-100 font-semibold text-ink-900'
+                    : 'font-medium text-ink-500 hover:bg-ink-50 hover:text-ink-900'
                 }`
               }
             >
@@ -96,8 +96,8 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-stone-100 pt-3">
-          <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-stone-400">
+        <div className="mt-auto border-t border-ink-100 pt-3">
+          <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-ink-400">
             {user?.email}
           </p>
 
@@ -105,7 +105,7 @@ export default function AppLayout() {
             to="/change-password"
             title="Change password"
             aria-label="Change password"
-            className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 md:justify-center lg:justify-start"
+            className={({ isActive }) => `flex h-11 w-full items-center gap-3 rounded-[10px] px-3.5 text-sm transition-colors md:justify-center lg:justify-start ${isActive ? 'bg-ink-100 font-semibold text-ink-900' : 'font-medium text-ink-500 hover:bg-ink-50 hover:text-ink-900'}`}
           >
             <FiKey size={18} className="shrink-0" aria-hidden="true" />
 
@@ -118,14 +118,14 @@ export default function AppLayout() {
             type="button"
             onClick={handleSignOut}
             disabled={signingOut}
-            title="Logout"
-            aria-label="Logout"
-            className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-stone-500 transition-colors hover:bg-rose-50 hover:text-rose-600 md:justify-center lg:justify-start"
+            title="Sign out"
+            aria-label="Sign out"
+            className="flex h-11 w-full items-center gap-3 rounded-[10px] px-3.5 text-sm font-medium text-ink-500 transition-colors hover:bg-red-50 hover:text-red-700 md:justify-center lg:justify-start disabled:opacity-50"
           >
-            <FiLogOut size={18} className="shrink-0" />
+            <FiLogOut size={18} className="shrink-0" aria-hidden="true" />
 
             <span className="hidden lg:inline">
-              Logout
+              {signingOut ? 'Signing out…' : 'Sign out'}
             </span>
           </button>
         </div>
@@ -140,7 +140,7 @@ export default function AppLayout() {
         )}
         {/* PAGE CONTENT */}
         <main className="flex-1 overflow-y-auto flex flex-col">
-          {signOutError && <p className="bg-rose-50 px-4 py-2 text-sm text-rose-800" role="alert">{signOutError}</p>}
+          {signOutError && <p className="bg-red-50 px-4 py-2 text-sm text-red-800" role="alert">{signOutError}</p>}
           <div className="flex-1">
             <Outlet />
           </div>

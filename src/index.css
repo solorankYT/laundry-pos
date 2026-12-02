@@ -1,12 +1,51 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+  Laundry POS design tokens.
+  Linen: cool crisp-white surfaces. Ink: navy text and lines.
+  Bluing: the action colour, named after the ultramarine rinse that whitens laundry.
+  Tag: the yellow of paper claim tags; used only on claim numbers.
+*/
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --color-linen: #f5f6f9;
+  --color-tag: #ffd84d;
+  --color-tag-edge: #e6b800;
+  --color-tag-ink: #3d2e00;
+
+  --color-ink-50: #f5f6f9;
+  --color-ink-100: #eceef3;
+  --color-ink-200: #dcdfe7;
+  --color-ink-300: #c3c7d3;
+  --color-ink-400: #9297a9;
+  --color-ink-500: #6b7086;
+  --color-ink-600: #4f546a;
+  --color-ink-700: #3b3f54;
+  --color-ink-800: #282b3d;
+  --color-ink-900: #1b1d2e;
+  --color-ink-950: #11131f;
+
+  --color-bluing-50: #eff0fe;
+  --color-bluing-100: #e0e2fc;
+  --color-bluing-200: #c4c7f8;
+  --color-bluing-300: #9ea2f1;
+  --color-bluing-400: #7479e6;
+  --color-bluing-500: #4f53d6;
+  --color-bluing-600: #3a3cc0;
+  --color-bluing-700: #2f30a0;
+  --color-bluing-800: #282a80;
+  --color-bluing-900: #232564;
+  --color-bluing-950: #16173d;
+}
 
 /* The POS is designed for a light counter screen. */
 :root {
   color-scheme: light;
-  font-family: 'Geist Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -17,10 +56,57 @@
 body {
   margin: 0;
   min-width: 320px;
-  background: #fafaf9;
-  color: #1c1917;
+  background: var(--color-linen);
+  color: var(--color-ink-900);
 }
 
 #root {
   min-height: 100dvh;
 }
+
+/* Visible keyboard focus everywhere, in the action colour. */
+:where(a, button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-bluing-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Money and counts: condensed, tabular figures so columns of totals line up. */
+@utility figure {
+  font-stretch: 84%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/*
+  The claim tag: the paper tag a customer keeps to pick up their laundry.
+  The punched hole is a real cut-out (mask), so it shows whatever is behind the tag.
+*/
+.claim-tag {
+  --hole: 3px;
+  --hole-x: 8px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: var(--color-tag);
+  color: var(--color-tag-ink);
+  font-weight: 800;
+  font-stretch: 68%;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  border-radius: 5px 7px 7px 5px;
+  box-shadow: inset 0 -2px 0 rgb(61 46 0 / 0.12);
+  -webkit-mask: radial-gradient(circle at var(--hole-x) 50%, transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+  mask: radial-gradient(circle at var(--hole-x) 50%, transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+  white-space: nowrap;
+}
+.claim-tag[data-size='sm'] { --hole: 2.5px; --hole-x: 7px; height: 1.625rem; padding: 0 0.5rem 0 1rem; font-size: 0.9375rem; }
+.claim-tag[data-size='md'] { height: 2.125rem; padding: 0 0.625rem 0 1.25rem; font-size: 1.25rem; }
+.claim-tag[data-size='lg'] { --hole: 4px; --hole-x: 11px; height: 3rem; padding: 0 0.875rem 0 1.75rem; font-size: 1.875rem; }

@@ -2,10 +2,12 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { Banknote } from 'lucide-react'
 import {
+  ClaimTag,
   MoneyLine,
   OrderConfirm,
   OrderStatus,
 } from './orderUi'
+import { button } from './buttons'
 import { ORDER_ROW_GRID, activateOnEnter, formatServices, orderCode, useOrderQuickActions } from './orderData'
 
 dayjs.extend(relativeTime)
@@ -31,7 +33,7 @@ export default function OrderRow({
   })
 
   const servicesSummary = formatServices(order.order_items)
-  const code = orderCode(order)
+  const closed = ['released', 'cancelled'].includes(order.status)
 
   return (
     <>
@@ -40,54 +42,32 @@ export default function OrderRow({
         tabIndex={0}
         onClick={onClick}
         onKeyDown={activateOnEnter(onClick)}
+        aria-label={`Open order for ${order.customer_name}`}
         className={`
           grid ${ORDER_ROW_GRID}
-          px-4 py-3
-          text-sm
-          border-t border-blue-100
-          items-center
-          cursor-pointer
-          text-left
-          transition-colors
-
-          ${
-            isActive
-              ? 'bg-blue-50/70'
-              : 'hover:bg-blue-50/40 active:bg-blue-50/60'
-          }
+          items-center gap-x-4 border-t border-ink-100 px-5 py-3.5
+          text-left text-sm cursor-pointer transition-colors
+          ${isActive ? 'bg-bluing-50' : 'hover:bg-ink-50'}
         `}
       >
-        {/* CUSTOMER */}
-        <div className="min-w-0 pr-3">
-          <p className="font-semibold text-slate-900 truncate">
-            {order.customer_name}
-          </p>
-
-          <p className="text-xs text-slate-500 mt-0.5">
-            {code ? `#${code}` : 'Order'}
-
-            <span className="mx-1 text-slate-300">
-              ·
-            </span>
-
-            {dayjs(order.created_at).fromNow()}
-          </p>
+        {/* CLAIM + CUSTOMER */}
+        <div className="flex min-w-0 items-center gap-3">
+          <ClaimTag code={orderCode(order)} size="sm" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-ink-900">{order.customer_name}</p>
+            <time dateTime={order.created_at} className="text-xs text-ink-400">
+              {dayjs(order.created_at).fromNow()}
+            </time>
+          </div>
         </div>
 
         {/* SERVICES */}
-        <div
-          className="text-slate-600 text-[13px] truncate pr-4"
-          title={servicesSummary}
-        >
+        <p className="truncate text-[13px] text-ink-600" title={servicesSummary}>
           {servicesSummary}
-        </div>
+        </p>
 
         {/* TOTAL */}
-        <MoneyLine
-          total={order.total}
-          paid={isPaid}
-          size="sm"
-        />
+        <MoneyLine total={order.total} paid={isPaid} size="sm" />
 
         {/* STATUS */}
         <div>
@@ -100,34 +80,29 @@ export default function OrderRow({
           onClick={e => e.stopPropagation()}
           onKeyDown={e => e.stopPropagation()}
         >
-          {['released', 'cancelled'].includes(order.status) ? (
-            <span className="text-xs font-medium text-slate-400 pr-1">
-              {order.status === 'released' ? 'Released' : 'Voided'}
-            </span>
-          ) : (
+          {closed ? null : (
             <>
               {!isPaid && (
-                <ActionBtn
-                  label={updating ? 'Saving…' : 'Take payment'}
-                  icon={Banknote}
-                  disabled={updating}
-                  tone="pay"
+                <button
+                  type="button"
                   onClick={onOpenPayment}
-                />
+                  disabled={updating}
+                  className={`min-h-10 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
+                >
+                  <Banknote size={15} aria-hidden="true" />
+                  {updating ? 'Saving…' : 'Take payment'}
+                </button>
               )}
 
-              {advance && (
-                <ActionBtn
-                  label={updating ? 'Saving…' : advance.label}
-                  disabled={updating || releaseBlocked}
-                  title={
-                    releaseBlocked
-                      ? 'Payment required before release'
-                      : undefined
-                  }
-                  tone={releaseBlocked ? 'blocked' : 'primary'}
+              {advance && !releaseBlocked && (
+                <button
+                  type="button"
                   onClick={askAdvance}
-                />
+                  disabled={updating}
+                  className={`min-h-10 ${button('primary')}`}
+                >
+                  {updating ? 'Saving…' : advance.label}
+                </button>
               )}
             </>
           )}
@@ -139,72 +114,5 @@ export default function OrderRow({
         onCancel={() => setConfirm(null)}
       />
     </>
-  )
-}
-
-function ActionBtn({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  title,
-  tone,
-}) {
-  const tones = {
-    pay: `
-      bg-rose-50
-      text-rose-600
-      border border-rose-100
-      hover:bg-rose-100
-    `,
-
-    primary: `
-      bg-blue-600
-      text-white
-      hover:bg-blue-700
-      active:bg-blue-700
-    `,
-
-    blocked: `
-      bg-slate-100
-      text-slate-400
-      border border-slate-200
-      cursor-not-allowed
-    `,
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className={`
-        inline-flex
-        items-center
-        justify-center
-        gap-1.5
-        h-10
-        px-3
-        rounded-lg
-        text-[13px]
-        font-semibold
-        whitespace-nowrap
-        transition-colors
-
-        focus:outline-none
-        focus-visible:ring-2
-        focus-visible:ring-blue-500
-        focus-visible:ring-offset-1
-
-        disabled:opacity-50
-        disabled:cursor-not-allowed
-
-        ${tones[tone]}
-      `}
-    >
-      {Icon ? <Icon size={15} /> : null}
-      {label}
-    </button>
   )
 }

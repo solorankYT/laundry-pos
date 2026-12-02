@@ -9,7 +9,7 @@ export default function Sidebar({ isOpen, activePage }) {
 
   return (
    <aside
-        className={`bg-gray-900 text-white w-64 p-4 h-screen fixed md:static transition-transform z-50 justify-end
+        className={`bg-ink-900 text-white w-64 p-4 h-screen fixed md:static transition-transform z-50 justify-end
             ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
         >
       <h1 className="text-2xl font-bold mb-6">Laundry POS</h1>
@@ -19,7 +19,7 @@ export default function Sidebar({ isOpen, activePage }) {
             key={link.name}
             href={link.href}
             className={`flex items-center gap-3 p-3 rounded-lg text-sm transition 
-              ${activePage === link.name ? 'bg-blue-600 font-semibold' : 'hover:bg-gray-800'}`}
+              ${activePage === link.name ? 'bg-bluing-600 font-semibold' : 'hover:bg-ink-800'}`}
           >
             <span className="text-lg">{link.icon}</span>
             <span>{link.name}</span>
@@ -28,7 +28,7 @@ export default function Sidebar({ isOpen, activePage }) {
       </nav>
 
       {/* Logout */}
-      <button className="mt-auto flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 text-sm transition">
+      <button className="mt-auto flex items-center gap-3 p-3 rounded-lg hover:bg-ink-800 text-sm transition">
         <FiLogOut /> Logout
       </button>
     </aside>

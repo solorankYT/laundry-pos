@@ -28,23 +28,23 @@ export default function ForgotPassword() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <section className="bg-white p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="mb-2 text-center text-2xl font-bold">Forgot password</h1>
+    <main className="min-h-dvh flex items-center justify-center bg-linen p-4">
+      <section className="w-full max-w-sm rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
+        <h1 className="mb-2 text-2xl font-bold text-ink-900">Forgot password</h1>
         {sent ? (
-          <p role="status" className="text-sm text-stone-600">
+          <p role="status" className="text-sm text-ink-600">
             If {email.trim()} has a staff account, a password reset link is on its way. Open it on this
             device to choose a new password. If nothing arrives in a few minutes, check your spam folder
             or ask your shop manager.
           </p>
         ) : (
           <>
-            <p className="mb-6 text-sm text-stone-600">
+            <p className="mb-6 text-sm text-ink-600">
               Enter your sign-in email and we will send you a link to choose a new password.
             </p>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="reset-email" className="block text-sm font-medium text-gray-700">Email</label>
+                <label htmlFor="reset-email" className="block text-sm font-medium text-ink-800">Email</label>
                 <input
                   id="reset-email"
                   type="email"
@@ -53,21 +53,21 @@ export default function ForgotPassword() {
                   onChange={e => setEmail(e.target.value)}
                   required
                   autoFocus
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                  className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
                 />
               </div>
-              {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
+              {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <button
                 type="submit"
                 disabled={sending}
-                className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                className="flex min-h-12 w-full items-center justify-center rounded-[10px] bg-bluing-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800 disabled:opacity-50"
               >
-                {sending ? 'Sending...' : 'Send reset link'}
+                {sending ? 'Sending…' : 'Send reset link'}
               </button>
             </form>
           </>
         )}
-        <Link to="/login" className="mt-4 block text-center text-sm text-stone-600 underline">
+        <Link to="/login" className="mt-4 block text-sm font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
           Back to sign in
         </Link>
       </section>

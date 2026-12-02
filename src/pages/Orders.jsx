@@ -7,6 +7,7 @@ import OrderCard from '../components/orders/OrderCard'
 import OrderDrawer from '../components/orders/OrderDrawer'
 import NewOrderForm from '../components/orders/NewOrderForm'
 import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
+import { button } from '../components/orders/buttons'
 import { useSearchParams } from 'react-router-dom'
 import {
   Search,
@@ -18,7 +19,7 @@ import {
 
 const TABS = [
   { key: 'pending', label: 'Pending' },
-  { key: 'done', label: 'Done' },
+  { key: 'done', label: 'Ready' },
   { key: 'released', label: 'Released' },
   { key: 'cancelled', label: 'Voided' },
   { key: 'all', label: 'All' },
@@ -195,46 +196,46 @@ export default function Orders() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] bg-blue-50/50 md:h-dvh">
+    <div className="flex h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] bg-linen md:h-dvh">
 
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+        <h1 className="sr-only">Orders</h1>
 
         {/* SEARCH + NEW ORDER */}
-        <div className="bg-white border-b border-blue-100 px-4 py-3 flex items-center gap-3">
+        <div className="bg-white px-4 pt-3 pb-2 flex items-center gap-3 md:px-6 md:pt-4">
 
           <div className="flex-1 relative">
 
             <Search
-              size={16}
+              size={17}
               className="
-                absolute left-3 top-1/2 -translate-y-1/2
-                text-slate-400
+                absolute left-3.5 top-1/2 -translate-y-1/2
+                text-ink-400
                 pointer-events-none
               "
             />
 
             <input
               ref={searchRef}
-              type="text"
+              type="search"
               placeholder="Search name, claim #, or phone"
               aria-label="Search orders across all statuses"
               maxLength={120}
               value={search}
               onChange={e => handleSearch(e.target.value)}
               className="
-                w-full h-10
-                pl-9 pr-9
-                rounded-lg
-                border border-blue-100
-                bg-blue-50/40
-                text-sm text-slate-900
-                placeholder:text-slate-400
+                w-full h-11
+                pl-10 pr-10
+                rounded-[10px]
+                border border-ink-200
+                bg-ink-50
+                text-[15px] text-ink-900
+                placeholder:text-ink-400
                 focus:outline-none
                 focus:bg-white
-                focus:border-blue-400
-                focus:ring-2
-                focus:ring-blue-100
-                transition
+                focus:border-bluing-500
+                [&::-webkit-search-cancel-button]:hidden
+                transition-colors
               "
             />
 
@@ -248,16 +249,16 @@ export default function Orders() {
                 aria-label="Clear search"
                 className="
                   absolute right-2.5 top-1/2 -translate-y-1/2
-                  w-5 h-5
+                  w-7 h-7
                   flex items-center justify-center
                   rounded-full
-                  text-slate-400
-                  hover:bg-blue-50
-                  hover:text-slate-600
-                  transition
+                  text-ink-500
+                  hover:bg-ink-200
+                  hover:text-ink-800
+                  transition-colors
                 "
               >
-                <X size={13} />
+                <X size={15} />
               </button>
             )}
 
@@ -267,20 +268,20 @@ export default function Orders() {
             type="button"
             onClick={handleNewOrder}
             className="
-              hidden md:flex
+              hidden md:inline-flex
               items-center gap-1.5
               shrink-0
-              h-10 px-4
-              rounded-lg
+              h-11 px-4
+              rounded-[10px]
               text-sm font-semibold
-              bg-blue-600 text-white
-              hover:bg-blue-700
-              active:scale-[0.98]
-              transition
+              bg-bluing-600 text-white
+              hover:bg-bluing-700
+              active:bg-bluing-800
+              transition-colors
             "
           >
-            <Plus size={16} />
-            New Order
+            <Plus size={17} aria-hidden="true" />
+            New order
           </button>
 
         </div>
@@ -288,11 +289,11 @@ export default function Orders() {
         {/* FILTER TABS */}
         <div className="
           bg-white
-          border-b border-blue-100
-          px-4 py-2.5
-          flex gap-1.5
+          border-b border-ink-200
+          px-2 md:px-4
+          flex
           overflow-x-auto
-        ">
+        " role="group" aria-label="Filter orders by status">
           {TABS.map(tab => {
             const isActive = !search.trim() && filter === tab.key
 
@@ -307,33 +308,31 @@ export default function Orders() {
                 }}
                 aria-pressed={isActive}
                 className={`
-                  shrink-0
-                  flex items-center gap-1.5
-                  h-9 px-3.5
-                  rounded-full
-                  text-sm font-medium
+                  relative shrink-0
+                  h-11 px-3
+                  text-sm
                   transition-colors
+                  after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
 
                   ${
                     isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-50 text-slate-500 hover:bg-blue-100 hover:text-slate-700'
+                      ? 'font-semibold text-ink-900 after:bg-ink-900'
+                      : 'font-medium text-ink-500 hover:text-ink-800 after:bg-transparent'
                   }
                 `}
               >
                 {tab.label}
-
               </button>
             )
           })}
         </div>
 
         {search.trim() && (
-          <p className="px-4 py-2 text-xs text-slate-600">Searching all order statuses</p>
+          <p className="px-4 py-2 text-xs text-ink-600 md:px-6">Searching every status</p>
         )}
 
         {actionError && !selectedOrder && (
-          <p role="alert" className="mx-4 my-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</p>
+          <p role="alert" className="mx-4 my-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 md:mx-6">{actionError}</p>
         )}
 
         {/* ORDER LIST */}
@@ -351,8 +350,8 @@ export default function Orders() {
                 hidden xl:block
                 bg-white
                 rounded-xl
-                border border-blue-100
-                mx-4 mt-4
+                border border-ink-200
+                mx-6 my-5
                 overflow-hidden
               ">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -361,7 +360,7 @@ export default function Orders() {
               </div>
 
               {/* Mobile skeleton */}
-              <div className="xl:hidden grid gap-2.5 px-3 pt-3 pb-4 md:grid-cols-2 md:gap-3 md:px-4 md:pt-4">
+              <div className="xl:hidden grid gap-3 px-3 pt-3 pb-4 md:grid-cols-2 md:px-6 md:pt-5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
@@ -388,28 +387,25 @@ export default function Orders() {
                 hidden xl:block
                 bg-white
                 rounded-xl
-                border border-blue-100
-                mx-4 mt-4
+                border border-ink-200
+                mx-6 my-5
                 overflow-hidden
-                shadow-sm
               ">
 
                 <div className={`
                   grid ${ORDER_ROW_GRID}
-                  text-[11px]
-                  font-semibold
-                  text-slate-500
-                  uppercase
-                  tracking-wide
-                  px-4 py-2.5
-                  border-b border-blue-100
-                  bg-blue-50/50
+                  gap-x-4
+                  text-xs
+                  font-medium
+                  text-ink-500
+                  px-5 py-2.5
+                  bg-ink-50
                 `}>
-                  <span>Customer</span>
+                  <span>Claim and customer</span>
                   <span>Services</span>
-                  <span>Total / payment</span>
+                  <span>Total</span>
                   <span>Status</span>
-                  <span className="text-right">Actions</span>
+                  <span className="sr-only">Actions</span>
                 </div>
 
                 {orders.map(order => (
@@ -429,14 +425,13 @@ export default function Orders() {
               <div className="
                 xl:hidden
                 grid
-                gap-2.5
+                gap-3
                 px-3
                 pt-3
                 pb-4
                 md:grid-cols-2
-                md:gap-3
-                md:px-4
-                md:pt-4
+                md:px-6
+                md:pt-5
               ">
                 {orders.map(order => (
                   <OrderCard
@@ -455,7 +450,7 @@ export default function Orders() {
         </div>
 
         {!loading && !loadError && (page > 0 || hasMore) && (
-          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-blue-100 bg-white px-4 py-3 text-sm">
+          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-bluing-100 bg-white px-4 py-3 text-sm">
             <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className="rounded border px-3 py-2 disabled:opacity-40">Previous</button>
             <span>Page {page + 1}</span>
             <button type="button" disabled={!hasMore} onClick={() => setPage(value => value + 1)} className="rounded border px-3 py-2 disabled:opacity-40">Next</button>
@@ -494,145 +489,70 @@ export default function Orders() {
 
 function SkeletonCard() {
   return (
-    <div className="
-      bg-white
-      rounded-xl
-      border border-blue-100
-      p-4
-      animate-pulse
-      space-y-3
-    ">
-      <div className="flex justify-between items-start">
-        <div className="space-y-1.5">
-          <div className="h-3.5 w-28 bg-slate-200 rounded" />
-          <div className="h-3 w-24 bg-slate-100 rounded" />
-        </div>
-
-        <div className="h-5 w-14 bg-blue-50 rounded-md" />
+    <div className="rounded-xl border border-ink-200 bg-white p-4 animate-pulse space-y-3" aria-hidden="true">
+      <div className="flex items-center justify-between">
+        <div className="h-6 w-16 rounded-md bg-tag/40" />
+        <div className="h-5 w-16 rounded-full bg-ink-100" />
       </div>
-
-      <div className="h-6 w-32 bg-slate-200 rounded" />
-      <div className="h-3 w-40 bg-slate-100 rounded" />
-
-      <div className="h-11 w-full bg-blue-50 rounded-xl" />
+      <div className="h-4 w-36 rounded bg-ink-200" />
+      <div className="h-3 w-44 rounded bg-ink-100" />
+      <div className="h-6 w-28 rounded bg-ink-200" />
+      <div className="h-11 w-full rounded-[10px] bg-ink-100" />
     </div>
   )
 }
 
 function SkeletonRow() {
   return (
-    <div className={`
-      grid ${ORDER_ROW_GRID}
-      items-center
-      px-4 py-3.5
-      border-t border-blue-50
-      animate-pulse
-    `}>
-      <div className="h-3.5 w-24 bg-slate-200 rounded" />
-      <div className="h-3 w-32 bg-slate-100 rounded" />
-      <div className="h-3.5 w-28 bg-slate-200 rounded" />
-      <div className="h-5 w-14 bg-blue-50 rounded-md" />
-      <div className="h-10 w-28 bg-blue-50 rounded-lg ml-auto" />
+    <div className={`grid ${ORDER_ROW_GRID} items-center gap-x-4 border-t border-ink-100 px-5 py-4 animate-pulse`} aria-hidden="true">
+      <div className="flex items-center gap-3">
+        <div className="h-6 w-14 rounded-md bg-tag/40" />
+        <div className="h-3.5 w-28 rounded bg-ink-200" />
+      </div>
+      <div className="h-3 w-32 rounded bg-ink-100" />
+      <div className="h-4 w-20 rounded bg-ink-200" />
+      <div className="h-5 w-16 rounded-full bg-ink-100" />
+      <div className="ml-auto h-10 w-28 rounded-[10px] bg-ink-100" />
     </div>
   )
 }
 
 function NoResults({ query, onClear }) {
   return (
-    <div className="
-      flex flex-col
-      items-center justify-center
-      h-full
-      py-24 px-8
-      text-center
-    ">
-      <div className="
-        w-11 h-11
-        rounded-full
-        bg-blue-50
-        flex items-center justify-center
-        mb-3
-      ">
-        <SearchX size={20} className="text-blue-400" />
-      </div>
-
-      <p className="text-slate-700 font-medium text-sm">
-        No results for "{query}"
+    <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
+      <SearchX size={28} className="mb-3 text-ink-400" aria-hidden="true" />
+      <p className="text-base font-semibold text-ink-900">
+        Nothing matches “{query}”
       </p>
-
-      <p className="text-slate-400 text-xs mt-1 mb-4">
-        Try another claim number, phone, or customer
+      <p className="mt-1 mb-5 text-sm text-ink-500">
+        Check the claim number on the customer’s tag, or search their name or phone.
       </p>
-
-      <button
-        type="button"
-        onClick={onClear}
-        className="
-          h-9 px-4
-          bg-blue-50
-          text-blue-700
-          rounded-lg
-          text-sm font-semibold
-          hover:bg-blue-100
-          transition
-        "
-      >
+      <button type="button" onClick={onClear} className={button('secondary')}>
         Clear search
       </button>
     </div>
   )
 }
 
+const EMPTY_COPY = {
+  pending: ['No laundry in progress', 'New orders show up here until they are ready.'],
+  done: ['Nothing waiting for pickup', 'Orders you mark ready show up here.'],
+  released: ['No released orders yet', 'Orders show up here after the customer picks them up.'],
+  cancelled: ['No voided orders', 'Orders a manager voids show up here.'],
+  all: ['No orders yet', 'Create the first order to get started.'],
+}
+
 function EmptyState({ filter, onNewOrder }) {
+  const [title, hint] = EMPTY_COPY[filter] ?? EMPTY_COPY.all
   return (
-    <div className="
-      flex flex-col
-      items-center justify-center
-      h-full
-      py-24 px-8
-      text-center
-    ">
-      <div className="
-        w-11 h-11
-        rounded-full
-        bg-blue-50
-        flex items-center justify-center
-        mb-3
-      ">
-        <ClipboardList
-          size={20}
-          className="text-blue-400"
-        />
-      </div>
-
-      <p className="text-slate-700 font-medium text-sm">
-        No {filter !== 'all' ? filter : ''} orders
-      </p>
-
-      <p className="text-slate-400 text-xs mt-1 mb-4">
-        {filter === 'pending'
-          ? 'New laundry orders will appear here'
-          : 'Try a different filter'}
-      </p>
-
-
-      
-      {filter === 'pending' && (
-        <button
-          type="button"
-          onClick={onNewOrder}
-          className="
-            h-10 px-5
-            bg-blue-600
-            text-white
-            rounded-lg
-            text-sm font-semibold
-            hover:bg-blue-700
-            active:scale-[0.98]
-            transition
-          "
-        >
-          New Order
+    <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
+      <ClipboardList size={28} className="mb-3 text-ink-400" aria-hidden="true" />
+      <p className="text-base font-semibold text-ink-900">{title}</p>
+      <p className="mt-1 mb-5 text-sm text-ink-500">{hint}</p>
+      {(filter === 'pending' || filter === 'all') && (
+        <button type="button" onClick={onNewOrder} className={button('primary')}>
+          <Plus size={17} aria-hidden="true" />
+          New order
         </button>
       )}
     </div>

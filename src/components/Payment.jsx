@@ -11,7 +11,7 @@ export default function Payments({ orders }) {
 
           <div>
             <p className="font-medium">{order.customer_name}</p>
-            <p className="text-sm text-gray-500">₱{order.total}</p>
+            <p className="text-sm text-ink-500">₱{order.total}</p>
           </div>
 
           <button className="bg-green-600 text-white px-3 py-2 rounded-lg text-sm">
