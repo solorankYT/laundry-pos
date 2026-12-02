@@ -444,8 +444,11 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         </div>
       </header>
 
+      {/* ONE SCROLLING PAGE: customer, services, summary, extras. Only header and footer stay put. */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+
       {/* CUSTOMER AND PICKUP */}
-      <section className="shrink-0 bg-white border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
+      <section className="bg-white border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
 
           {branchChoices.length > 0 && (
@@ -536,10 +539,6 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
       {/* SCROLLABLE CONTENT */}
       <main className="
-        flex-1
-        min-h-0
-        overflow-y-auto
-        overscroll-contain
         px-4
         md:px-[max(1.5rem,calc((100%-56rem)/2))]
         py-5
@@ -615,6 +614,47 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                     e.stopPropagation()
                     changeAddonQty(a.id, 1)
                   }}
+                />
+              ))}
+            </div>
+          </Section>
+        )}
+
+        {/* ORDER SUMMARY: quantities and weights, right below what was tapped */}
+        {itemCount > 0 && (
+          <Section title="Order summary" error={errors.weight}>
+            <div className="space-y-1 rounded-xl border border-ink-200 bg-white px-3 py-2">
+              {Object.values(selectedServices).map(item => (
+                isPerKg(item) ? (
+                  <WeightRow
+                    key={item.id}
+                    item={item}
+                    autoFocus={focusWeightId === item.id}
+                    onChange={text => setWeight(item.id, text)}
+                    onRemove={() => removeService(item.id)}
+                  />
+                ) : (
+                  <CartRow
+                    key={item.id}
+                    item={item}
+                    onMinus={() => changeServiceQty(item.id, -1)}
+                    onPlus={() => changeServiceQty(item.id, 1)}
+                  />
+                )
+              ))}
+
+              {addonCount > 0 && serviceCount > 0 && (
+                <p className="pt-1 text-xs font-medium text-ink-500">
+                  Add-ons
+                </p>
+              )}
+
+              {Object.values(selectedAddons).map(item => (
+                <CartRow
+                  key={item.id}
+                  item={item}
+                  onMinus={() => changeAddonQty(item.id, -1)}
+                  onPlus={() => changeAddonQty(item.id, 1)}
                 />
               ))}
             </div>
@@ -767,6 +807,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         )}
         </fieldset>
       </main>
+      </div>
 
       {/* STICKY BOTTOM CHECKOUT */}
       <footer className="
@@ -775,55 +816,9 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         border-t border-ink-200
         px-4
         md:px-[max(1.5rem,calc((100%-56rem)/2))]
-        pt-4
-        pb-[max(1rem,env(safe-area-inset-bottom))]
+        pt-3
+        pb-[max(0.75rem,env(safe-area-inset-bottom))]
       ">
-
-        {itemCount > 0 && (
-          <div className="mb-4">
-            <div className="
-              max-h-40
-              overflow-y-auto
-              overscroll-contain
-              space-y-2
-              pr-0.5
-            ">
-              {Object.values(selectedServices).map(item => (
-                isPerKg(item) ? (
-                  <WeightRow
-                    key={item.id}
-                    item={item}
-                    autoFocus={focusWeightId === item.id}
-                    onChange={text => setWeight(item.id, text)}
-                    onRemove={() => removeService(item.id)}
-                  />
-                ) : (
-                  <CartRow
-                    key={item.id}
-                    item={item}
-                    onMinus={() => changeServiceQty(item.id, -1)}
-                    onPlus={() => changeServiceQty(item.id, 1)}
-                  />
-                )
-              ))}
-
-              {addonCount > 0 && serviceCount > 0 && (
-                <p className="pt-1 text-xs font-medium text-ink-500">
-                  Add-ons
-                </p>
-              )}
-
-              {Object.values(selectedAddons).map(item => (
-                <CartRow
-                  key={item.id}
-                  item={item}
-                  onMinus={() => changeAddonQty(item.id, -1)}
-                  onPlus={() => changeAddonQty(item.id, 1)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
 
         {(errors.submit || errors.weight || errors.custom) && (
           <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -949,15 +944,15 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
   }, [autoFocus])
 
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <div className="min-w-0 flex-1">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+      <div className="min-w-[6rem] flex-1">
         <span className="block truncate text-[15px] text-ink-900">{item.name}</span>
         <span className="block text-xs text-ink-500">
           {peso(item.price)} per kg{minimumApplied ? `, charged as ${formatKg(charged)} minimum` : ''}
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <button
           type="button"
           onClick={onRemove}
@@ -1029,12 +1024,12 @@ function ServiceTile({
 function CartRow({ item, onMinus, onPlus }) {
   const stepper = 'grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-white text-ink-700 transition-colors hover:border-ink-400 active:bg-ink-100 disabled:opacity-40'
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <span className="min-w-0 flex-1 truncate text-[15px] text-ink-900">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+      <span className="min-w-[6rem] flex-1 truncate text-[15px] text-ink-900">
         {item.name}
       </span>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onMinus} aria-label={`Remove one ${item.name}`} className={stepper}>
           <Minus size={15} strokeWidth={2.3} aria-hidden="true" />
         </button>
