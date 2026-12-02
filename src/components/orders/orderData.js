@@ -5,7 +5,7 @@ import { useRef, useState } from 'react'
 // selects as ambiguous (PGRST201).
 export const ORDER_SELECT = `
   *,
-  order_items!order_items_order_fk(id,service_id,service_name,price,quantity),
+  order_items!order_items_order_fk(id,service_id,service_name,price,quantity,pricing,weight_kg),
   order_addons!order_addons_order_fk(id,addon_id,quantity,unit_price,total,addon_name,addons!order_addons_addon_fk(name))
 `
 
@@ -72,11 +72,13 @@ export function formatServices(items) {
   if (!items || items.length === 0) return 'No services'
 
   return items
-    .map(item =>
-      item.quantity > 1
-        ? `${item.service_name} ×${item.quantity}`
-        : item.service_name
-    )
+    .map(item => {
+      const quantity = Number(item.quantity)
+      if (item.pricing === 'per_kg') {
+        return `${item.service_name} ${quantity.toLocaleString('en-PH', { maximumFractionDigits: 2 })} kg`
+      }
+      return quantity > 1 ? `${item.service_name} ×${quantity}` : item.service_name
+    })
     .join(', ')
 }
 

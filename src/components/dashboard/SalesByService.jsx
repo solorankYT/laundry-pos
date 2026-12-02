@@ -1,6 +1,6 @@
 import { formatPesoShort } from '../../lib/dateRanges';
 
-export default function SalesByService({ rows }) {
+export default function SalesByService({ rows, discounts }) {
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
   return (
@@ -30,6 +30,15 @@ export default function SalesByService({ rows }) {
             );
           })}
         </ul>
+      )}
+
+      {discounts?.count > 0 && (
+        <p className="mt-5 border-t border-ink-100 pt-4 text-[15px] text-ink-600">
+          Discounts and free orders:{' '}
+          <span className="figure font-semibold text-ink-900">{formatPesoShort(discounts.amount)}</span>{' '}
+          on {discounts.count} {discounts.count === 1 ? 'order' : 'orders'}
+          {discounts.freeCount > 0 && <> ({discounts.freeCount} free)</>}
+        </p>
       )}
     </section>
   );
