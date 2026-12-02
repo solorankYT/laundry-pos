@@ -332,7 +332,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
    <div className="fixed inset-0 z-[60] flex flex-col bg-neutral-50">
 
       {/* HEADER */}
-      <header className="shrink-0 bg-white border-b border-neutral-200 px-4 py-3.5">
+      <header className="shrink-0 bg-white border-b border-neutral-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -374,7 +374,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       </header>
 
       {/* CUSTOMER AND PICKUP */}
-      <section className="shrink-0 bg-white border-b border-neutral-200 px-4 py-4">
+      <section className="shrink-0 bg-white border-b border-neutral-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
 
           {branchChoices.length > 0 && (
@@ -490,6 +490,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         overflow-y-auto
         overscroll-contain
         px-4
+        md:px-[max(1.5rem,calc((100%-56rem)/2))]
         py-5
         space-y-5
         pb-8
@@ -520,7 +521,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
             title="Services"
             error={errors.services}
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 
               {/* QUICK PRESET */}
               <button
@@ -590,7 +591,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         {/* ADD-ONS */}
         {addons.length > 0 && (
           <Section title="Add-ons">
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {addons.map(a => (
                 <ServiceTile
                   key={a.id}
@@ -685,6 +686,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         bg-white
         border-t border-neutral-200
         px-4
+        md:px-[max(1.5rem,calc((100%-56rem)/2))]
         pt-4
         pb-[max(1rem,env(safe-area-inset-bottom))]
       ">

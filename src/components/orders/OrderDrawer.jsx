@@ -179,12 +179,14 @@ export default function OrderDrawer({
 
           inset-x-0
           bottom-0
+          max-h-[92dvh]
           rounded-t-2xl
 
           md:inset-y-0
           md:right-0
           md:left-auto
           md:w-[420px]
+          md:max-h-none
           md:rounded-none
 
           transition-transform
@@ -197,7 +199,6 @@ export default function OrderDrawer({
               : 'translate-y-full md:translate-x-full'
           }
         `}
-        style={{ maxHeight: '92vh' }}
       >
         <div className="flex justify-center pt-2.5 pb-1 md:hidden">
           <div className="w-9 h-1 bg-stone-200 rounded-full" />
@@ -367,19 +368,19 @@ export default function OrderDrawer({
 
               <div className="flex flex-wrap gap-2">
                 {order.status !== 'cancelled' && (
-                  <button type="button" onClick={printClaimStub} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700">
+                  <button type="button" onClick={printClaimStub} title="Print claim stub" className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700">
                     <Printer size={15} />
-                    Print claim stub
+                    Print stub
                   </button>
                 )}
                 {canChangeOrder && onEdit && (
-                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700 disabled:opacity-50">
+                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-stone-100 px-2 text-sm font-semibold text-stone-700 disabled:opacity-50">
                     <Pencil size={15} />
                     Edit order
                   </button>
                 )}
                 {canChangeOrder && onVoid && (
-                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-rose-50 px-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
+                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className="flex min-h-11 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-rose-50 px-2 text-sm font-semibold text-rose-700 disabled:opacity-50">
                     <Ban size={15} />
                     Void
                   </button>

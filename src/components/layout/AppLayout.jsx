@@ -17,7 +17,7 @@ const isOnline = () => navigator.onLine
 
 export default function AppLayout() {
   const online = useSyncExternalStore(subscribeToConnection, isOnline)
-  const { user, role, signOut } = useAuth()
+  const { user, role, shop, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
 
@@ -63,12 +63,12 @@ export default function AppLayout() {
       <aside className="hidden md:flex flex-col shrink-0 md:w-[72px] lg:w-60 h-screen sticky top-0 bg-white border-r border-stone-200 px-3 py-4">
 
         <div className="mb-6 flex h-10 items-center gap-2.5 px-1.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-sm font-semibold text-white">
-            L
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-sm font-semibold text-white" aria-hidden="true">
+            {(shop?.name?.trim()?.[0] || 'L').toUpperCase()}
           </span>
 
           <span className="hidden lg:block truncate text-[15px] font-semibold text-stone-900">
-            {import.meta.env.VITE_SHOP_NAME?.trim() || 'Laundry POS'}
+            {shop?.name || 'Laundry POS'}
           </span>
         </div>
 
@@ -146,7 +146,13 @@ export default function AppLayout() {
           </div>
 
           {/* MOBILE NAV */}
-          <MobileNav items={visibleNavItems} onSignOut={handleSignOut} signingOut={signingOut} />
+          <MobileNav
+            items={visibleNavItems}
+            email={user?.email}
+            shopName={shop?.name}
+            onSignOut={handleSignOut}
+            signingOut={signingOut}
+          />
         </main>
       </div>
     </div>

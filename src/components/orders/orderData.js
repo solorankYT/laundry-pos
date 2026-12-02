@@ -51,7 +51,7 @@ export const NEXT_ACTION = {
 }
 
 export const ORDER_ROW_GRID =
-  'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(148px,0.9fr)_112px_minmax(220px,auto)]'
+  'grid-cols-[minmax(0,1.3fr)_minmax(0,1.5fr)_minmax(132px,0.8fr)_104px_272px]'
 
 export function peso(n) {
   return `₱${Number(n).toFixed(2)}`
