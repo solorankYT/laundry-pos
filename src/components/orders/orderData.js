@@ -1,9 +1,12 @@
 import { useRef, useState } from 'react'
 
+// Each embed names its shop-aware foreign key. Projects that still have the original
+// single-column keys from before the multi-tenant migration would otherwise reject these
+// selects as ambiguous (PGRST201).
 export const ORDER_SELECT = `
   *,
-  order_items(id,service_id,service_name,price,quantity),
-  order_addons(id,addon_id,quantity,unit_price,total,addon_name,addons(name))
+  order_items!order_items_order_fk(id,service_id,service_name,price,quantity),
+  order_addons!order_addons_order_fk(id,addon_id,quantity,unit_price,total,addon_name,addons!order_addons_addon_fk(name))
 `
 
 export const PAYMENT_METHODS = [

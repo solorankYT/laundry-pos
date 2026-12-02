@@ -1,8 +1,8 @@
 import { supabase } from './supabase.js';
 import { businessDateKey, formatPeso } from './dateRanges.js';
 
-const ORDER_COLUMNS = 'id, order_number, customer_name, created_at, created_by_email, total, payment_status, status, order_items(service_name, quantity, price), order_addons(addon_name, quantity, total)';
-const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders(order_number, customer_name)';
+const ORDER_COLUMNS = 'id, order_number, customer_name, created_at, created_by_email, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price), order_addons!order_addons_order_fk(addon_name, quantity, total)';
+const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name)';
 const PAGE_SIZE = 500;
 
 async function fetchInRange(table, columns, timestamp, start, end, client) {
