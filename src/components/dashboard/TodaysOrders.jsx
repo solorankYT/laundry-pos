@@ -1,82 +1,40 @@
 import { Link } from 'react-router-dom';
-import { ORDER_STATUS_LABELS } from '../../lib/dashboardData';
+import { ClaimTag, OrderStatus } from '../orders/orderUi';
 import { formatPeso } from '../../lib/dateRanges';
-
-const STATUS_PILL = {
-  pending: 'bg-orange-50 text-orange-600',
-  done: 'bg-green-50 text-green-700',
-  released: 'bg-gray-100 text-gray-500',
-  cancelled: 'bg-red-50 text-red-500',
-};
 
 export default function TodaysOrders({ orders, title, limit = 8 }) {
   const rows = orders.slice(0, limit);
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
-        <Link to="/orders?status=all" className="text-xs font-medium text-blue-600 hover:underline">
-          View All Orders
+    <section aria-labelledby="recent-orders-heading" className="rounded-2xl border border-ink-200 bg-white">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2 sm:px-6">
+        <h2 id="recent-orders-heading" className="text-[15px] font-semibold text-ink-900">{title}</h2>
+        <Link to="/orders?status=all" className="text-sm font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
+          All orders
         </Link>
       </div>
 
       {rows.length === 0 ? (
-        <div className="py-8 text-center text-sm text-gray-400">
-          No orders in this period.
-        </div>
+        <p className="px-5 pb-6 pt-2 text-sm text-ink-500 sm:px-6">
+          No orders in this period yet.
+        </p>
       ) : (
-        <>
-        {/* Phones: a compact list */}
-        <ul className="sm:hidden divide-y divide-gray-100">
+        <ul className="divide-y divide-ink-100 px-5 pb-2 sm:px-6">
           {rows.map((o) => (
-            <li key={o.id} className="flex items-center justify-between gap-3 py-2.5">
-              <div className="min-w-0">
-                <p className="truncate text-sm text-gray-800">{o.customer_name}</p>
-                <p className="text-xs text-gray-500">#{o.order_number ?? o.id}</p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p className="text-sm text-gray-800 tabular-nums">{formatPeso(o.total)}</p>
-                <span className={`mt-0.5 inline-block text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_PILL[o.status]}`}>
-                  {ORDER_STATUS_LABELS[o.status] ?? o.status}
-                </span>
+            <li key={o.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto] sm:gap-x-5">
+              <ClaimTag code={o.order_number ?? o.id} size="sm" />
+              <p className="truncate text-[15px] text-ink-900">{o.customer_name}</p>
+              <p className="hidden truncate text-sm text-ink-500 sm:block">
+                {(o.order_items || []).map((item) => item.service_name).join(', ')}
+              </p>
+              <p className="figure text-right text-[15px] font-semibold text-ink-900">{formatPeso(o.total)}</p>
+              <div className="col-start-2 sm:col-start-auto sm:justify-self-end">
+                <OrderStatus status={o.status} />
               </div>
             </li>
           ))}
         </ul>
-
-        <div className="hidden sm:block overflow-x-auto -mx-1">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs text-gray-400 border-b border-gray-100">
-                <th className="font-medium py-2 px-1">Order</th>
-                <th className="font-medium py-2 px-1">Customer</th>
-                <th className="font-medium py-2 px-1">Service</th>
-                <th className="font-medium py-2 px-1 text-right">Total</th>
-                <th className="font-medium py-2 px-1 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((o) => (
-                <tr key={o.id} className="border-b border-gray-50 last:border-0">
-                  <td className="py-2 px-1 text-gray-500 whitespace-nowrap">#{o.order_number ?? o.id}</td>
-                  <td className="py-2 px-1 text-gray-800">{o.customer_name}</td>
-                  <td className="py-2 px-1 text-gray-500">
-                    {(o.order_items || []).map((item) => item.service_name).join(', ')}
-                  </td>
-                  <td className="py-2 px-1 text-right text-gray-800 tabular-nums whitespace-nowrap">{formatPeso(o.total)}</td>
-                  <td className="py-2 px-1 text-right">
-                    <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded-full ${STATUS_PILL[o.status]}`}>
-                      {ORDER_STATUS_LABELS[o.status] ?? o.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </>
       )}
-    </div>
+    </section>
   );
 }

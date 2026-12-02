@@ -2,10 +2,12 @@ import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { Banknote } from 'lucide-react'
 import {
+  ClaimTag,
   MoneyLine,
   OrderConfirm,
   OrderStatus,
 } from './orderUi'
+import { button } from './buttons'
 import { activateOnEnter, formatServices, orderCode, useOrderQuickActions } from './orderData'
 
 dayjs.extend(relativeTime)
@@ -27,157 +29,77 @@ export default function OrderCard({
     askAdvance,
   } = useOrderQuickActions({ order, onUpdateStatus })
 
-  const code = orderCode(order)
+  const closed = ['released', 'cancelled'].includes(order.status)
 
   return (
     <>
-      <div
+      <article
         role="button"
         tabIndex={0}
         onClick={onClick}
         onKeyDown={activateOnEnter(onClick)}
+        aria-label={`Open order for ${order.customer_name}`}
         className={`
-          flex
-          flex-col
-          bg-white
-          rounded-xl
-          border
-          overflow-hidden
-          cursor-pointer
-          text-left
-          transition-colors
-
-          ${
-            isActive
-              ? 'border-blue-300 bg-blue-50/40'
-              : 'border-blue-100 hover:border-blue-200 active:bg-blue-50/40'
-          }
+          flex flex-col rounded-xl border bg-white text-left cursor-pointer transition-colors
+          ${isActive ? 'border-bluing-400 ring-1 ring-bluing-400' : 'border-ink-200 hover:border-ink-300'}
         `}
       >
-        {/* ORDER INFO */}
-        <div className="px-4 pt-3.5 pb-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-slate-900 truncate leading-tight">
-                {order.customer_name}
-              </p>
-
-              <p className="text-xs text-slate-500 mt-0.5">
-                {code ? `#${code}` : 'Order'}
-                <span className="mx-1 text-slate-300">·</span>
-                {dayjs(order.created_at).fromNow()}
-              </p>
-            </div>
-
+        <div className="px-4 pt-4 pb-3">
+          <div className="flex items-center justify-between gap-3">
+            <ClaimTag code={orderCode(order)} size="sm" />
             <OrderStatus status={order.status} />
           </div>
 
-          {/* TOTAL */}
-          <div className="mt-3">
-            <MoneyLine total={order.total} paid={isPaid} />
-          </div>
-
-          {/* SERVICES */}
-          <p className="mt-2 text-[13px] text-slate-500 truncate">
+          <h3 className="mt-3 truncate text-base font-semibold leading-snug text-ink-900">
+            {order.customer_name}
+          </h3>
+          <p className="truncate text-[13px] text-ink-500">
             {formatServices(order.order_items)}
           </p>
+
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <MoneyLine total={order.total} paid={isPaid} />
+            <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-ink-400">
+              {dayjs(order.created_at).fromNow()}
+            </time>
+          </div>
         </div>
 
-        {/* ACTIONS */}
-        <div
-          className="mt-auto px-3 pb-3"
-          onClick={e => e.stopPropagation()}
-          onKeyDown={e => e.stopPropagation()}
-        >
-          {['released', 'cancelled'].includes(order.status) ? (
-            <div className="rounded-lg bg-slate-50 py-2.5 text-center">
-              <p className="text-xs font-medium text-slate-400">
-                {order.status === 'released' ? 'Order released' : 'Order voided'}
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="flex gap-2">
-                {/* MARK AS PAID */}
-                {!isPaid && (
-                  <button
-                    type="button"
-                    onClick={onOpenPayment}
-                    disabled={updating}
-                    className="
-                      flex-1
-                      min-h-11
-                      rounded-xl
-                      text-sm
-                      font-semibold
-                      bg-rose-50
-                      text-rose-600
-                      border border-rose-100
-                      flex items-center justify-center gap-1.5
-                      transition-colors
-                      hover:bg-rose-100
-                      active:bg-rose-100
-                      disabled:opacity-50
-                    "
-                  >
-                    <Banknote size={16} />
+        {!closed && (
+          <div
+            className="mt-auto flex gap-2 border-t border-ink-100 px-3 py-3"
+            onClick={e => e.stopPropagation()}
+            onKeyDown={e => e.stopPropagation()}
+          >
+            {!isPaid && (
+              <button
+                type="button"
+                onClick={onOpenPayment}
+                disabled={updating}
+                className={`flex-1 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
+              >
+                <Banknote size={16} aria-hidden="true" />
+                {updating ? 'Saving…' : 'Take payment'}
+              </button>
+            )}
 
-                    {updating ? 'Saving…' : 'Take payment'}
-                  </button>
-                )}
+            {advance && !releaseBlocked && (
+              <button
+                type="button"
+                onClick={askAdvance}
+                disabled={updating}
+                className={`flex-1 ${button('primary')}`}
+              >
+                {updating ? 'Saving…' : advance.label}
+              </button>
+            )}
+          </div>
+        )}
 
-                {/* ADVANCE STATUS */}
-                {advance && (
-                  <button
-                    type="button"
-                    onClick={askAdvance}
-                    disabled={updating || releaseBlocked}
-                    title={
-                      releaseBlocked
-                        ? 'Payment required before release'
-                        : undefined
-                    }
-                    className={`
-                      flex-1
-                      min-h-11
-                      rounded-xl
-                      text-sm
-                      font-semibold
-                      transition-colors
-                      disabled:opacity-50
-
-                      ${
-                        releaseBlocked
-                          ? `
-                            bg-slate-100
-                            text-slate-400
-                            border border-slate-200
-                            cursor-not-allowed
-                          `
-                          : `
-                            bg-blue-600
-                            text-white
-                            hover:bg-blue-700
-                            active:bg-blue-700
-                          `
-                      }
-                    `}
-                  >
-                    {updating ? 'Saving…' : advance.label}
-                  </button>
-                )}
-              </div>
-
-              {/* PAYMENT REQUIREMENT */}
-              {releaseBlocked && (
-                <p className="text-center text-xs text-slate-500 mt-2">
-                  Take payment before releasing
-                </p>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+        {releaseBlocked && (
+          <p className="-mt-1 px-4 pb-3 text-xs text-ink-500">Release after payment.</p>
+        )}
+      </article>
 
       <OrderConfirm
         confirm={confirm}

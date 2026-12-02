@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiArrowRight, FiPackage, FiRefreshCw } from 'react-icons/fi';
+import { FiPackage, FiRefreshCw } from 'react-icons/fi';
 
 import DateRangeSelector from '../components/dashboard/DateRangeSelector';
 import ExportButton from '../components/dashboard/ExportButton';
@@ -35,9 +35,9 @@ export default function Dashboard() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">Dashboard</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            {formatRangeLabel(range.start, range.end)} · Philippine time
+          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Dashboard</h1>
+          <p className="mt-1 text-sm text-ink-500">
+            {formatRangeLabel(range.start, range.end)} (Philippine time)
           </p>
         </div>
         <DateRangeSelector preset={preset} customRange={customRange} onChange={handleRangeChange} />
@@ -68,9 +68,9 @@ function DashboardResults({ range, preset, customRange, onRefresh }) {
   if (!result) return <DashboardSkeleton />;
   if (result.error) {
     return (
-      <div role="alert" className="bg-red-50 border border-red-100 text-red-600 text-sm rounded-lg p-4">
-        We couldn't load your dashboard.
-        <button type="button" className="ml-2 underline" onClick={onRefresh}>Try again</button>
+      <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+        The dashboard could not load. Check the connection and try again.
+        <button type="button" className="ml-2 font-semibold underline" onClick={onRefresh}>Try again</button>
       </div>
     );
   }
@@ -88,11 +88,11 @@ function DashboardResults({ range, preset, customRange, onRefresh }) {
       <div className="flex flex-wrap justify-end gap-2">
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50"
           onClick={onRefresh}
         >
           <FiRefreshCw aria-hidden="true" size={14} />
-          Refresh dashboard
+          Refresh
         </button>
         <ExportButton onClick={() => setExportOpen(true)} />
       </div>
@@ -121,23 +121,25 @@ function ReadyForPickup() {
   }, []);
 
   return (
-    <section className="flex flex-col justify-between gap-5 rounded-2xl border border-stone-200 bg-white p-5 sm:p-6">
+    <section aria-labelledby="ready-heading" className="flex flex-col justify-between gap-5 rounded-2xl border border-ink-200 bg-white p-5 sm:p-6">
       <div>
-        <FiPackage aria-hidden="true" className="mb-3 text-teal-700" size={22} />
-        <h2 className="text-sm font-semibold text-stone-700">Ready for pickup</h2>
+        <h2 id="ready-heading" className="flex items-center gap-2 text-sm font-medium text-ink-600">
+          <FiPackage aria-hidden="true" size={16} />
+          Ready for pickup
+        </h2>
         <div className="mt-1" aria-live="polite">
-          {result === null ? <p className="text-sm text-stone-600">Checking ready orders…</p>
-            : result.count === null ? <p className="text-sm text-stone-600">Ready count unavailable.</p>
+          {result === null ? <p className="text-sm text-ink-500">Counting ready orders…</p>
+            : result.count === null ? <p className="text-sm text-ink-500">The ready count could not load.</p>
               : <>
-                <p className="text-4xl font-semibold tabular-nums text-stone-900">{result.count}</p>
-                <p className="mt-1 text-sm text-stone-600">
-                  {result.count === 1 ? 'Order waiting' : 'Orders waiting'} across all dates
+                <p className="figure text-5xl font-bold leading-none text-ink-900">{result.count}</p>
+                <p className="mt-2 text-sm text-ink-500">
+                  {result.count === 1 ? 'order' : 'orders'} waiting to be picked up, from any day
                 </p>
               </>}
         </div>
       </div>
-      <Link to="/orders?status=done" className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-teal-700 hover:underline">
-        View ready orders <FiArrowRight aria-hidden="true" />
+      <Link to="/orders?status=done" className="inline-flex min-h-11 w-fit items-center rounded-[10px] border border-ink-200 px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50">
+        See ready orders
       </Link>
     </section>
   );
@@ -147,10 +149,10 @@ function DashboardSkeleton() {
   return (
     <div role="status" aria-label="Loading dashboard" className="space-y-5 animate-pulse">
       <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
-        <div className="h-56 rounded-2xl bg-stone-200" />
-        <div className="h-44 rounded-2xl bg-stone-200 lg:h-full" />
+        <div className="h-64 rounded-2xl bg-ink-100" />
+        <div className="h-44 rounded-2xl bg-ink-100 lg:h-full" />
       </div>
-      <div className="h-40 rounded-2xl bg-stone-200" />
+      <div className="h-40 rounded-2xl bg-ink-100" />
     </div>
   );
 }

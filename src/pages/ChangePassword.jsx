@@ -40,7 +40,7 @@ export default function ChangePassword() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-400 text-sm" role="status">Checking session...</p>
+        <p className="text-ink-400 text-sm" role="status">Checking your session…</p>
       </div>
     )
   }
@@ -49,10 +49,10 @@ export default function ChangePassword() {
     if (!linkFailed) return <Navigate to="/login" replace />
     return (
       <Card title="Reset link expired">
-        <p className="text-sm text-stone-600">
+        <p className="text-sm text-ink-600">
           This password reset link has expired or was already used. Request a new one.
         </p>
-        <Link to="/forgot-password" className="mt-6 block w-full rounded-md bg-blue-600 py-2 px-4 text-center text-white hover:bg-blue-700">
+        <Link to="/forgot-password" className="mt-6 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-bluing-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800 disabled:opacity-50">
           Request a new link
         </Link>
       </Card>
@@ -106,8 +106,8 @@ export default function ChangePassword() {
   if (done) {
     return (
       <Card title="Password changed">
-        <p className="text-sm text-stone-600">Use your new password the next time you sign in.</p>
-        <Link to="/" className="mt-6 block w-full rounded-md bg-blue-600 py-2 px-4 text-center text-white hover:bg-blue-700">
+        <p className="text-sm text-ink-600">Use your new password the next time you sign in.</p>
+        <Link to="/" className="mt-6 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-bluing-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800 disabled:opacity-50">
           Back to the POS
         </Link>
       </Card>
@@ -116,7 +116,7 @@ export default function ChangePassword() {
 
   return (
     <Card title={required ? 'Set a new password' : 'Change password'}>
-      <p className="mb-6 text-sm text-stone-600">
+      <p className="mb-6 text-sm text-ink-600">
         {mustChangePassword && !recovering
           ? 'You signed in with a temporary password. Choose your own password to continue.'
           : `Choose a new password for ${user.email}.`}
@@ -127,7 +127,7 @@ export default function ChangePassword() {
         {!passwordSaved && (
           <>
             <div>
-              <label htmlFor="new-password" className="block text-sm font-medium text-gray-700">New password</label>
+              <label htmlFor="new-password" className="block text-sm font-medium text-ink-800">New password</label>
               <input
                 id="new-password"
                 type="password"
@@ -137,12 +137,12 @@ export default function ChangePassword() {
                 minLength={MIN_LENGTH}
                 required
                 autoFocus
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
               />
-              <p className="mt-1 text-xs text-stone-500">At least {MIN_LENGTH} characters.</p>
+              <p className="mt-1 text-xs text-ink-500">At least {MIN_LENGTH} characters.</p>
             </div>
             <div>
-              <label htmlFor="confirm-password" className="block text-sm font-medium text-gray-700">Confirm new password</label>
+              <label htmlFor="confirm-password" className="block text-sm font-medium text-ink-800">Confirm new password</label>
               <input
                 id="confirm-password"
                 type="password"
@@ -150,26 +150,26 @@ export default function ChangePassword() {
                 value={confirm}
                 onChange={e => setConfirm(e.target.value)}
                 required
-                className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
               />
             </div>
           </>
         )}
-        {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <button
           type="submit"
           disabled={saving}
-          className="w-full py-2 px-4 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="flex min-h-12 w-full items-center justify-center rounded-[10px] bg-bluing-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800 disabled:opacity-50"
         >
-          {saving ? 'Saving...' : passwordSaved ? 'Continue' : 'Save password'}
+          {saving ? 'Saving…' : passwordSaved ? 'Continue' : 'Save password'}
         </button>
       </form>
       {required ? (
-        <button type="button" onClick={handleSignOut} className="mt-4 w-full text-center text-sm text-stone-600 underline">
+        <button type="button" onClick={handleSignOut} className="mt-4 w-full text-sm font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
           Sign out
         </button>
       ) : (
-        <Link to="/" className="mt-4 block text-center text-sm text-stone-600 underline">
+        <Link to="/" className="mt-4 block text-sm font-medium text-ink-700 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900">
           Cancel
         </Link>
       )}
@@ -179,9 +179,9 @@ export default function ChangePassword() {
 
 function Card({ title, children }) {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <section className="bg-white p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="mb-2 text-center text-2xl font-bold">{title}</h1>
+    <main className="min-h-dvh flex items-center justify-center bg-linen p-4">
+      <section className="w-full max-w-sm rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
+        <h1 className="mb-2 text-2xl font-bold text-ink-900">{title}</h1>
         {children}
       </section>
     </main>

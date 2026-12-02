@@ -1,8 +1,8 @@
 const STATUS = {
   pending: {
     label: 'Pending',
-    color: 'bg-orange-400',
-    text: 'text-orange-600',
+    color: 'bg-amber-400',
+    text: 'text-amber-600',
   },
   done: {
     label: 'Ready',
@@ -11,8 +11,8 @@ const STATUS = {
   },
   released: {
     label: 'Released',
-    color: 'bg-gray-400',
-    text: 'text-gray-500',
+    color: 'bg-ink-400',
+    text: 'text-ink-500',
   },
 };
 
@@ -51,13 +51,13 @@ export default function OrderStatusSummary({
               onClick={() => onSelect?.(key)}
               className="
                 bg-white
-                border border-gray-200
+                border border-ink-200
                 rounded-xl
                 p-4
                 text-left
                 transition-colors
-                hover:border-gray-300
-                active:bg-gray-50
+                hover:border-ink-300
+                active:bg-ink-50
               "
             >
               <div className="flex items-center gap-2">
@@ -65,7 +65,7 @@ export default function OrderStatusSummary({
                   className={`w-2 h-2 rounded-full shrink-0 ${status.color}`}
                 />
 
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-ink-500">
                   {status.label}
                 </span>
               </div>
@@ -76,7 +76,7 @@ export default function OrderStatusSummary({
                 {count}
               </p>
 
-              <p className="mt-0.5 text-xs text-gray-400">
+              <p className="mt-0.5 text-xs text-ink-400">
                 orders
               </p>
             </button>

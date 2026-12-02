@@ -3,10 +3,11 @@ import { FiDownload } from 'react-icons/fi';
 export default function ExportButton({ onClick }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="flex items-center gap-1.5 px-3 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg bg-white hover:bg-gray-50"
+      className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50"
     >
-      <FiDownload size={14} className="text-gray-400" />
+      <FiDownload size={14} aria-hidden="true" />
       Export to Excel
     </button>
   );
