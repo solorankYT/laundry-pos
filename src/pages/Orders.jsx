@@ -28,7 +28,7 @@ const TABS = [
 const PAGE_SIZE = 25
 
 export default function Orders() {
-  const { user, role } = useAuth()
+  const { user, role, shop } = useAuth()
   const searchRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = searchParams.get('status')
@@ -53,15 +53,26 @@ export default function Orders() {
     setRefresh(value => value + 1)
   }
 
+  // Live updates for this shop only. Without the filter, every order saved in any shop would
+  // wake every open screen in every shop to check permissions and reload.
   useEffect(() => {
-    if (!user) return
+    if (!user || !shop?.id) return
+    let pending
+    // Saving one order changes its row several times; reload once per burst.
+    const reloadSoon = () => {
+      clearTimeout(pending)
+      pending = setTimeout(reloadOrders, 400)
+    }
     const channel = supabase
-      .channel('orders-realtime')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, reloadOrders)
+      .channel(`orders-${shop.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `shop_id=eq.${shop.id}` }, reloadSoon)
       .subscribe()
 
-    return () => { void supabase.removeChannel(channel) }
-  }, [user])
+    return () => {
+      clearTimeout(pending)
+      void supabase.removeChannel(channel)
+    }
+  }, [user, shop?.id])
 
   useEffect(() => {
     if (!user) return
