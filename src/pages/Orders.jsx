@@ -216,7 +216,7 @@ export default function Orders() {
             <input
               ref={searchRef}
               type="text"
-              placeholder="Search claim number, phone, or customer"
+              placeholder="Search name, claim #, or phone"
               aria-label="Search orders across all statuses"
               maxLength={120}
               value={search}
@@ -348,7 +348,7 @@ export default function Orders() {
             <>
               {/* Desktop skeleton */}
               <div className="
-                hidden lg:block
+                hidden xl:block
                 bg-white
                 rounded-xl
                 border border-blue-100
@@ -361,7 +361,7 @@ export default function Orders() {
               </div>
 
               {/* Mobile skeleton */}
-              <div className="lg:hidden px-3 pt-3 pb-4 space-y-2.5">
+              <div className="xl:hidden grid gap-2.5 px-3 pt-3 pb-4 md:grid-cols-2 md:gap-3 md:px-4 md:pt-4">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
@@ -385,7 +385,7 @@ export default function Orders() {
             <>
               {/* DESKTOP TABLE */}
               <div className="
-                hidden lg:block
+                hidden xl:block
                 bg-white
                 rounded-xl
                 border border-blue-100
@@ -427,11 +427,16 @@ export default function Orders() {
 
               {/* MOBILE CARDS */}
               <div className="
-                lg:hidden
+                xl:hidden
+                grid
+                gap-2.5
                 px-3
                 pt-3
                 pb-4
-                space-y-2.5
+                md:grid-cols-2
+                md:gap-3
+                md:px-4
+                md:pt-4
               ">
                 {orders.map(order => (
                   <OrderCard

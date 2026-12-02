@@ -37,6 +37,8 @@ export default function OrderCard({
         onClick={onClick}
         onKeyDown={activateOnEnter(onClick)}
         className={`
+          flex
+          flex-col
           bg-white
           rounded-xl
           border
@@ -83,7 +85,7 @@ export default function OrderCard({
 
         {/* ACTIONS */}
         <div
-          className="px-3 pb-3"
+          className="mt-auto px-3 pb-3"
           onClick={e => e.stopPropagation()}
           onKeyDown={e => e.stopPropagation()}
         >
