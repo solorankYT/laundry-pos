@@ -1,4 +1,4 @@
--- Run with psql as the database owner on a disposable database after the pilot baseline.
+-- Run with psql as the database owner on a disposable database after all migrations.
 -- Auth identities are isolated test fixtures. The transaction rolls them back.
 begin;
 
@@ -6,11 +6,14 @@ insert into auth.users (id, email) values
   ('11111111-1111-4111-8111-111111111111', 'cashier@example.test'),
   ('22222222-2222-4222-8222-222222222222', 'manager@example.test'),
   ('33333333-3333-4333-8333-333333333333', 'unassigned@example.test');
-insert into public.staff_profiles (user_id, display_name, role) values
-  ('11111111-1111-4111-8111-111111111111', 'Test cashier', 'employee'),
-  ('22222222-2222-4222-8222-222222222222', 'Test manager', 'manager');
-insert into public.services (id, name, price) values (-1001, 'Test wash', 150);
-insert into public.addons (id, name, price) values (-1001, 'Test detergent', 25);
+insert into public.shops (id, name) values ('aaaaaaaa-0000-4000-8000-000000000001', 'Test shop');
+insert into public.branches (id, shop_id, name) values
+  ('bbbbbbbb-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000001', 'Test branch');
+insert into public.staff_profiles (user_id, shop_id, display_name, role) values
+  ('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-0000-4000-8000-000000000001', 'Test cashier', 'employee'),
+  ('22222222-2222-4222-8222-222222222222', 'aaaaaaaa-0000-4000-8000-000000000001', 'Test manager', 'manager');
+insert into public.services (id, shop_id, name, price) values (-1001, 'aaaaaaaa-0000-4000-8000-000000000001', 'Test wash', 150);
+insert into public.addons (id, shop_id, name, price) values (-1001, 'aaaaaaaa-0000-4000-8000-000000000001', 'Test detergent', 25);
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","email":"cashier@example.test","user_metadata":{"role":"manager"}}', true);

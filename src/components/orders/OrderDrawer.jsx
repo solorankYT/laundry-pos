@@ -6,6 +6,7 @@ import {
   OrderConfirm,
   StageProgress,
 } from './orderUi'
+import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 
 export default function OrderDrawer({
@@ -18,6 +19,7 @@ export default function OrderDrawer({
   startPayment,
   actionError,
 }) {
+  const { shop } = useAuth()
   const [visible, setVisible] = useState(false)
   const [panel, setPanel] = useState(startPayment ? 'payment' : null)
   const [panelError, setPanelError] = useState('')
@@ -130,7 +132,7 @@ export default function OrderDrawer({
     const { document } = popup
     document.title = `Claim stub #${code}`
     const lines = [
-      import.meta.env.VITE_SHOP_NAME?.trim() || 'Laundry POS',
+      shop?.name || 'Laundry POS',
       `Pickup claim #${code}`,
       order.customer_name,
       ...(order.pickup_at ? [`Pickup: ${formatPickup(order.pickup_at)}`] : []),
