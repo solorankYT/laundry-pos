@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { businessDateKey, formatPeso } from './dateRanges.js';
+import { businessDateKey } from './dateRanges.js';
 
 const ORDER_COLUMNS = 'id, order_number, customer_name, created_at, created_by_email, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price), order_addons!order_addons_order_fk(addon_name, quantity, total)';
 const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name)';
@@ -30,11 +30,11 @@ async function fetchInRange(table, columns, timestamp, start, end, client) {
   }
 }
 
-export function fetchOrdersInRange(start, end, client = supabase) {
+function fetchOrdersInRange(start, end, client = supabase) {
   return fetchInRange('orders', ORDER_COLUMNS, 'created_at', start, end, client);
 }
 
-export function fetchPaymentsInRange(start, end, client = supabase) {
+function fetchPaymentsInRange(start, end, client = supabase) {
   return fetchInRange('order_payments', PAYMENT_COLUMNS, 'recorded_at', start, end, client);
 }
 
@@ -98,30 +98,7 @@ export function summarizeReport(orders, payments) {
   };
 }
 
-export async function getKpiSummary(range, client = supabase) {
-  const [current, previous] = await Promise.all([
-    fetchReportData(range, client),
-    fetchReportData({ start: range.comparisonStart, end: range.comparisonEnd }, client),
-  ]);
-  const summary = summarizeReport(current.orders, current.payments);
-  const previousSummary = summarizeReport(previous.orders, previous.payments);
-
-  return {
-    ...current,
-    ...summary,
-    trend: {
-      revenue: percentChange(summary.revenue, previousSummary.revenue),
-      orders: percentChange(summary.totalOrders, previousSummary.totalOrders),
-    },
-  };
-}
-
-function percentChange(current, previous) {
-  if (!previous) return current > 0 ? 100 : 0;
-  return Math.round(((current - previous) / previous) * 1000) / 10;
-}
-
-export function getOrdersByStatus(orders) {
+function getOrdersByStatus(orders) {
   const counts = new Map();
   for (const { status } of orders) counts.set(status, (counts.get(status) ?? 0) + 1);
   return Object.keys(ORDER_STATUS_LABELS)
@@ -147,28 +124,6 @@ export function getDailyClose(orders, payments) {
   });
 }
 
-export function getRevenueSeries(payments, groupBy = 'day') {
-  const groups = new Map();
-  for (const payment of payments) {
-    const day = businessDateKey(payment.recorded_at);
-    let key = day;
-    if (groupBy === 'month') key = day.slice(0, 7);
-    if (groupBy === 'week') {
-      const date = new Date(`${day}T00:00:00Z`);
-      date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
-      key = date.toISOString().slice(0, 10);
-    }
-    const group = groups.get(key) ?? { cents: 0, payments: 0 };
-    group.cents += toCents(payment.amount);
-    group.payments += 1;
-    groups.set(key, group);
-  }
-  return [...groups.keys()].sort().map((key) => {
-    const group = groups.get(key);
-    return { key, revenue: group.cents / 100, payments: group.payments };
-  });
-}
-
 export function getServiceStats(orders) {
   const stats = new Map();
   for (const order of orders.filter(isActive)) {
@@ -186,36 +141,4 @@ export function getServiceStats(orders) {
   return rows.map(({ cents, ...row }) => ({
     ...row, revenue: cents / 100, pctOfRevenue: total ? (cents / total) * 100 : 0,
   }));
-}
-
-export function getAddonStats(orders) {
-  const stats = new Map();
-  for (const order of orders.filter(isActive)) {
-    for (const item of order.order_addons ?? []) {
-      const name = item.addon_name ?? 'Add-on';
-      const row = stats.get(name) ?? { name, sold: 0, cents: 0 };
-      row.sold += Number(item.quantity);
-      row.cents += toCents(item.total);
-      stats.set(name, row);
-    }
-  }
-  return [...stats.values()]
-    .sort((a, b) => b.cents - a.cents)
-    .map(({ cents, ...row }) => ({ ...row, revenue: cents / 100 }));
-}
-
-export function getNeedsAttention(orders, { delayHours = 24 } = {}) {
-  const ready = orders.filter((order) => order.status === 'done');
-  const { unpaidCount, unpaidAmount } = getPaymentStats(orders);
-  const delayed = orders.filter((order) => (
-    order.status === 'pending' && Date.now() - new Date(order.created_at) > delayHours * 3600000
-  ));
-  const cancelled = orders.filter((order) => order.status === 'cancelled');
-
-  return [
-    { key: 'done', severity: 'positive', title: 'Ready for pickup', count: ready.length },
-    { key: 'unpaid', severity: 'urgent', title: 'Unpaid orders', subtitle: `${formatPeso(unpaidAmount)} outstanding`, count: unpaidCount },
-    { key: 'delayed', severity: 'warning', title: 'Delayed orders', count: delayed.length },
-    { key: 'cancelled', severity: 'neutral', title: 'Voided orders', count: cancelled.length },
-  ].filter(({ count }) => count);
 }

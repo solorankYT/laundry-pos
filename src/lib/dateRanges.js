@@ -102,13 +102,6 @@ export function formatRangeLabel(start, end) {
   return formatter.formatRange(start, lastDay);
 }
 
-export function formatDateShort(date) {
-  const key = businessDateKey(date);
-  return midnight(key).toLocaleDateString('en-PH', {
-    timeZone: BUSINESS_TIME_ZONE, month: 'short', day: 'numeric',
-  });
-}
-
 export function formatDateTime(value) {
   const date = new Date(value);
   return {
