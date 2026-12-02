@@ -1,8 +1,8 @@
 import { supabase } from './supabase.js';
 import { businessDateKey, formatPeso } from './dateRanges.js';
 
-const ORDER_COLUMNS = 'id, order_number, customer_name, created_at, created_by_email, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price), order_addons!order_addons_order_fk(addon_name, quantity, total)';
-const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name)';
+const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, created_at, created_by_email, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price), order_addons!order_addons_order_fk(addon_name, quantity, total)';
+const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name, branch_id)';
 const PAGE_SIZE = 500;
 
 async function fetchInRange(table, columns, timestamp, start, end, client) {
@@ -38,11 +38,12 @@ export function fetchPaymentsInRange(start, end, client = supabase) {
   return fetchInRange('order_payments', PAYMENT_COLUMNS, 'recorded_at', start, end, client);
 }
 
-export async function fetchReadyOrderCount(signal) {
-  const { count, error } = await supabase.from('orders')
+export async function fetchReadyOrderCount(signal, branchId) {
+  let query = supabase.from('orders')
     .select('id', { count: 'exact', head: true })
-    .eq('status', 'done')
-    .abortSignal(signal);
+    .eq('status', 'done');
+  if (branchId) query = query.eq('branch_id', branchId);
+  const { count, error } = await query.abortSignal(signal);
   if (error || count === null) throw error ?? new Error('Ready order count unavailable.');
   return count;
 }
@@ -218,4 +219,69 @@ export function getNeedsAttention(orders, { delayHours = 24 } = {}) {
     { key: 'delayed', severity: 'warning', title: 'Delayed orders', count: delayed.length },
     { key: 'cancelled', severity: 'neutral', title: 'Voided orders', count: cancelled.length },
   ].filter(({ count }) => count);
+}
+
+// The shop's branches, for the branch picker and the branch comparison.
+export async function fetchBranches(signal) {
+  const { data, error } = await supabase.from('branches')
+    .select('id, name, active')
+    .order('name')
+    .abortSignal(signal);
+  if (error) throw error;
+  return data;
+}
+
+// The latest order events (created, paid, ready, released, voided) with who did them.
+export async function fetchRecentActivity(signal, limit = 8) {
+  const [audit, staff] = await Promise.all([
+    supabase.from('order_audit')
+      .select('id, action, reason, recorded_at, recorded_by, recorded_by_email, orders!order_audit_order_fk(order_number, customer_name, total, branch_id)')
+      .order('recorded_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(limit * 3)
+      .abortSignal(signal),
+    supabase.from('staff_profiles').select('user_id, display_name').abortSignal(signal),
+  ]);
+  if (audit.error) throw audit.error;
+  const names = new Map((staff.data ?? []).map((row) => [row.user_id, row.display_name]));
+  return audit.data.map((row) => ({
+    ...row,
+    staffName: names.get(row.recorded_by) ?? row.recorded_by_email ?? 'Someone',
+  }));
+}
+
+// Money collected and orders received per branch.
+export function getBranchStats(branches, orders, payments) {
+  return branches.map((branch) => {
+    const branchOrders = orders.filter((order) => order.branch_id === branch.id);
+    const branchPayments = payments.filter((payment) => payment.orders?.branch_id === branch.id);
+    const stats = getPaymentStats(branchOrders, branchPayments);
+    return {
+      ...branch,
+      collected: stats.paidAmount,
+      orders: branchOrders.filter(isActive).length,
+      unpaidAmount: stats.unpaidAmount,
+      unpaidCount: stats.unpaidCount,
+    };
+  });
+}
+
+// Sales per hour (for one day) or per day (for longer periods), including empty slots.
+export function getSalesSeries(payments, range) {
+  const oneDay = range.end - range.start <= 24 * 60 * 60 * 1000;
+  const buckets = new Map();
+  if (oneDay) {
+    for (let hour = 6; hour <= 21; hour += 1) buckets.set(hour, 0);
+  } else {
+    for (let time = range.start.getTime(); time < range.end.getTime(); time += 24 * 60 * 60 * 1000) {
+      buckets.set(businessDateKey(new Date(time)), 0);
+    }
+  }
+  const hourOf = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', hourCycle: 'h23' });
+  for (const payment of payments) {
+    let key = oneDay ? Number(hourOf.format(new Date(payment.recorded_at))) : businessDateKey(payment.recorded_at);
+    if (oneDay) key = Math.min(21, Math.max(6, key));
+    if (buckets.has(key)) buckets.set(key, buckets.get(key) + toCents(payment.amount));
+  }
+  return { byHour: oneDay, points: [...buckets.entries()].map(([key, cents]) => ({ key, amount: cents / 100 })) };
 }

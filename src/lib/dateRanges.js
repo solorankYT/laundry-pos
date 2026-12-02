@@ -64,6 +64,14 @@ export function getRangeForPreset(preset, custom = {}, now = new Date()) {
   switch (preset) {
     case 'today':
       return range(today, addDays(today, 1), addDays(today, -1), today);
+    // Rolling periods that include today, compared with the same number of days before.
+    case 'last_7_days':
+    case 'last_30_days': {
+      const days = preset === 'last_7_days' ? 7 : 30;
+      const end = addDays(today, 1);
+      const start = addDays(end, -days);
+      return range(start, end, addDays(start, -days), start);
+    }
     case 'yesterday':
       return range(addDays(today, -1), today, addDays(today, -2), addDays(today, -1));
     case 'this_week':
@@ -123,4 +131,14 @@ export function formatDateTime(value) {
 
 export function formatPeso(amount) {
   return `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+// Whole pesos when there are no centavos, for numbers people read at a glance.
+export function formatPesoShort(amount) {
+  return `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+}
+
+// The first and last calendar day of a range, as YYYY-MM-DD in Manila time.
+export function rangeDayKeys({ start, end }) {
+  return { start: businessDateKey(start), end: businessDateKey(new Date(end.getTime() - 1)) };
 }
