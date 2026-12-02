@@ -27,6 +27,24 @@ function orderLines(rows, type) {
   return items
 }
 
+const BRANCH_STORAGE_KEY = 'laundry-pos:last-branch'
+
+function rememberedBranch() {
+  try {
+    return localStorage.getItem(BRANCH_STORAGE_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function rememberBranch(branchId) {
+  try {
+    localStorage.setItem(BRANCH_STORAGE_KEY, branchId)
+  } catch {
+    // Storage can be unavailable (private mode). The picker still works without it.
+  }
+}
+
 function toManilaInput(value) {
   if (!value) return ''
   return new Date(Date.parse(value) + 8 * 60 * 60 * 1000).toISOString().slice(0, 16)
@@ -40,6 +58,10 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
   const [services, setServices] = useState([])
   const [addons, setAddons] = useState([])
+  // Branches an owner can choose from. Empty when staff are tied to a branch, when the shop has
+  // only one branch, or when editing: the database then picks the branch itself.
+  const [branchChoices, setBranchChoices] = useState([])
+  const [branchId, setBranchId] = useState('')
   const [catalogState, setCatalogState] = useState('loading')
   const [catalogVersion, setCatalogVersion] = useState(0)
   const [selectedServices, setSelectedServices] = useState(() => orderLines(order?.order_items, 'service'))
@@ -58,25 +80,35 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     const controller = new AbortController()
 
     async function loadCatalog() {
-      const [serviceResult, addonResult] = await Promise.all([
+      const [serviceResult, addonResult, staffBranchResult, branchResult] = await Promise.all([
         supabase.from('services').select('id,name,price').eq('is_active', true).order('name').abortSignal(controller.signal),
         supabase.from('addons').select('id,name,price').eq('is_active', true).order('name').abortSignal(controller.signal),
+        isEditing ? { data: null } : supabase.rpc('current_branch_id').abortSignal(controller.signal),
+        isEditing ? { data: [] } : supabase.from('branches').select('id,name').eq('active', true).order('name').abortSignal(controller.signal),
       ])
 
       if (controller.signal.aborted) return
-      if (serviceResult.error || addonResult.error) {
+      if (serviceResult.error || addonResult.error || staffBranchResult.error || branchResult.error) {
         setCatalogState('failed')
         return
       }
 
+      // Only owners (no branch of their own) in a shop with several branches must choose.
+      const choices = staffBranchResult.data || branchResult.data.length < 2 ? [] : branchResult.data
       setServices(serviceResult.data)
       setAddons(addonResult.data)
+      setBranchChoices(choices)
+      setBranchId(current => {
+        if (choices.some(branch => branch.id === current)) return current
+        const remembered = rememberedBranch()
+        return choices.some(branch => branch.id === remembered) ? remembered : ''
+      })
       setCatalogState('ready')
     }
 
     void loadCatalog()
     return () => controller.abort()
-  }, [catalogVersion])
+  }, [catalogVersion, isEditing])
 
   useEffect(() => {
     if (!isEditing) nameRef.current?.focus()
@@ -243,6 +275,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
     if (!customerName.trim()) errors.name = 'Enter customer name'
     if (!serviceCount) errors.services = 'Select at least one service'
+    if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
 
     if (Object.keys(errors).length) {
       setErrors(errors)
@@ -261,6 +294,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       p_payment_method: paymentMethod || null,
       p_expected_total: Number(total.toFixed(2)),
       p_expected_updated_at: order?.updated_at ?? null,
+      p_branch_id: branchChoices.length ? branchId : null,
     }
 
     submittingRef.current = true
@@ -280,6 +314,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         return
       }
 
+      if (branchChoices.length) rememberBranch(branchId)
       onCreated(orderId)
     } finally {
       submittingRef.current = false
@@ -341,6 +376,41 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       {/* CUSTOMER AND PICKUP */}
       <section className="shrink-0 bg-white border-b border-neutral-200 px-4 py-4">
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
+
+          {branchChoices.length > 0 && (
+            <div>
+              <label
+                htmlFor="order-branch"
+                className="block mb-2 text-xs font-semibold text-neutral-500"
+              >
+                BRANCH
+              </label>
+              <select
+                id="order-branch"
+                value={branchId}
+                onChange={e => {
+                  setBranchId(e.target.value)
+                  setErrors(p => ({ ...p, branch: null }))
+                }}
+                aria-invalid={errors.branch ? true : undefined}
+                className={`
+                  block h-11 w-full rounded-lg border bg-white px-3 text-sm text-neutral-900
+                  outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-400
+                  ${errors.branch ? 'border-red-400 bg-red-50' : 'border-neutral-200'}
+                `}
+              >
+                <option value="">Choose a branch</option>
+                {branchChoices.map(branch => (
+                  <option key={branch.id} value={branch.id}>{branch.name}</option>
+                ))}
+              </select>
+              {errors.branch && (
+                <p className="mt-1.5 text-xs text-red-500">
+                  {errors.branch}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Customer */}
           <div>

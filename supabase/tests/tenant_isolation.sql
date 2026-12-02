@@ -6,6 +6,7 @@ begin;
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-00000000000a', 'owner-a@example.test'),
   ('a0000000-0000-4000-8000-0000000000a1', 'cashier-a1@example.test'),
+  ('a0000000-0000-4000-8000-0000000000a9', 'manager-a1@example.test'),
   ('b0000000-0000-4000-8000-00000000000b', 'owner-b@example.test'),
   ('c0000000-0000-4000-8000-00000000000c', 'owner-c@example.test'),
   ('d0000000-0000-4000-8000-00000000000d', 'unassigned@example.test');
@@ -24,6 +25,8 @@ insert into public.staff_profiles (user_id, shop_id, branch_id, display_name, ro
   ('a0000000-0000-4000-8000-00000000000a', 'aaaaaaaa-0000-4000-8000-00000000000a', null, 'Owner A', 'manager'),
   ('a0000000-0000-4000-8000-0000000000a1', 'aaaaaaaa-0000-4000-8000-00000000000a',
     'aaaaaaaa-1111-4000-8000-0000000000a1', 'Cashier A1', 'employee'),
+  ('a0000000-0000-4000-8000-0000000000a9', 'aaaaaaaa-0000-4000-8000-00000000000a',
+    'aaaaaaaa-1111-4000-8000-0000000000a1', 'Manager A1', 'manager'),
   ('b0000000-0000-4000-8000-00000000000b', 'bbbbbbbb-0000-4000-8000-00000000000b', null, 'Owner B', 'manager'),
   ('c0000000-0000-4000-8000-00000000000c', 'cccccccc-0000-4000-8000-00000000000c', null, 'Owner C', 'manager');
 -- Same service name in two shops is allowed.
@@ -109,8 +112,10 @@ begin
     raise exception 'Owner order did not get claim L-2 in branch A2';
   end if;
   perform set_config('test.order_a2', order_id::text, true);
+  perform public.record_order_payment(order_id, gen_random_uuid(), 'cash', 100);
 
-  if (select count(*) from public.orders) <> 2 then
+  if (select count(*) from public.orders) <> 2 or (select count(*) from public.order_items) <> 2
+      or (select count(*) from public.order_payments) <> 1 then
     raise exception 'Owner does not see every branch of the shop';
   end if;
 end;
@@ -123,11 +128,32 @@ begin
   if (select count(*) from public.orders) <> 1 then
     raise exception 'Branch staff can see another branch''s orders';
   end if;
+  if exists (select 1 from public.order_items where order_id = current_setting('test.order_a2')::uuid)
+      or not exists (select 1 from public.order_items where order_id = current_setting('test.order_a1')::uuid) then
+    raise exception 'Branch staff see the wrong branch''s line items';
+  end if;
   begin
     perform public.advance_order(current_setting('test.order_a2')::uuid, 'done');
     raise exception 'Branch staff changed another branch''s order';
   exception when no_data_found then null;
   end;
+end;
+$$;
+
+-- Manager of branch A1 cannot see branch A2's payments or audit log
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-0000000000a9","email":"manager-a1@example.test"}', true);
+do $$
+declare
+  order_a2 uuid := current_setting('test.order_a2')::uuid;
+begin
+  if exists (select 1 from public.order_payments where order_id = order_a2)
+      or exists (select 1 from public.order_audit where order_id = order_a2)
+      or exists (select 1 from public.order_items where order_id = order_a2) then
+    raise exception 'Branch manager sees another branch''s order details';
+  end if;
+  if not exists (select 1 from public.order_audit where order_id = current_setting('test.order_a1')::uuid) then
+    raise exception 'Branch manager cannot see their own branch''s audit log';
+  end if;
 end;
 $$;
 
@@ -196,7 +222,7 @@ do $$
 begin
   if exists (select 1 from public.orders where customer_name = 'Hijacked')
       or exists (select 1 from public.orders where id = current_setting('test.order_a1')::uuid and status <> 'pending')
-      or exists (select 1 from public.order_payments where shop_id = 'aaaaaaaa-0000-4000-8000-00000000000a') then
+      or exists (select 1 from public.order_payments where order_id = current_setting('test.order_a1')::uuid) then
     raise exception 'A cross-shop attempt changed Shop A data';
   end if;
   begin
