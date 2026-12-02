@@ -37,7 +37,7 @@ function ProtectedRoute({ children }) {
 
     return (
       <main className="grid min-h-screen place-items-center p-4">
-        <section className="max-w-md space-y-4 rounded-xl border border-ink-200 bg-white p-6">
+        <section className="max-w-md space-y-4 rounded-xl border border-ink-200 bg-surface p-6">
           <h1 className="text-xl font-semibold">Staff access</h1>
           <p>{error
             ? 'Could not check staff access. Check your connection and retry.'

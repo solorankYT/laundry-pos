@@ -50,7 +50,7 @@ export default function OrderStatusSummary({
               type="button"
               onClick={() => onSelect?.(key)}
               className="
-                bg-white
+                bg-surface
                 border border-ink-200
                 rounded-xl
                 p-4
@@ -76,7 +76,7 @@ export default function OrderStatusSummary({
                 {count}
               </p>
 
-              <p className="mt-0.5 text-xs text-ink-400">
+              <p className="mt-0.5 text-xs text-ink-500">
                 orders
               </p>
             </button>

@@ -7,7 +7,7 @@ export default function Payments({ orders }) {
       <h1 className="text-lg font-semibold">Unpaid Orders</h1>
 
       {unpaid.map(order => (
-        <div key={order.id} className="bg-white p-4 rounded-xl border flex justify-between">
+        <div key={order.id} className="bg-surface p-4 rounded-xl border flex justify-between">
 
           <div>
             <p className="font-medium">{order.customer_name}</p>

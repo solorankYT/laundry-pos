@@ -55,7 +55,7 @@ export default function OrderRow({
           <ClaimTag code={orderCode(order)} size="sm" />
           <div className="min-w-0">
             <p className="truncate font-semibold text-ink-900">{order.customer_name}</p>
-            <time dateTime={order.created_at} className="text-xs text-ink-400">
+            <time dateTime={order.created_at} className="text-xs text-ink-500">
               {dayjs(order.created_at).fromNow()}
             </time>
           </div>

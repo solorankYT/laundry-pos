@@ -21,14 +21,14 @@ export default function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-ink-950/40 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:items-center sm:pb-4"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:items-center sm:pb-4"
       onClick={onCancel}
     >
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-message"
-        className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl"
+        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
         onClick={e => e.stopPropagation()}
       >
         <p id="confirm-message" className="mb-5 text-base font-semibold text-ink-900">
@@ -39,7 +39,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 flex-1 rounded-[10px] border border-ink-200 bg-white text-sm font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50"
+            className="min-h-11 flex-1 rounded-[10px] border border-ink-200 bg-surface text-sm font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50"
           >
             Cancel
           </button>

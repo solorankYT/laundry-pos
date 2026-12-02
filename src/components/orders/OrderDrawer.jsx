@@ -179,7 +179,7 @@ export default function OrderDrawer({
         aria-hidden="true"
         className={`
           fixed inset-0 z-40
-          bg-ink-950/40
+          bg-black/50
           transition-opacity duration-200
           ${visible ? 'opacity-100' : 'opacity-0'}
         `}
@@ -190,7 +190,7 @@ export default function OrderDrawer({
         aria-modal="true"
         aria-label={`Order for ${order.customer_name}`}
         className={`
-          fixed z-50 flex flex-col bg-white
+          fixed z-50 flex flex-col bg-surface
 
           inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl
 
@@ -308,7 +308,7 @@ export default function OrderDrawer({
         </div>
 
         {/* ACTIONS */}
-        <div className="border-t border-ink-200 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="border-t border-ink-200 bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {(panelError || actionError) && (
             <p role="alert" className="mb-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{panelError || actionError}</p>
           )}
@@ -326,8 +326,8 @@ export default function OrderDrawer({
                         flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border text-sm font-semibold
                         has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
                         ${paymentMethod === method.value
-                          ? 'border-ink-900 bg-ink-900 text-white'
-                          : 'border-ink-200 bg-white text-ink-800 hover:border-ink-300'}
+                          ? 'border-ink-900 bg-ink-900 text-ink-50'
+                          : 'border-ink-200 bg-surface text-ink-800 hover:border-ink-300'}
                       `}
                     >
                       <input

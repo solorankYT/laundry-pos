@@ -51,7 +51,7 @@ export default function SalesCard({
           <div className="
             w-8 h-8
             rounded-lg
-            bg-white/15
+            bg-surface/15
             flex items-center justify-center
           ">
             <FiTrendingUp size={16} />

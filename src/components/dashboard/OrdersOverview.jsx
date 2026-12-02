@@ -13,15 +13,15 @@ export default function OrdersOverview({ orders, onSelectStatus }) {
 
   if (rows.length === 0) {
     return (
-      <div className="bg-white border border-ink-200 rounded-lg p-4">
+      <div className="bg-surface border border-ink-200 rounded-lg p-4">
         <h3 className="text-sm font-semibold text-ink-800 mb-3">Orders Overview</h3>
-        <p className="text-sm text-ink-400">No orders yet for this period.</p>
+        <p className="text-sm text-ink-500">No orders yet for this period.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-ink-200 rounded-lg p-4">
+    <div className="bg-surface border border-ink-200 rounded-lg p-4">
       <h3 className="text-sm font-semibold text-ink-800 mb-3">Orders Overview</h3>
       <div className="space-y-2.5">
         {rows.map((r) => {

@@ -13,6 +13,7 @@
   --font-sans: 'Archivo Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
 
   --color-linen: #f5f6f9;
+  --color-surface: #ffffff;
   --color-tag: #ffd84d;
   --color-tag-edge: #e6b800;
   --color-tag-ink: #3d2e00;
@@ -42,7 +43,114 @@
   --color-bluing-950: #16173d;
 }
 
-/* The POS is designed for a light counter screen. */
+/*
+  Dark theme: on when chosen in the app (data-theme="dark"), or in Auto when the device
+  is set to dark. The claim tag keeps its paper-yellow in both themes.
+*/
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-linen: #0e1019;
+  --color-surface: #171a27;
+
+  /* Ink flips: dark fills and lines, light text. */
+  --color-ink-50: #1d2030;
+  --color-ink-100: #242838;
+  --color-ink-200: #303548;
+  --color-ink-300: #42485f;
+  --color-ink-400: #666c86;
+  --color-ink-500: #8d93aa;
+  --color-ink-600: #a8adc0;
+  --color-ink-700: #c3c7d4;
+  --color-ink-800: #dadde6;
+  --color-ink-900: #eceef3;
+  --color-ink-950: #f7f8fa;
+
+  /* Bluing stays a strong button colour; light tints become dark tints. */
+  --color-bluing-50: #1d1f42;
+  --color-bluing-100: #252860;
+  --color-bluing-200: #34388a;
+  --color-bluing-300: #4a4fb8;
+  --color-bluing-400: #6a6fe0;
+  --color-bluing-500: #6e72ea;
+  --color-bluing-600: #5559e0;
+  --color-bluing-700: #4448c4;
+  --color-bluing-800: #3a3da8;
+
+  /* Status colours: dark tinted backgrounds, light readable text. */
+  --color-red-50: #2b1518;
+  --color-red-100: #3b1b1f;
+  --color-red-200: #5e2329;
+  --color-red-500: #f05252;
+  --color-red-700: #f6a5a5;
+  --color-red-800: #f8bcbc;
+  --color-red-900: #fad3d3;
+  --color-red-950: #fde6e6;
+  --color-amber-50: #2a2210;
+  --color-amber-100: #3a2e13;
+  --color-amber-200: #5e4a1a;
+  --color-amber-800: #f2cd78;
+  --color-amber-900: #f6db9c;
+  --color-amber-950: #fae9c2;
+  --color-green-50: #10261c;
+  --color-green-100: #143024;
+  --color-green-200: #1d4a35;
+  --color-green-700: #86d9a9;
+  --color-green-800: #a3e4bd;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-linen: #0e1019;
+    --color-surface: #171a27;
+
+    /* Ink flips: dark fills and lines, light text. */
+    --color-ink-50: #1d2030;
+    --color-ink-100: #242838;
+    --color-ink-200: #303548;
+    --color-ink-300: #42485f;
+    --color-ink-400: #666c86;
+    --color-ink-500: #8d93aa;
+    --color-ink-600: #a8adc0;
+    --color-ink-700: #c3c7d4;
+    --color-ink-800: #dadde6;
+    --color-ink-900: #eceef3;
+    --color-ink-950: #f7f8fa;
+
+    /* Bluing stays a strong button colour; light tints become dark tints. */
+    --color-bluing-50: #1d1f42;
+    --color-bluing-100: #252860;
+    --color-bluing-200: #34388a;
+    --color-bluing-300: #4a4fb8;
+    --color-bluing-400: #6a6fe0;
+    --color-bluing-500: #6e72ea;
+    --color-bluing-600: #5559e0;
+    --color-bluing-700: #4448c4;
+    --color-bluing-800: #3a3da8;
+
+    /* Status colours: dark tinted backgrounds, light readable text. */
+    --color-red-50: #2b1518;
+    --color-red-100: #3b1b1f;
+    --color-red-200: #5e2329;
+    --color-red-500: #f05252;
+    --color-red-700: #f6a5a5;
+    --color-red-800: #f8bcbc;
+    --color-red-900: #fad3d3;
+    --color-red-950: #fde6e6;
+    --color-amber-50: #2a2210;
+    --color-amber-100: #3a2e13;
+    --color-amber-200: #5e4a1a;
+    --color-amber-800: #f2cd78;
+    --color-amber-900: #f6db9c;
+    --color-amber-950: #fae9c2;
+    --color-green-50: #10261c;
+    --color-green-100: #143024;
+    --color-green-200: #1d4a35;
+    --color-green-700: #86d9a9;
+    --color-green-800: #a3e4bd;
+  }
+}
+
 :root {
   color-scheme: light;
   font-family: var(--font-sans);

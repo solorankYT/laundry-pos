@@ -26,7 +26,7 @@ export default function UsersTable() {
   if (!result.data.length) return <p className="text-sm text-ink-600">No staff accounts are available.</p>
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-ink-200 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-ink-200 bg-surface">
       <table className="w-full text-left text-sm">
         <thead className="bg-ink-50 text-xs text-ink-500">
           <tr>

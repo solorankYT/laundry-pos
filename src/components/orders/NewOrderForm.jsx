@@ -420,7 +420,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
    <div className="fixed inset-0 z-[60] flex flex-col bg-linen">
 
       {/* HEADER */}
-      <header className="shrink-0 bg-white border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
+      <header className="shrink-0 bg-surface border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -448,7 +448,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 
       {/* CUSTOMER AND PICKUP */}
-      <section className="bg-white border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
+      <section className="bg-surface border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
 
           {branchChoices.length > 0 && (
@@ -467,7 +467,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                   setErrors(p => ({ ...p, branch: null }))
                 }}
                 aria-invalid={errors.branch ? true : undefined}
-                className={`block w-full h-12 rounded-[10px] border bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.branch ? 'border-red-500' : 'border-ink-200'}`}
+                className={`block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.branch ? 'border-red-500' : 'border-ink-200'}`}
               >
                 <option value="">Choose a branch</option>
                 {branchChoices.map(branch => (
@@ -503,7 +503,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                 setErrors(p => ({ ...p, name: null }))
               }}
               aria-invalid={errors.name ? true : undefined}
-              className={`block w-full h-12 rounded-[10px] border bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.name ? 'border-red-500' : 'border-ink-200'}`}
+              className={`block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.name ? 'border-red-500' : 'border-ink-200'}`}
             />
 
             {errors.name && (
@@ -517,7 +517,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
             <label className="text-sm font-medium text-ink-800">
               Phone <span className="font-normal text-ink-500">(optional)</span>
               <input
-                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
                 type="tel"
                 maxLength={40}
                 value={customerPhone}
@@ -527,7 +527,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
             <label className="text-sm font-medium text-ink-800">
               Pickup <span className="font-normal text-ink-500">(Manila time)</span>
               <input
-                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
                 type="datetime-local"
                 value={pickupTime}
                 onChange={event => setPickupTime(event.target.value)}
@@ -623,7 +623,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         {/* ORDER SUMMARY: quantities and weights, right below what was tapped */}
         {itemCount > 0 && (
           <Section title="Order summary" error={errors.weight}>
-            <div className="space-y-1 rounded-xl border border-ink-200 bg-white px-3 py-2">
+            <div className="space-y-1 rounded-xl border border-ink-200 bg-surface px-3 py-2">
               {Object.values(selectedServices).map(item => (
                 isPerKg(item) ? (
                   <WeightRow
@@ -699,13 +699,13 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
               maxLength={2000}
               onChange={e => setNotes(e.target.value)}
               rows={3}
-              className="mt-2 block min-h-[96px] w-full resize-none rounded-[10px] border border-ink-200 bg-white px-3.5 py-3 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
+              className="mt-2 block min-h-[96px] w-full resize-none rounded-[10px] border border-ink-200 bg-surface px-3.5 py-3 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
             />
           )}
         </div>
 
         {priceOpen && serviceCount > 0 && (
-          <div id="price-options" className="space-y-3 rounded-xl border border-ink-200 bg-white p-4">
+          <div id="price-options" className="space-y-3 rounded-xl border border-ink-200 bg-surface p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium text-ink-800">
                 Price
@@ -713,7 +713,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                   id="order-price"
                   value={priceMode}
                   onChange={e => changePriceMode(e.target.value)}
-                  className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3 text-[15px] text-ink-900 outline-none focus:border-bluing-500"
+                  className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] text-ink-900 outline-none focus:border-bluing-500"
                 >
                   <option value="regular">Regular price ({peso(total)})</option>
                   <option value="pct10">10% off ({peso(Math.round(total * 90) / 100)})</option>
@@ -730,7 +730,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                     id="discount-reason"
                     value={reason}
                     onChange={e => { setReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
-                    className={`mt-1.5 block h-12 w-full rounded-[10px] border bg-white px-3 text-[15px] outline-none focus:border-bluing-500 ${reason ? 'text-ink-900' : 'text-ink-500'} ${errors.custom && !discountReason ? 'border-red-500' : 'border-ink-200'}`}
+                    className={`mt-1.5 block h-12 w-full rounded-[10px] border bg-surface px-3 text-[15px] outline-none focus:border-bluing-500 ${reason ? 'text-ink-900' : 'text-ink-500'} ${errors.custom && !discountReason ? 'border-red-500' : 'border-ink-200'}`}
                   >
                     <option value="" disabled>Choose a reason</option>
                     {DISCOUNT_REASONS.map(option => <option key={option} value={option}>{option}</option>)}
@@ -745,7 +745,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                 {priceMode === 'custom' ? (
                   <label className="block text-sm font-medium text-ink-800">
                     Amount to charge
-                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-white focus-within:border-bluing-500">
+                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500">
                       <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
                       <input
                         inputMode="decimal"
@@ -765,7 +765,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                       onChange={e => { setOtherReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
                       maxLength={200}
                       placeholder="Type the reason"
-                      className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
+                      className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
                     />
                   </label>
                 )}
@@ -787,8 +787,8 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                     flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border px-2 text-sm font-semibold
                     has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
                     ${paymentMethod === method.value
-                      ? 'border-ink-900 bg-ink-900 text-white'
-                      : 'border-ink-200 bg-white text-ink-800 hover:border-ink-300'}
+                      ? 'border-ink-900 bg-ink-900 text-ink-50'
+                      : 'border-ink-200 bg-surface text-ink-800 hover:border-ink-300'}
                   `}
                 >
                   <input
@@ -812,7 +812,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       {/* STICKY BOTTOM CHECKOUT */}
       <footer className="
         shrink-0
-        bg-white
+        bg-surface
         border-t border-ink-200
         px-4
         md:px-[max(1.5rem,calc((100%-56rem)/2))]
@@ -957,11 +957,11 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${item.name}`}
-          className="grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-white text-ink-700 hover:border-ink-400"
+          className="grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 hover:border-ink-400"
         >
           <X size={15} aria-hidden="true" />
         </button>
-        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-white focus-within:border-bluing-500">
+        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-surface focus-within:border-bluing-500">
           <span className="sr-only">Weight of {item.name} in kilos</span>
           <input
             ref={inputRef}
@@ -996,7 +996,7 @@ function ServiceTile({
       aria-pressed={isSelected}
       aria-label={`${service.name}, ${priceLabel(service)}${isSelected ? (isPerKg(service) ? ', added' : `, ${qty} added`) : ''}`}
       className={`
-        relative flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border bg-white px-3 py-3
+        relative flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border bg-surface px-3 py-3
         text-center select-none transition-colors
         ${isSelected
           ? 'border-ink-900 ring-1 ring-ink-900'
@@ -1004,7 +1004,7 @@ function ServiceTile({
       `}
     >
       {isSelected && (
-        <span className="figure absolute top-2 right-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink-900 px-1.5 text-xs font-bold text-white" aria-hidden="true">
+        <span className="figure absolute top-2 right-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink-900 px-1.5 text-xs font-bold text-ink-50" aria-hidden="true">
           {isPerKg(service) ? '✓' : qty}
         </span>
       )}
@@ -1022,7 +1022,7 @@ function ServiceTile({
 }
 
 function CartRow({ item, onMinus, onPlus }) {
-  const stepper = 'grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-white text-ink-700 transition-colors hover:border-ink-400 active:bg-ink-100 disabled:opacity-40'
+  const stepper = 'grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 transition-colors hover:border-ink-400 active:bg-ink-100 disabled:opacity-40'
   return (
     <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
       <span className="min-w-[6rem] flex-1 truncate text-[15px] text-ink-900">

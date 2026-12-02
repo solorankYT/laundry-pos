@@ -9,7 +9,7 @@ export default function Sidebar({ isOpen, activePage }) {
 
   return (
    <aside
-        className={`bg-ink-900 text-white w-64 p-4 h-screen fixed md:static transition-transform z-50 justify-end
+        className={`bg-ink-900 text-ink-50 w-64 p-4 h-screen fixed md:static transition-transform z-50 justify-end
             ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
         >
       <h1 className="text-2xl font-bold mb-6">Laundry POS</h1>

@@ -67,7 +67,7 @@ export default function Dashboard() {
               <select
                 value={branchId}
                 onChange={(event) => setBranchId(event.target.value)}
-                className="h-11 rounded-[10px] border border-ink-200 bg-white px-3 text-[15px] font-medium text-ink-900"
+                className="h-11 rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] font-medium text-ink-900"
               >
                 <option value="">All branches</option>
                 {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -83,7 +83,7 @@ export default function Dashboard() {
                 aria-pressed={period === item.key}
                 onClick={() => { setPeriod(item.key); setRefreshedAt(new Date()); }}
                 className={`min-h-10 rounded-[9px] px-4 text-[15px] font-semibold ${
-                  period === item.key ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'
+                  period === item.key ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'
                 }`}
               >
                 {item.label}
@@ -216,7 +216,7 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
       <div className="flex flex-wrap justify-end gap-2">
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-surface px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50"
           onClick={onRefresh}
         >
           <FiRefreshCw aria-hidden="true" size={14} />
@@ -259,7 +259,7 @@ function StatCard({ label, value, note, valueClass = 'text-ink-900', to, wide = 
       {to && <p className="mt-2 text-sm font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4">See orders</p>}
     </>
   );
-  const className = `rounded-2xl border border-ink-200 bg-white p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
+  const className = `rounded-2xl border border-ink-200 bg-surface p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
   return to
     ? <Link to={to} className={`${className} block hover:border-ink-300`}>{body}</Link>
     : <section className={className}>{body}</section>;

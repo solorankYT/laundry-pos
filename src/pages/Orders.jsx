@@ -202,7 +202,7 @@ export default function Orders() {
         <h1 className="sr-only">Orders</h1>
 
         {/* SEARCH + NEW ORDER */}
-        <div className="bg-white px-4 pt-3 pb-2 flex items-center gap-3 md:px-6 md:pt-4">
+        <div className="bg-surface px-4 pt-3 pb-2 flex items-center gap-3 md:px-6 md:pt-4">
 
           <div className="flex-1 relative">
 
@@ -210,7 +210,7 @@ export default function Orders() {
               size={17}
               className="
                 absolute left-3.5 top-1/2 -translate-y-1/2
-                text-ink-400
+                text-ink-500
                 pointer-events-none
               "
             />
@@ -232,7 +232,7 @@ export default function Orders() {
                 text-[15px] text-ink-900
                 placeholder:text-ink-400
                 focus:outline-none
-                focus:bg-white
+                focus:bg-surface
                 focus:border-bluing-500
                 [&::-webkit-search-cancel-button]:hidden
                 transition-colors
@@ -288,7 +288,7 @@ export default function Orders() {
 
         {/* FILTER TABS */}
         <div className="
-          bg-white
+          bg-surface
           border-b border-ink-200
           px-2 md:px-4
           flex
@@ -348,7 +348,7 @@ export default function Orders() {
               {/* Desktop skeleton */}
               <div className="
                 hidden xl:block
-                bg-white
+                bg-surface
                 rounded-xl
                 border border-ink-200
                 mx-6 my-5
@@ -385,7 +385,7 @@ export default function Orders() {
               {/* DESKTOP TABLE */}
               <div className="
                 hidden xl:block
-                bg-white
+                bg-surface
                 rounded-xl
                 border border-ink-200
                 mx-6 my-5
@@ -450,7 +450,7 @@ export default function Orders() {
         </div>
 
         {!loading && !loadError && (page > 0 || hasMore) && (
-          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-bluing-100 bg-white px-4 py-3 text-sm">
+          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-bluing-100 bg-surface px-4 py-3 text-sm">
             <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className="rounded border px-3 py-2 disabled:opacity-40">Previous</button>
             <span>Page {page + 1}</span>
             <button type="button" disabled={!hasMore} onClick={() => setPage(value => value + 1)} className="rounded border px-3 py-2 disabled:opacity-40">Next</button>
@@ -489,7 +489,7 @@ export default function Orders() {
 
 function SkeletonCard() {
   return (
-    <div className="rounded-xl border border-ink-200 bg-white p-4 animate-pulse space-y-3" aria-hidden="true">
+    <div className="rounded-xl border border-ink-200 bg-surface p-4 animate-pulse space-y-3" aria-hidden="true">
       <div className="flex items-center justify-between">
         <div className="h-6 w-16 rounded-md bg-tag/40" />
         <div className="h-5 w-16 rounded-full bg-ink-100" />
@@ -520,7 +520,7 @@ function SkeletonRow() {
 function NoResults({ query, onClear }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
-      <SearchX size={28} className="mb-3 text-ink-400" aria-hidden="true" />
+      <SearchX size={28} className="mb-3 text-ink-500" aria-hidden="true" />
       <p className="text-base font-semibold text-ink-900">
         Nothing matches “{query}”
       </p>
@@ -546,7 +546,7 @@ function EmptyState({ filter, onNewOrder }) {
   const [title, hint] = EMPTY_COPY[filter] ?? EMPTY_COPY.all
   return (
     <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
-      <ClipboardList size={28} className="mb-3 text-ink-400" aria-hidden="true" />
+      <ClipboardList size={28} className="mb-3 text-ink-500" aria-hidden="true" />
       <p className="text-base font-semibold text-ink-900">{title}</p>
       <p className="mt-1 mb-5 text-sm text-ink-500">{hint}</p>
       {(filter === 'pending' || filter === 'all') && (

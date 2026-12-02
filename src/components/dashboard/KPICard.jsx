@@ -24,7 +24,7 @@ export default function KPICard({ label, value, sublines = [], trendPct, highlig
   return (
     <Wrapper
       onClick={onClick}
-      className={`text-left bg-white border border-ink-200 ${accent ? `border-l-4 ${accent}` : ''} rounded-lg px-4 py-3.5 ${
+      className={`text-left bg-surface border border-ink-200 ${accent ? `border-l-4 ${accent}` : ''} rounded-lg px-4 py-3.5 ${
         onClick ? 'hover:border-ink-300 cursor-pointer transition-colors' : ''
       }`}
     >
@@ -39,7 +39,7 @@ export default function KPICard({ label, value, sublines = [], trendPct, highlig
       )}
 
       {sublines.length > 0 && (
-        <p className="mt-1 text-xs text-ink-400">{sublines.join(' \u00B7 ')}</p>
+        <p className="mt-1 text-xs text-ink-500">{sublines.join(' \u00B7 ')}</p>
       )}
     </Wrapper>
   );

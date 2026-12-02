@@ -48,21 +48,21 @@ export default function DateRangeSelector({
           font-medium
           border border-ink-200
           rounded-lg
-          bg-white
+          bg-surface
           hover:bg-ink-50
           text-ink-700
           whitespace-nowrap
         "
       >
         <FiCalendar
-          className="text-ink-400 shrink-0"
+          className="text-ink-500 shrink-0"
           size={15}
         />
 
         <span>{currentLabel}</span>
 
         <FiChevronDown
-          className="text-ink-400 shrink-0"
+          className="text-ink-500 shrink-0"
           size={14}
         />
       </button>
@@ -99,7 +99,7 @@ export default function DateRangeSelector({
               sm:mt-2
               sm:w-56
 
-              bg-white
+              bg-surface
               border border-ink-200
               rounded-xl
               shadow-lg
@@ -152,7 +152,7 @@ export default function DateRangeSelector({
 
                 {/* FROM */}
                 <div className="w-full">
-                  <label htmlFor="report-date-from" className="block text-[11px] font-medium text-ink-400 mb-1.5">
+                  <label htmlFor="report-date-from" className="block text-[11px] font-medium text-ink-500 mb-1.5">
                     From
                   </label>
 
@@ -176,7 +176,7 @@ export default function DateRangeSelector({
                       rounded-lg
                       text-ink-700
                       outline-none
-                      focus:bg-white
+                      focus:bg-surface
                       focus:border-bluing-400
                       focus:ring-2
                       focus:ring-bluing-50
@@ -193,7 +193,7 @@ export default function DateRangeSelector({
 
                 {/* TO */}
                 <div className="w-full">
-                  <label htmlFor="report-date-to" className="block text-[11px] font-medium text-ink-400 mb-1.5">
+                  <label htmlFor="report-date-to" className="block text-[11px] font-medium text-ink-500 mb-1.5">
                     To
                   </label>
 
@@ -217,7 +217,7 @@ export default function DateRangeSelector({
                       rounded-lg
                       text-ink-700
                       outline-none
-                      focus:bg-white
+                      focus:bg-surface
                       focus:border-bluing-400
                       focus:ring-2
                       focus:ring-bluing-50
