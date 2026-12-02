@@ -66,7 +66,7 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
   const free = Number(total) === 0
   const discounted = regular != null && Number(regular) > Number(total)
   const was = discounted && (
-    <s className="figure text-ink-400" aria-label={`Regular price ${peso(regular)}`}>{peso(regular)}</s>
+    <s className="figure text-ink-500" aria-label={`Regular price ${peso(regular)}`}>{peso(regular)}</s>
   )
 
   if (size === 'sm') {
@@ -113,10 +113,10 @@ export function StageProgress({ status }) {
           <li key={stage} className="flex items-center gap-1.5" aria-current={i === stageIndex ? 'step' : undefined}>
             {i > 0 && <span className={`h-px w-4 ${reached ? 'bg-ink-700' : 'bg-ink-300'}`} aria-hidden="true" />}
             <span
-              className={`h-2 w-2 rounded-full ${reached ? 'bg-ink-800' : 'border border-ink-300 bg-white'}`}
+              className={`h-2 w-2 rounded-full ${reached ? 'bg-ink-800' : 'border border-ink-300 bg-surface'}`}
               aria-hidden="true"
             />
-            <span className={i === stageIndex ? 'font-semibold text-ink-900' : reached ? 'text-ink-600' : 'text-ink-400'}>
+            <span className={i === stageIndex ? 'font-semibold text-ink-900' : reached ? 'text-ink-600' : 'text-ink-500'}>
               {STAGE_LABEL[stage]}
             </span>
           </li>

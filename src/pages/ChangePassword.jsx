@@ -40,7 +40,7 @@ export default function ChangePassword() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <p className="text-ink-400 text-sm" role="status">Checking your session…</p>
+        <p className="text-ink-500 text-sm" role="status">Checking your session…</p>
       </div>
     )
   }
@@ -137,7 +137,7 @@ export default function ChangePassword() {
                 minLength={MIN_LENGTH}
                 required
                 autoFocus
-                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
               />
               <p className="mt-1 text-xs text-ink-500">At least {MIN_LENGTH} characters.</p>
             </div>
@@ -150,7 +150,7 @@ export default function ChangePassword() {
                 value={confirm}
                 onChange={e => setConfirm(e.target.value)}
                 required
-                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
+                className="mt-1.5 block w-full h-12 rounded-[10px] border border-ink-200 bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
               />
             </div>
           </>
@@ -180,7 +180,7 @@ export default function ChangePassword() {
 function Card({ title, children }) {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-linen p-4">
-      <section className="w-full max-w-sm rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
+      <section className="w-full max-w-sm rounded-2xl border border-ink-200 bg-surface p-6 sm:p-8">
         <h1 className="mb-2 text-2xl font-bold text-ink-900">{title}</h1>
         {children}
       </section>

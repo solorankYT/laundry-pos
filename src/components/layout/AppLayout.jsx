@@ -3,6 +3,7 @@ import { FiHome, FiList, FiUsers, FiLogOut, FiKey } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
+import ThemeSwitcher from './ThemeSwitcher'
 
 function subscribeToConnection(onChange) {
   window.addEventListener('online', onChange)
@@ -60,10 +61,10 @@ export default function AppLayout() {
     <div className="min-h-screen bg-linen flex">
 
       {/* SIDEBAR */}
-      <aside className="hidden md:flex flex-col shrink-0 md:w-[72px] lg:w-60 h-screen sticky top-0 bg-white border-r border-ink-200 px-3 py-4">
+      <aside className="hidden md:flex flex-col shrink-0 md:w-[72px] lg:w-60 h-screen sticky top-0 bg-surface border-r border-ink-200 px-3 py-4">
 
         <div className="mb-6 flex h-10 items-center gap-2.5 px-1.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-bold text-white" aria-hidden="true">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-bold text-ink-50" aria-hidden="true">
             {(shop?.name?.trim()?.[0] || 'L').toUpperCase()}
           </span>
 
@@ -97,7 +98,14 @@ export default function AppLayout() {
         </nav>
 
         <div className="mt-auto border-t border-ink-100 pt-3">
-          <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-ink-400">
+          <div className="mb-3 hidden lg:block">
+            <ThemeSwitcher />
+          </div>
+          <div className="mb-3 lg:hidden">
+            <ThemeSwitcher compact />
+          </div>
+
+          <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-ink-500">
             {user?.email}
           </p>
 

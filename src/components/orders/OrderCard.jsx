@@ -40,7 +40,7 @@ export default function OrderCard({
         onKeyDown={activateOnEnter(onClick)}
         aria-label={`Open order for ${order.customer_name}`}
         className={`
-          flex flex-col rounded-xl border bg-white text-left cursor-pointer transition-colors
+          flex flex-col rounded-xl border bg-surface text-left cursor-pointer transition-colors
           ${isActive ? 'border-bluing-400 ring-1 ring-bluing-400' : 'border-ink-200 hover:border-ink-300'}
         `}
       >
@@ -59,7 +59,7 @@ export default function OrderCard({
 
           <div className="mt-3 flex items-end justify-between gap-3">
             <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} />
-            <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-ink-400">
+            <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-ink-500">
               {dayjs(order.created_at).fromNow()}
             </time>
           </div>

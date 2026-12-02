@@ -8,10 +8,10 @@ export default function AddonPerformance({ orders }) {
   if (stats.length === 0) return null;
 
   return (
-    <div className="bg-white border border-ink-200 rounded-lg p-4">
+    <div className="bg-surface border border-ink-200 rounded-lg p-4">
       <div className="flex items-baseline justify-between mb-3">
         <h3 className="text-sm font-semibold text-ink-800">Popular Add-ons</h3>
-        <span className="text-xs text-ink-400">{formatPeso(totalRevenue)} total</span>
+        <span className="text-xs text-ink-500">{formatPeso(totalRevenue)} total</span>
       </div>
       <div className="space-y-2">
         {stats.map((a) => (

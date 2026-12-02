@@ -53,10 +53,10 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5">
+      <div className="bg-surface rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 id="export-title" className="text-base font-semibold text-ink-900">Export Report</h2>
-          <button aria-label="Close export" disabled={status === 'working'} onClick={onClose} className="text-ink-400 hover:text-ink-600">
+          <button aria-label="Close export" disabled={status === 'working'} onClick={onClose} className="text-ink-500 hover:text-ink-600">
             <FiX size={18} />
           </button>
         </div>
@@ -94,7 +94,7 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
           </div>
         )}
 
-        <p className="text-xs text-ink-400 mb-4">{rangeLabel}</p>
+        <p className="text-xs text-ink-500 mb-4">{rangeLabel}</p>
 
         <label className="block text-xs font-medium text-ink-500 mb-1.5">Report</label>
         <div className="space-y-1 mb-4">
@@ -114,7 +114,7 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
               />
               <span>
                 <span className="block text-sm text-ink-800">{opt.label}</span>
-                <span className="block text-xs text-ink-400">{opt.hint}</span>
+                <span className="block text-xs text-ink-500">{opt.hint}</span>
               </span>
             </label>
           ))}
@@ -138,7 +138,7 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
           <button
             onClick={handleExport}
             disabled={!validRange || status === 'working'}
-            className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 bg-ink-900 text-white rounded-lg disabled:opacity-60"
+            className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 bg-ink-900 text-ink-50 rounded-lg disabled:opacity-60"
           >
             <FiDownload size={14} />
             {status === 'working' ? 'Preparing\u2026' : 'Export to Excel'}

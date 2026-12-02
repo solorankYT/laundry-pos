@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { CircleUserRound, KeyRound, LogOut, Plus, X } from 'lucide-react'
+import ThemeSwitcher from './ThemeSwitcher'
 
 const ITEM_CLASS = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
 
@@ -15,7 +16,7 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-ink-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-xl">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-ink-200 bg-surface/95 p-1.5 shadow-lg backdrop-blur-xl">
           {items.map(({ path, label, icon }) => (
             <NavLink
               key={path}
@@ -79,7 +80,7 @@ function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-sheet-title"
-        className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-white px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
+        className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -97,6 +98,10 @@ function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
           >
             <X size={18} aria-hidden="true" />
           </button>
+        </div>
+        <div className="mb-3">
+          <p className="mb-1.5 text-sm font-medium text-ink-600">Appearance</p>
+          <ThemeSwitcher />
         </div>
         <div className="space-y-1">
           <Link

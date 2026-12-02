@@ -4,7 +4,7 @@ export default function SalesByService({ rows, discounts }) {
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
 
   return (
-    <section aria-labelledby="by-service-heading" className="rounded-2xl border border-ink-200 bg-white p-5 sm:p-6">
+    <section aria-labelledby="by-service-heading" className="rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
       <h2 id="by-service-heading" className="text-lg font-semibold text-ink-900">What customers paid for</h2>
       <p className="mt-0.5 text-[15px] text-ink-500">Share of order value in this period</p>
 

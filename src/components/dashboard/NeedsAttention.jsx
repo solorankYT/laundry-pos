@@ -13,11 +13,11 @@ export default function NeedsAttention({ orders, onSelect }) {
   const items = getNeedsAttention(orders);
 
   return (
-    <div className="bg-white border border-ink-200 rounded-lg p-4">
+    <div className="bg-surface border border-ink-200 rounded-lg p-4">
       <h3 className="text-sm font-semibold text-ink-800 mb-3">Needs Attention</h3>
 
       {items.length === 0 ? (
-        <p className="text-sm text-ink-400">Nothing needs your attention right now.</p>
+        <p className="text-sm text-ink-500">Nothing needs your attention right now.</p>
       ) : (
         <div className="space-y-2">
           {items.map((item) => {
@@ -34,7 +34,7 @@ export default function NeedsAttention({ orders, onSelect }) {
                 </span>
                 <span className="min-w-0">
                   <p className="text-sm font-medium text-ink-800 truncate">{item.title}</p>
-                  <p className="text-xs text-ink-400 truncate">{item.subtitle}</p>
+                  <p className="text-xs text-ink-500 truncate">{item.subtitle}</p>
                 </span>
               </button>
             );
