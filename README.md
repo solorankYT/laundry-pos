@@ -8,6 +8,7 @@ An online point of sale for laundry shops. Counter staff can accept orders, reco
 
    To upgrade a project that already runs the pilot baseline, take a backup first, then run only the newer migrations. Existing staff, prices and orders move into one shop named "My laundry shop" with a branch named "Main branch". Rename them in the Table Editor (`shops` and `branches`). Claim numbers continue after the highest existing one.
 2. In Supabase Authentication, disable public email sign-up.
+3. For "Forgot password?" emails, set up custom SMTP in Authentication → Emails → SMTP Settings. Supabase's built-in email service only sends to members of your Supabase team and allows only a few emails per hour, so shop staff would not receive their reset links without it. Add `https://YOUR-APP-DOMAIN/change-password` to Authentication → URL Configuration → Redirect URLs.
 
 ## Add a shop
 
@@ -20,11 +21,17 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    ```
 
    For another branch: `insert into public.branches (shop_id, name) values ('SHOP-ID', 'Sta. Mesa');`
-2. Create each staff login in Authentication → Users, copy its User UID, and attach it to the shop. Use `manager` for the owner and `employee` for counter staff. Leave the branch out for an owner who manages every branch. Give counter staff their branch ID so they only see that branch.
+2. Create each staff login in Authentication → Users → Add user → Create new user, with a temporary password and **Auto Confirm User** ticked. Copy its User UID and attach it to the shop. Use `manager` for the owner and `employee` for counter staff. Leave the branch out for an owner who manages every branch. Give counter staff their branch ID so they only see that branch.
 
    ```sql
    select laundry_private.add_staff('SHOP-ID', 'AUTH-USER-UID', 'Aling Nena', 'manager');
    select laundry_private.add_staff('SHOP-ID', 'AUTH-USER-UID', 'Ate Joy', 'employee', 'BRANCH-ID');
+   ```
+
+   Staff added this way must choose their own password the first time they sign in. Staff can also change their password from the menu, or reset it with "Forgot password?" on the sign-in page. To give someone a new temporary password, set it in Authentication → Users, then make them change it at next sign-in:
+
+   ```sql
+   select laundry_private.require_password_change('joy@sunshine.ph');
    ```
 
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
@@ -59,6 +66,7 @@ Run `npm run lint` and `npm run build` before deployment. With `psql` connected 
 ```sh
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/pilot_integrity.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/password_change.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

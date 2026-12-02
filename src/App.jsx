@@ -3,12 +3,14 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import AppLayout from './components/layout/AppLayout'
 import Login from './pages/Login'
+import ChangePassword from './pages/ChangePassword'
+import ForgotPassword from './pages/ForgotPassword'
 import Orders from './pages/Orders'
 import Dashboard from './pages/Dashboard'
 import User from './pages/User'
 
 function ProtectedRoute({ children }) {
-  const { user, role, loading, error, retryAccess, signOut } = useAuth()
+  const { user, role, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
 
@@ -17,6 +19,9 @@ function ProtectedRoute({ children }) {
   }
 
   if (!user) return <Navigate to="/login" replace />
+
+  // A temporary password or a reset link: choose a new password before using the POS.
+  if (passwordChangeRequired) return <Navigate to="/change-password" replace />
 
   if (!role) {
     async function leave() {
@@ -69,6 +74,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/change-password" element={<ChangePassword />} />
 
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />

@@ -3,38 +3,53 @@ import { supabase } from '../lib/supabase'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }) {
-  const [staff, setStaff] = useState({ user: null, role: null, shop: null, loading: true, error: null })
+  const [staff, setStaff] = useState({
+    user: null, role: null, shop: null, mustChangePassword: false, loading: true, error: null,
+  })
+  // True after the user opens a password reset link, until they set a new password.
+  const [recovering, setRecovering] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let revision = 0
     let pendingRoleCheck
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       const current = ++revision
       clearTimeout(pendingRoleCheck)
       const user = session?.user ?? null
 
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+
       if (!user) {
-        setStaff({ user: null, role: null, shop: null, loading: false, error: null })
+        setRecovering(false)
+        setStaff({ user: null, role: null, shop: null, mustChangePassword: false, loading: false, error: null })
         return
       }
 
       setStaff(previous => previous.user?.id === user.id && previous.role
         ? previous
-        : { user, role: null, shop: null, loading: true, error: null })
+        : { user, role: null, shop: null, mustChangePassword: false, loading: true, error: null })
 
       // Supabase dispatches auth events while holding its session lock.
       pendingRoleCheck = setTimeout(async () => {
-        const [{ data, error }, shopResult] = await Promise.all([
+        const [{ data, error }, shopResult, passwordResult] = await Promise.all([
           supabase.rpc('get_staff_role'),
           // Row-level security returns only the signed-in staff member's shop.
           supabase.from('shops').select('id,name').maybeSingle(),
+          supabase.rpc('must_change_password'),
         ])
         if (current !== revision) return
 
         const role = data === 'employee' || data === 'manager' ? data : null
-        setStaff({ user, role, shop: shopResult.data ?? null, loading: false, error: error ?? shopResult.error })
+        setStaff({
+          user,
+          role,
+          shop: shopResult.data ?? null,
+          mustChangePassword: passwordResult.data === true,
+          loading: false,
+          error: error ?? shopResult.error ?? passwordResult.error,
+        })
       }, 0)
     })
 
@@ -50,6 +65,25 @@ export default function AuthProvider({ children }) {
     if (error) throw error
   }
 
+  // Sets the signed-in user's new password and clears the temporary-password requirement.
+  // Pass no password to retry only the second step after the password itself was saved.
+  const changePassword = async (password) => {
+    if (password) {
+      const { error } = await supabase.auth.updateUser({ password })
+      if (error) throw error
+    }
+    const { error } = await supabase.rpc('mark_password_changed')
+    if (error) {
+      error.passwordUpdated = true
+      throw error
+    }
+    setRecovering(false)
+    setStaff(previous => ({ ...previous, mustChangePassword: false }))
+    // The password update fired an auth event whose staff check may have read the old flag.
+    // Re-subscribing discards that check and reads the cleared flag.
+    setAttempt(attempt => attempt + 1)
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) throw error
@@ -58,6 +92,10 @@ export default function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       ...staff,
+      // A reset link or a temporary password: the user must set a new password first.
+      passwordChangeRequired: recovering || staff.mustChangePassword,
+      recovering,
+      changePassword,
       retryAccess: () => setAttempt(attempt => attempt + 1),
       signIn,
       signOut,
