@@ -8,6 +8,7 @@ import {
   Plus,
   Minus,
   NotebookPen,
+  BadgePercent,
 } from 'lucide-react'
 
 function orderLines(rows, type) {
@@ -93,6 +94,8 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     !startingDiscount ? 'regular' : Number(order.total) === 0 ? 'free' : 'custom'
   )
   const [customText, setCustomText] = useState(startingDiscount ? String(Number(order.total)) : '')
+  // The price controls stay hidden until someone needs them.
+  const [priceOpen, setPriceOpen] = useState(Boolean(startingDiscount))
   const [reason, setReason] = useState(
     !startingReason ? '' : DISCOUNT_REASONS.includes(startingReason) ? startingReason : 'Other'
   )
@@ -618,17 +621,35 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
           </Section>
         )}
 
-        {/* NOTES */}
+        {/* NOTE AND PRICE: hidden until needed */}
         <div>
-          <button
-            type="button"
-            onClick={() => setShowNotes(p => !p)}
-            aria-expanded={showNotes}
-            className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-ink-700 hover:text-ink-900"
-          >
-            <NotebookPen size={16} aria-hidden="true" />
-            <span>{showNotes ? 'Hide note' : 'Add note'}</span>
-          </button>
+          <div className="flex flex-wrap gap-x-5">
+            <button
+              type="button"
+              onClick={() => setShowNotes(p => !p)}
+              aria-expanded={showNotes}
+              className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-ink-700 hover:text-ink-900"
+            >
+              <NotebookPen size={16} aria-hidden="true" />
+              <span>{showNotes ? 'Hide note' : 'Add note'}</span>
+            </button>
+
+            {serviceCount > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (priceOpen) changePriceMode('regular')
+                  setPriceOpen(open => !open)
+                }}
+                aria-expanded={priceOpen}
+                aria-controls="price-options"
+                className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-ink-700 hover:text-ink-900"
+              >
+                <BadgePercent size={16} aria-hidden="true" />
+                <span>{priceOpen ? 'Use regular price' : 'Adjust price'}</span>
+              </button>
+            )}
+          </div>
 
           {showNotes && (
             <textarea
@@ -643,8 +664,8 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
           )}
         </div>
 
-        {serviceCount > 0 && (
-          <div className="space-y-3">
+        {priceOpen && serviceCount > 0 && (
+          <div id="price-options" className="space-y-3 rounded-xl border border-ink-200 bg-white p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm font-medium text-ink-800">
                 Price
