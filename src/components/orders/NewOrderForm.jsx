@@ -8,7 +8,6 @@ import {
   Plus,
   Minus,
   NotebookPen,
-  BadgePercent,
 } from 'lucide-react'
 
 function orderLines(rows, type) {
@@ -89,7 +88,10 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   // Custom price: charge less than the regular price (or nothing), with a reason.
   const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
   const startingReason = order?.discount_reason ?? ''
-  const [customOn, setCustomOn] = useState(Boolean(startingDiscount))
+  // 'regular', 'pct10', 'pct20', 'free' or 'custom' (an amount the cashier types).
+  const [priceMode, setPriceMode] = useState(
+    !startingDiscount ? 'regular' : Number(order.total) === 0 ? 'free' : 'custom'
+  )
   const [customText, setCustomText] = useState(startingDiscount ? String(Number(order.total)) : '')
   const [reason, setReason] = useState(
     !startingReason ? '' : DISCOUNT_REASONS.includes(startingReason) ? startingReason : 'Other'
@@ -212,16 +214,12 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     })
   }
 
-  const applyPercentOff = (percent) => {
-    setCustomText(String(Math.round(total * (100 - percent)) / 100))
-    setErrors(p => ({ ...p, custom: null }))
-  }
-
-  const clearCustomPrice = () => {
-    setCustomOn(false)
-    setCustomText('')
-    setReason('')
-    setOtherReason('')
+  const changePriceMode = (mode) => {
+    setPriceMode(mode)
+    if (mode === 'regular') {
+      setReason('')
+      setOtherReason('')
+    }
     setErrors(p => ({ ...p, custom: null }))
   }
 
@@ -327,7 +325,12 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     0
   )
 
-  const customAmount = customOn ? parseAmount(customText) : null
+  const customOn = priceMode !== 'regular'
+  const PERCENT_OFF = { pct10: 10, pct20: 20 }
+  const customAmount = priceMode === 'regular' ? null
+    : priceMode === 'free' ? 0
+      : PERCENT_OFF[priceMode] ? Math.round(total * (100 - PERCENT_OFF[priceMode])) / 100
+        : parseAmount(customText)
   const discountReason = reason === 'Other' ? otherReason.trim() : reason
   const charged = customOn && customAmount !== null ? customAmount : total
   const isFree = customOn && customAmount === 0
@@ -641,90 +644,75 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         </div>
 
         {serviceCount > 0 && (
-          <section aria-labelledby="custom-price-heading">
-            {!customOn ? (
-              <button
-                type="button"
-                onClick={() => setCustomOn(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300"
-              >
-                <BadgePercent size={17} aria-hidden="true" />
-                <span id="custom-price-heading">Give a discount or make it free</span>
-              </button>
-            ) : (
-              <div className="space-y-4 rounded-xl border border-ink-200 bg-white p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 id="custom-price-heading" className="text-[15px] font-semibold text-ink-900">Custom price</h3>
-                    <p className="text-sm text-ink-500">Regular price <span className="figure font-semibold text-ink-800">{peso(total)}</span></p>
-                  </div>
-                  <button type="button" onClick={clearCustomPrice} className="min-h-10 rounded-[10px] px-3 text-sm font-semibold text-ink-700 underline decoration-ink-300 underline-offset-4">
-                    Use regular price
-                  </button>
-                </div>
+          <div className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-sm font-medium text-ink-800">
+                Price
+                <select
+                  id="order-price"
+                  value={priceMode}
+                  onChange={e => changePriceMode(e.target.value)}
+                  className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3 text-[15px] text-ink-900 outline-none focus:border-bluing-500"
+                >
+                  <option value="regular">Regular price ({peso(total)})</option>
+                  <option value="pct10">10% off ({peso(Math.round(total * 90) / 100)})</option>
+                  <option value="pct20">20% off ({peso(Math.round(total * 80) / 100)})</option>
+                  <option value="free">Free</option>
+                  <option value="custom">Other amount…</option>
+                </select>
+              </label>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="flex h-12 items-center rounded-[10px] border border-ink-200 bg-white focus-within:border-bluing-500">
-                    <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
-                    <span className="sr-only">Amount to charge</span>
-                    <input
-                      inputMode="decimal"
-                      value={customText}
-                      onChange={e => { setCustomText(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
-                      placeholder="0"
-                      className="figure h-full w-28 bg-transparent px-2 text-[17px] font-semibold text-ink-900 outline-none"
-                    />
+              {customOn && (
+                <label className="block text-sm font-medium text-ink-800">
+                  Reason
+                  <select
+                    id="discount-reason"
+                    value={reason}
+                    onChange={e => { setReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
+                    className={`mt-1.5 block h-12 w-full rounded-[10px] border bg-white px-3 text-[15px] outline-none focus:border-bluing-500 ${reason ? 'text-ink-900' : 'text-ink-500'} ${errors.custom && !discountReason ? 'border-red-500' : 'border-ink-200'}`}
+                  >
+                    <option value="" disabled>Choose a reason</option>
+                    {DISCOUNT_REASONS.map(option => <option key={option} value={option}>{option}</option>)}
+                    <option value="Other">Other…</option>
+                  </select>
+                </label>
+              )}
+            </div>
+
+            {(priceMode === 'custom' || reason === 'Other') && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {priceMode === 'custom' ? (
+                  <label className="block text-sm font-medium text-ink-800">
+                    Amount to charge
+                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-white focus-within:border-bluing-500">
+                      <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
+                      <input
+                        inputMode="decimal"
+                        value={customText}
+                        onChange={e => { setCustomText(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
+                        placeholder="0"
+                        className="figure h-full w-full bg-transparent px-2 text-[17px] font-semibold text-ink-900 outline-none"
+                      />
+                    </span>
                   </label>
-                  {[10, 20].map(percent => (
-                    <button key={percent} type="button" onClick={() => applyPercentOff(percent)} className="min-h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300">
-                      {percent}% off
-                    </button>
-                  ))}
-                  <button type="button" onClick={() => { setCustomText('0'); setErrors(p => ({ ...p, custom: null })) }} className="min-h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300">
-                    Free
-                  </button>
-                </div>
-
-                <fieldset>
-                  <legend className="mb-2 text-sm font-medium text-ink-800">Reason</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {[...DISCOUNT_REASONS, 'Other'].map(option => (
-                      <label
-                        key={option}
-                        className={`
-                          flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 text-sm font-semibold
-                          has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
-                          ${reason === option ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-800 hover:border-ink-300'}
-                        `}
-                      >
-                        <input
-                          type="radio"
-                          name="discount-reason"
-                          value={option}
-                          checked={reason === option}
-                          onChange={() => { setReason(option); setErrors(p => ({ ...p, custom: null })) }}
-                          className="sr-only"
-                        />
-                        {option}
-                      </label>
-                    ))}
-                  </div>
-                  {reason === 'Other' && (
+                ) : <span className="hidden sm:block" />}
+                {reason === 'Other' && (
+                  <label className="block text-sm font-medium text-ink-800">
+                    Other reason
                     <input
                       value={otherReason}
                       onChange={e => { setOtherReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
                       maxLength={200}
-                      aria-label="Other reason"
                       placeholder="Type the reason"
-                      className="mt-2 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
+                      className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
                     />
-                  )}
-                </fieldset>
-
-                {errors.custom && <p role="alert" className="text-sm text-red-700">{errors.custom}</p>}
+                  </label>
+                )}
               </div>
             )}
-          </section>
+
+            {errors.custom && <p role="alert" className="text-sm text-red-700">{errors.custom}</p>}
+          </div>
         )}
 
         {!isEditing && !isFree && (
