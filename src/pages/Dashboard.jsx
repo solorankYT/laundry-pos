@@ -18,6 +18,7 @@ import {
   fetchReportData,
   getAddonStats,
   getBranchStats,
+  getDiscountStats,
   getPaymentStats,
   getSalesSeries,
   getServiceStats,
@@ -204,7 +205,7 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
         <SalesChart series={getSalesSeries(current.payments, range)} methods={methods} />
-        <SalesByService rows={serviceRows} />
+        <SalesByService rows={serviceRows} discounts={getDiscountStats(current.orders)} />
       </div>
 
       <div className={`grid gap-5 ${showBranches ? 'lg:grid-cols-2' : ''}`}>

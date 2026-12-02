@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js';
 import { businessDateKey, formatPeso } from './dateRanges.js';
 
-const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, created_at, created_by_email, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price), order_addons!order_addons_order_fk(addon_name, quantity, total)';
+const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, created_at, created_by_email, subtotal, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price, pricing), order_addons!order_addons_order_fk(addon_name, quantity, total)';
 const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name, branch_id)';
 const PAGE_SIZE = 500;
 
@@ -235,7 +235,7 @@ export async function fetchBranches(signal) {
 export async function fetchRecentActivity(signal, limit = 8) {
   const [audit, staff] = await Promise.all([
     supabase.from('order_audit')
-      .select('id, action, reason, recorded_at, recorded_by, recorded_by_email, orders!order_audit_order_fk(order_number, customer_name, total, branch_id)')
+      .select('id, action, reason, recorded_at, recorded_by, recorded_by_email, orders!order_audit_order_fk(order_number, customer_name, total, subtotal, branch_id)')
       .order('recorded_at', { ascending: false })
       .order('id', { ascending: false })
       .limit(limit * 3)
@@ -284,4 +284,14 @@ export function getSalesSeries(payments, range) {
     if (buckets.has(key)) buckets.set(key, buckets.get(key) + toCents(payment.amount));
   }
   return { byHour: oneDay, points: [...buckets.entries()].map(([key, cents]) => ({ key, amount: cents / 100 })) };
+}
+
+// Money given away as discounts and free orders (regular price minus amount charged).
+export function getDiscountStats(orders) {
+  const discounted = orders.filter((order) => isActive(order) && Number(order.subtotal ?? order.total) > Number(order.total));
+  return {
+    count: discounted.length,
+    amount: sumAmounts(discounted, (order) => Number(order.subtotal) - Number(order.total)),
+    freeCount: discounted.filter((order) => Number(order.total) === 0).length,
+  };
 }

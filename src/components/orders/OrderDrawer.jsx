@@ -10,6 +10,7 @@ import {
 import { BUTTON, button } from './buttons'
 import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
+import { formatKg } from './pricing'
 
 export default function OrderDrawer({
   order,
@@ -49,23 +50,40 @@ export default function OrderDrawer({
   }, [])
 
   const completed = ['released', 'cancelled'].includes(order.status)
+  const isFree = Number(order.total) === 0
   const canChangeOrder = !completed && !isPaid
+  // A free order counts as paid but has no payment, so it can still be edited or voided.
+  const canEditOrder = !completed && (!isPaid || isFree)
   const code = orderCode(order)
+  const regularPrice = Number(order.subtotal ?? order.total)
+  const discounted = regularPrice > Number(order.total)
 
   const items = [
-    ...(order.order_items ?? []).map(item => ({
-      id: `item-${item.id}`,
-      name: item.service_name,
-      qty: item.quantity,
-      unit: Number(item.price),
-      subtotal: Number(item.price) * Number(item.quantity),
-    })),
+    ...(order.order_items ?? []).map(item => {
+      const perKg = item.pricing === 'per_kg'
+      const charged = Number(item.quantity)
+      return {
+        id: `item-${item.id}`,
+        name: item.service_name,
+        qty: charged,
+        unit: Number(item.price),
+        subtotal: Math.round(Number(item.price) * charged * 100) / 100,
+        detail: perKg
+          ? (item.weight_kg
+            ? `Weighed ${formatKg(item.weight_kg)}, charged ${formatKg(charged)} minimum at ${peso(item.price)}/kg`
+            : `${formatKg(charged)} × ${peso(item.price)}/kg`)
+          : `${charged} × ${peso(item.price)}`,
+        stub: perKg ? formatKg(charged) : `×${charged}`,
+      }
+    }),
     ...(order.order_addons ?? []).map(addon => ({
       id: `addon-${addon.id}`,
       name: addon.addon_name ?? addon.addons?.name ?? 'Add-on',
       qty: addon.quantity,
       unit: Number(addon.unit_price),
       subtotal: Number(addon.total),
+      detail: `${addon.quantity} × ${peso(addon.unit_price)}`,
+      stub: `×${addon.quantity}`,
     })),
   ]
 
@@ -138,8 +156,9 @@ export default function OrderDrawer({
       `Pickup claim #${code}`,
       order.customer_name,
       ...(order.pickup_at ? [`Pickup: ${formatPickup(order.pickup_at)}`] : []),
-      ...items.map(item => `${item.name} ×${item.qty} · ${peso(item.subtotal)}`),
-      `Order total: ${peso(order.total)}`,
+      ...items.map(item => `${item.name} ${item.stub} · ${peso(item.subtotal)}`),
+      ...(discounted ? [`Regular price: ${peso(regularPrice)}`, `Discount (${order.discount_reason}): -${peso(regularPrice - Number(order.total))}`] : []),
+      `Order total: ${isFree ? 'Free' : peso(order.total)}`,
       `Balance due: ${peso(isPaid ? 0 : order.total)}`,
     ]
     for (const [index, line] of lines.entries()) {
@@ -210,7 +229,7 @@ export default function OrderDrawer({
 
         {/* TOTAL AND PROGRESS */}
         <div className="mx-5 mt-4 rounded-xl bg-ink-50 px-4 py-3.5">
-          <MoneyLine total={order.total} paid={isPaid} size="lg" />
+          <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} size="lg" />
           <div className="mt-3">
             <StageProgress status={order.status} />
           </div>
@@ -229,7 +248,7 @@ export default function OrderDrawer({
                     <div className="min-w-0">
                       <p className="truncate text-[15px] text-ink-900">{item.name}</p>
                       <p className="figure text-xs text-ink-500">
-                        {item.qty} × {peso(item.unit)}
+                        {item.detail}
                       </p>
                     </div>
                     <p className="figure shrink-0 text-[15px] font-semibold text-ink-900">
@@ -240,6 +259,22 @@ export default function OrderDrawer({
               </ul>
             ) : (
               <p className="py-2 text-sm text-ink-500">This order has no items.</p>
+            )}
+            {discounted && (
+              <dl className="mt-1 space-y-1 border-t border-ink-200 pt-2.5 text-[15px]">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-ink-600">Regular price</dt>
+                  <dd className="figure text-ink-900">{peso(regularPrice)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-ink-600">{isFree ? 'Free' : 'Discount'}: {order.discount_reason}</dt>
+                  <dd className="figure text-ink-900">−{peso(regularPrice - Number(order.total))}</dd>
+                </div>
+                <div className="flex justify-between gap-4 font-semibold">
+                  <dt className="text-ink-900">Charged</dt>
+                  <dd className="figure text-ink-900">{isFree ? 'Free' : peso(order.total)}</dd>
+                </div>
+              </dl>
             )}
           </section>
 
@@ -374,13 +409,13 @@ export default function OrderDrawer({
                     Print claim stub
                   </button>
                 )}
-                {canChangeOrder && onEdit && (
+                {canEditOrder && onEdit && (
                   <button type="button" onClick={() => onEdit(order)} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
                     <Pencil size={16} aria-hidden="true" />
                     Edit
                   </button>
                 )}
-                {canChangeOrder && onVoid && (
+                {canEditOrder && onVoid && (
                   <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('danger')} bg-transparent`}>
                     <Ban size={16} aria-hidden="true" />
                     Void

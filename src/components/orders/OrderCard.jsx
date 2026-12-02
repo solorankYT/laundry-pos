@@ -58,7 +58,7 @@ export default function OrderCard({
           </p>
 
           <div className="mt-3 flex items-end justify-between gap-3">
-            <MoneyLine total={order.total} paid={isPaid} />
+            <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} />
             <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-ink-400">
               {dayjs(order.created_at).fromNow()}
             </time>

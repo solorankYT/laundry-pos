@@ -35,7 +35,7 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    ```
 
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
-3. Add the shop's services and add-ons in the Table Editor, with the shop's `shop_id`. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
+3. Add the shop's services and add-ons in the Table Editor, with the shop's `shop_id`. For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
 
 ## Deploy the app
 
@@ -57,7 +57,7 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
 - Interrupt a checkout in the test project and use the same form’s Retry save button. Verify exactly one complete order and at most one payment appear. Confirm that a manager can void an unpaid order with a reason and that a cashier cannot. Verify a disabled staff account cannot open order data, and that staff of a second test shop see none of the first shop's orders.
 - Agree on a paper outage procedure. If the counter loses its connection, use numbered paper entries, then reconcile them against the order list before recording them online. If you closed an unconfirmed checkout, search for it first to avoid entering it twice. The installed web app requires an internet connection for order and payment writes.
 
-The pilot supports full payments. Deposits and refunds need a separate process. Paid and released orders are locked in the POS, so record any refund separately when reconciling the books.
+Staff can charge less than the regular price, or nothing, with a reason; the order keeps both prices and the dashboard shows the discounts given. The pilot supports full payments. Deposits and refunds need a separate process. Paid and released orders are locked in the POS, so record any refund separately when reconciling the books.
 
 ## Developer checks
 
@@ -67,6 +67,7 @@ Run `npm run lint` and `npm run build` before deployment. With `psql` connected 
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/pilot_integrity.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/password_change.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/flexible_pricing.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

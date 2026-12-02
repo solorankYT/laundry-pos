@@ -67,7 +67,7 @@ export default function OrderRow({
         </p>
 
         {/* TOTAL */}
-        <MoneyLine total={order.total} paid={isPaid} size="sm" />
+        <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} size="sm" />
 
         {/* STATUS */}
         <div>

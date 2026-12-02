@@ -1,12 +1,14 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
+import { DISCOUNT_REASONS, chargedQuantity, formatKg, isPerKg, lineTotal, parseAmount } from './pricing'
 import {
   X,
   Zap,
   Plus,
   Minus,
   NotebookPen,
+  BadgePercent,
 } from 'lucide-react'
 
 function orderLines(rows, type) {
@@ -16,11 +18,18 @@ function orderLines(rows, type) {
     const isService = type === 'service'
     const id = isService ? row.service_id : row.addon_id
     const quantity = Number(row.quantity)
+    const perKg = isService && row.pricing === 'per_kg'
     items[id] = {
       id,
       name: isService ? row.service_name : row.addon_name ?? row.addons?.name ?? 'Add-on',
       price: Number(isService ? row.price : row.unit_price),
       quantity: (items[id]?.quantity ?? 0) + quantity,
+      ...(perKg && {
+        pricing: 'per_kg',
+        // Show the weight from the scale, not the minimum that was charged.
+        weightText: String(Number(row.weight_kg ?? row.quantity)),
+        minimum_kg: null,
+      }),
     }
   }
 
@@ -75,13 +84,26 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   const [submitting, setSubmitting] = useState(false)
   const [retryLocked, setRetryLocked] = useState(false)
   const [errors, setErrors] = useState({})
+  const [focusWeightId, setFocusWeightId] = useState(null)
+
+  // Custom price: charge less than the regular price (or nothing), with a reason.
+  const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
+  const startingReason = order?.discount_reason ?? ''
+  const [customOn, setCustomOn] = useState(Boolean(startingDiscount))
+  const [customText, setCustomText] = useState(startingDiscount ? String(Number(order.total)) : '')
+  const [reason, setReason] = useState(
+    !startingReason ? '' : DISCOUNT_REASONS.includes(startingReason) ? startingReason : 'Other'
+  )
+  const [otherReason, setOtherReason] = useState(
+    startingReason && !DISCOUNT_REASONS.includes(startingReason) ? startingReason : ''
+  )
 
   useEffect(() => {
     const controller = new AbortController()
 
     async function loadCatalog() {
       const [serviceResult, addonResult, staffBranchResult, branchResult] = await Promise.all([
-        supabase.from('services').select('id,name,price').eq('is_active', true).order('name').abortSignal(controller.signal),
+        supabase.from('services').select('id,name,price,pricing,minimum_kg').eq('is_active', true).order('name').abortSignal(controller.signal),
         supabase.from('addons').select('id,name,price').eq('is_active', true).order('name').abortSignal(controller.signal),
         isEditing ? { data: null } : supabase.rpc('current_branch_id').abortSignal(controller.signal),
         isEditing ? { data: [] } : supabase.from('branches').select('id,name').eq('active', true).order('name').abortSignal(controller.signal),
@@ -97,6 +119,11 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       const choices = staffBranchResult.data || branchResult.data.length < 2 ? [] : branchResult.data
       setServices(serviceResult.data)
       setAddons(addonResult.data)
+      // Lines loaded from an existing order learn their service's current minimum weight.
+      setSelectedServices(prev => Object.fromEntries(Object.entries(prev).map(([id, line]) => {
+        const service = serviceResult.data.find(item => String(item.id) === id)
+        return [id, isPerKg(line) && service ? { ...line, minimum_kg: service.minimum_kg } : line]
+      })))
       setBranchChoices(choices)
       setBranchId(current => {
         if (choices.some(branch => branch.id === current)) return current
@@ -116,6 +143,15 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
   // ── Service helpers ──────────────────────────────────
   const toggleService = (service) => {
+    if (isPerKg(service)) {
+      // Per-kilo services are added once; the cashier then types the weight.
+      setSelectedServices(prev => prev[service.id]
+        ? prev
+        : { ...prev, [service.id]: { ...service, quantity: 1, weightText: '' } })
+      setFocusWeightId(service.id)
+      setErrors(p => ({ ...p, services: null, weight: null }))
+      return
+    }
     setSelectedServices(prev => {
       if (prev[service.id]) {
         const qty = prev[service.id].quantity
@@ -161,6 +197,32 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
         },
       }
     })
+  }
+
+  const setWeight = (id, text) => {
+    setSelectedServices(prev => prev[id] ? { ...prev, [id]: { ...prev[id], weightText: text } } : prev)
+    setErrors(p => ({ ...p, weight: null }))
+  }
+
+  const removeService = (id) => {
+    setSelectedServices(prev => {
+      const copy = { ...prev }
+      delete copy[id]
+      return copy
+    })
+  }
+
+  const applyPercentOff = (percent) => {
+    setCustomText(String(Math.round(total * (100 - percent)) / 100))
+    setErrors(p => ({ ...p, custom: null }))
+  }
+
+  const clearCustomPrice = () => {
+    setCustomOn(false)
+    setCustomText('')
+    setReason('')
+    setOtherReason('')
+    setErrors(p => ({ ...p, custom: null }))
   }
 
   // ── Addon helpers ─────────────────────────────────────
@@ -227,7 +289,9 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
       for (const svc of bundle.values()) {
 
-        if (updated[svc.id]) {
+        if (isPerKg(svc)) {
+          updated[svc.id] ??= { ...svc, quantity: 1, weightText: '' }
+        } else if (updated[svc.id]) {
           updated[svc.id] = {
             ...updated[svc.id],
             quantity: Math.min(updated[svc.id].quantity + 1, 8),
@@ -246,7 +310,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
   // ── Totals ────────────────────────────────────────────
   const serviceTotal = Object.values(selectedServices).reduce(
-    (sum, i) => sum + i.price * i.quantity,
+    (sum, i) => sum + lineTotal(i),
     0
   )
 
@@ -255,12 +319,18 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     0
   )
 
-  const total = serviceTotal + addonTotal
+  const total = Math.round((serviceTotal + addonTotal) * 100) / 100
 
+  // A per-kilo line counts as one item, whatever it weighs.
   const serviceCount = Object.values(selectedServices).reduce(
-    (sum, i) => sum + i.quantity,
+    (sum, i) => sum + (isPerKg(i) ? 1 : i.quantity),
     0
   )
+
+  const customAmount = customOn ? parseAmount(customText) : null
+  const discountReason = reason === 'Other' ? otherReason.trim() : reason
+  const charged = customOn && customAmount !== null ? customAmount : total
+  const isFree = customOn && customAmount === 0
 
   const addonCount = Object.values(selectedAddons).reduce(
     (sum, i) => sum + i.quantity,
@@ -276,6 +346,13 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     if (!customerName.trim()) errors.name = 'Enter customer name'
     if (!serviceCount) errors.services = 'Select at least one service'
     if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
+    const missingWeight = Object.values(selectedServices).find(line => isPerKg(line) && !chargedQuantity(line))
+    if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
+    if (customOn) {
+      if (customAmount === null || customAmount < 0) errors.custom = 'Enter the amount to charge, or tap Free'
+      else if (customAmount >= total) errors.custom = `The custom price must be less than ${peso(total)}`
+      else if (!discountReason) errors.custom = 'Choose a reason for the custom price'
+    }
 
     if (Object.keys(errors).length) {
       setErrors(errors)
@@ -289,12 +366,17 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
       p_customer_phone: customerPhone.trim() || null,
       p_pickup_at: pickupTime ? new Date(`${pickupTime}:00+08:00`).toISOString() : null,
       p_notes: notes.trim() || null,
-      p_items: Object.values(selectedServices).map(({ id, quantity }) => ({ id, quantity })),
+      p_items: Object.values(selectedServices).map(line => ({
+        id: line.id,
+        quantity: isPerKg(line) ? Math.round(parseAmount(line.weightText) * 100) / 100 : line.quantity,
+      })),
       p_addons: Object.values(selectedAddons).map(({ id, quantity }) => ({ id, quantity })),
-      p_payment_method: paymentMethod || null,
+      p_payment_method: isFree ? null : paymentMethod || null,
       p_expected_total: Number(total.toFixed(2)),
       p_expected_updated_at: order?.updated_at ?? null,
       p_branch_id: branchChoices.length ? branchId : null,
+      p_custom_total: customOn ? Math.round(customAmount * 100) / 100 : null,
+      p_discount_reason: customOn ? discountReason : null,
     }
 
     submittingRef.current = true
@@ -558,7 +640,94 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
           )}
         </div>
 
-        {!isEditing && (
+        {serviceCount > 0 && (
+          <section aria-labelledby="custom-price-heading">
+            {!customOn ? (
+              <button
+                type="button"
+                onClick={() => setCustomOn(true)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300"
+              >
+                <BadgePercent size={17} aria-hidden="true" />
+                <span id="custom-price-heading">Give a discount or make it free</span>
+              </button>
+            ) : (
+              <div className="space-y-4 rounded-xl border border-ink-200 bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 id="custom-price-heading" className="text-[15px] font-semibold text-ink-900">Custom price</h3>
+                    <p className="text-sm text-ink-500">Regular price <span className="figure font-semibold text-ink-800">{peso(total)}</span></p>
+                  </div>
+                  <button type="button" onClick={clearCustomPrice} className="min-h-10 rounded-[10px] px-3 text-sm font-semibold text-ink-700 underline decoration-ink-300 underline-offset-4">
+                    Use regular price
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="flex h-12 items-center rounded-[10px] border border-ink-200 bg-white focus-within:border-bluing-500">
+                    <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
+                    <span className="sr-only">Amount to charge</span>
+                    <input
+                      inputMode="decimal"
+                      value={customText}
+                      onChange={e => { setCustomText(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
+                      placeholder="0"
+                      className="figure h-full w-28 bg-transparent px-2 text-[17px] font-semibold text-ink-900 outline-none"
+                    />
+                  </label>
+                  {[10, 20].map(percent => (
+                    <button key={percent} type="button" onClick={() => applyPercentOff(percent)} className="min-h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300">
+                      {percent}% off
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => { setCustomText('0'); setErrors(p => ({ ...p, custom: null })) }} className="min-h-12 rounded-[10px] border border-ink-200 bg-white px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300">
+                    Free
+                  </button>
+                </div>
+
+                <fieldset>
+                  <legend className="mb-2 text-sm font-medium text-ink-800">Reason</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {[...DISCOUNT_REASONS, 'Other'].map(option => (
+                      <label
+                        key={option}
+                        className={`
+                          flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 text-sm font-semibold
+                          has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
+                          ${reason === option ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-800 hover:border-ink-300'}
+                        `}
+                      >
+                        <input
+                          type="radio"
+                          name="discount-reason"
+                          value={option}
+                          checked={reason === option}
+                          onChange={() => { setReason(option); setErrors(p => ({ ...p, custom: null })) }}
+                          className="sr-only"
+                        />
+                        {option}
+                      </label>
+                    ))}
+                  </div>
+                  {reason === 'Other' && (
+                    <input
+                      value={otherReason}
+                      onChange={e => { setOtherReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
+                      maxLength={200}
+                      aria-label="Other reason"
+                      placeholder="Type the reason"
+                      className="mt-2 block h-12 w-full rounded-[10px] border border-ink-200 bg-white px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
+                    />
+                  )}
+                </fieldset>
+
+                {errors.custom && <p role="alert" className="text-sm text-red-700">{errors.custom}</p>}
+              </div>
+            )}
+          </section>
+        )}
+
+        {!isEditing && !isFree && (
           <fieldset>
             <legend className="mb-2 text-[15px] font-semibold text-ink-900">Payment</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -611,12 +780,22 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
               pr-0.5
             ">
               {Object.values(selectedServices).map(item => (
-                <CartRow
-                  key={item.id}
-                  item={item}
-                  onMinus={() => changeServiceQty(item.id, -1)}
-                  onPlus={() => changeServiceQty(item.id, 1)}
-                />
+                isPerKg(item) ? (
+                  <WeightRow
+                    key={item.id}
+                    item={item}
+                    autoFocus={focusWeightId === item.id}
+                    onChange={text => setWeight(item.id, text)}
+                    onRemove={() => removeService(item.id)}
+                  />
+                ) : (
+                  <CartRow
+                    key={item.id}
+                    item={item}
+                    onMinus={() => changeServiceQty(item.id, -1)}
+                    onPlus={() => changeServiceQty(item.id, 1)}
+                  />
+                )
               ))}
 
               {addonCount > 0 && serviceCount > 0 && (
@@ -637,22 +816,34 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
           </div>
         )}
 
-        {errors.submit && (
+        {(errors.submit || errors.weight || errors.custom) && (
           <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {errors.submit}
+            {errors.submit || errors.weight || errors.custom}
           </p>
         )}
 
         <div className="flex items-center gap-4">
 
           <div className="min-w-0 flex-1">
-            <p className="text-sm text-ink-500">
-              Total
-            </p>
-
-            <p className="figure text-[28px] font-bold leading-none text-ink-900">
-              {peso(total)}
-            </p>
+            {customOn && customAmount !== null && customAmount < total ? (
+              <>
+                <p className="text-sm text-ink-500">
+                  To pay <s className="figure ml-1">{peso(total)}</s>
+                </p>
+                <p className="figure text-[28px] font-bold leading-none text-ink-900">
+                  {isFree ? 'Free' : peso(charged)}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-ink-500">
+                  Total
+                </p>
+                <p className="figure text-[28px] font-bold leading-none text-ink-900">
+                  {peso(total)}
+                </p>
+              </>
+            )}
           </div>
 
           <button
@@ -733,6 +924,59 @@ function getServiceLogo(name) {
   return match ? SERVICE_LOGOS[match] : null
 }
 
+function priceLabel(service) {
+  if (!isPerKg(service)) return peso(service.price)
+  return `${peso(service.price)} per kg${service.minimum_kg ? `, min ${formatKg(service.minimum_kg)}` : ''}`
+}
+
+function WeightRow({ item, autoFocus, onChange, onRemove }) {
+  const inputRef = useRef(null)
+  const weight = parseAmount(item.weightText)
+  const charged = chargedQuantity(item)
+  const minimumApplied = weight !== null && weight > 0 && charged > weight
+
+  useEffect(() => {
+    if (autoFocus) inputRef.current?.focus()
+  }, [autoFocus])
+
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3">
+      <div className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] text-ink-900">{item.name}</span>
+        <span className="block text-xs text-ink-500">
+          {peso(item.price)} per kg{minimumApplied ? `, charged as ${formatKg(charged)} minimum` : ''}
+        </span>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${item.name}`}
+          className="grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-white text-ink-700 hover:border-ink-400"
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
+        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-white focus-within:border-bluing-500">
+          <span className="sr-only">Weight of {item.name} in kilos</span>
+          <input
+            ref={inputRef}
+            inputMode="decimal"
+            value={item.weightText}
+            onChange={e => onChange(e.target.value)}
+            placeholder="0.0"
+            className="figure h-full w-14 bg-transparent pl-2 text-right text-[15px] font-semibold text-ink-900 outline-none placeholder:font-normal placeholder:text-ink-400"
+          />
+          <span className="px-2 text-sm text-ink-500" aria-hidden="true">kg</span>
+        </label>
+        <span className="figure w-20 text-right text-[15px] font-medium text-ink-700">
+          {peso(lineTotal(item))}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 function ServiceTile({
   service,
   qty,
@@ -746,7 +990,7 @@ function ServiceTile({
       type="button"
       onClick={onTap}
       aria-pressed={isSelected}
-      aria-label={`${service.name}, ${peso(service.price)}${isSelected ? `, ${qty} added` : ''}`}
+      aria-label={`${service.name}, ${priceLabel(service)}${isSelected ? (isPerKg(service) ? ', added' : `, ${qty} added`) : ''}`}
       className={`
         relative flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border bg-white px-3 py-3
         text-center select-none transition-colors
@@ -757,7 +1001,7 @@ function ServiceTile({
     >
       {isSelected && (
         <span className="figure absolute top-2 right-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink-900 px-1.5 text-xs font-bold text-white" aria-hidden="true">
-          {qty}
+          {isPerKg(service) ? '✓' : qty}
         </span>
       )}
 
@@ -768,7 +1012,7 @@ function ServiceTile({
       )}
 
       <span className="text-sm font-semibold leading-tight text-ink-900">{service.name}</span>
-      <span className="figure text-[13px] text-ink-500">{peso(service.price)}</span>
+      <span className="figure text-[13px] text-ink-500">{priceLabel(service)}</span>
     </button>
   )
 }

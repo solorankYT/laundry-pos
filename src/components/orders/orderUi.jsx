@@ -1,4 +1,4 @@
-import { Banknote, Check } from 'lucide-react'
+import { Banknote, Check, Gift } from 'lucide-react'
 import ConfirmModal from '../ui/ConfirmModal'
 import { STAGES, STAGE_LABEL, peso } from './orderData'
 
@@ -14,7 +14,15 @@ export function ClaimTag({ code, size = 'md' }) {
 }
 
 // Unpaid needs action, so it stands out. Paid is quiet.
-export function PaymentStatus({ paid, emphasis = false }) {
+export function PaymentStatus({ paid, free = false, emphasis = false }) {
+  if (free) {
+    return (
+      <span className={`inline-flex items-center gap-1 font-medium text-ink-600 ${emphasis ? 'text-sm' : 'text-xs'}`}>
+        <Gift size={emphasis ? 15 : 13} aria-hidden="true" />
+        Free
+      </span>
+    )
+  }
   if (paid) {
     return (
       <span className={`inline-flex items-center gap-1 font-medium text-ink-500 ${emphasis ? 'text-sm' : 'text-xs'}`}>
@@ -53,15 +61,23 @@ export function OrderStatus({ status }) {
   )
 }
 
-export function MoneyLine({ total, paid, size = 'md' }) {
+// regular: the price before a discount, shown crossed out when it differs.
+export function MoneyLine({ total, paid, regular, size = 'md' }) {
+  const free = Number(total) === 0
+  const discounted = regular != null && Number(regular) > Number(total)
+  const was = discounted && (
+    <s className="figure text-ink-400" aria-label={`Regular price ${peso(regular)}`}>{peso(regular)}</s>
+  )
+
   if (size === 'sm') {
     return (
       <div className="min-w-0">
         <p className="figure text-lg font-bold leading-tight text-ink-900">
           {peso(total)}
+          {was && <span className="ml-1.5 text-xs font-normal">{was}</span>}
         </p>
         <div className="mt-0.5">
-          <PaymentStatus paid={paid} />
+          <PaymentStatus paid={paid} free={free} />
         </div>
       </div>
     )
@@ -77,7 +93,8 @@ export function MoneyLine({ total, paid, size = 'md' }) {
       <span className={`figure ${amountClass} text-ink-900`}>
         {peso(total)}
       </span>
-      <PaymentStatus paid={paid} emphasis />
+      {was && <span className="text-sm">{was}</span>}
+      <PaymentStatus paid={paid} free={free} emphasis />
     </div>
   )
 }
