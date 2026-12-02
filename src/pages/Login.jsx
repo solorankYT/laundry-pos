@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -74,6 +74,9 @@ export default function Login() {
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
             />
           </div>
+          <p className="text-right text-sm">
+            <Link to="/forgot-password" className="text-blue-700 underline">Forgot password?</Link>
+          </p>
           {error && <p role="alert" className="text-red-500 text-sm">{error}</p>}
           <button
             type="submit"

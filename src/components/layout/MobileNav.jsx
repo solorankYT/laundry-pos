@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LogOut, Plus } from 'lucide-react'
+import { KeyRound, LogOut, Plus } from 'lucide-react'
 
 export default function MobileNav({ items, onSignOut, signingOut }) {
   const navigate = useNavigate()
@@ -25,6 +25,13 @@ export default function MobileNav({ items, onSignOut, signingOut }) {
               <span className="text-[10px] font-semibold leading-none">{label}</span>
             </NavLink>
           ))}
+          <NavLink
+            to="/change-password"
+            className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-stone-600"
+          >
+            <KeyRound size={18} aria-hidden="true" />
+            <span className="text-[10px] font-semibold leading-none">Password</span>
+          </NavLink>
           <button
             type="button"
             onClick={onSignOut}

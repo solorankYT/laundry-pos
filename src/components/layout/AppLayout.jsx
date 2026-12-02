@@ -1,5 +1,5 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut } from 'react-icons/fi'
+import { FiHome, FiList, FiUsers, FiLogOut, FiKey } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -100,6 +100,19 @@ export default function AppLayout() {
           <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-stone-400">
             {user?.email}
           </p>
+
+          <NavLink
+            to="/change-password"
+            title="Change password"
+            aria-label="Change password"
+            className="flex h-11 w-full items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 md:justify-center lg:justify-start"
+          >
+            <FiKey size={18} className="shrink-0" aria-hidden="true" />
+
+            <span className="hidden lg:inline">
+              Change password
+            </span>
+          </NavLink>
 
           <button
             type="button"
