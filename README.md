@@ -12,6 +12,8 @@ An online point of sale for laundry shops. Counter staff can accept orders, reco
 
 ## Add a shop
 
+For everyday changes after setup (staff, prices, branches, suspending a shop, checking orders), see the copy-and-run queries in [docs/admin-queries.md](docs/admin-queries.md).
+
 Run these in the SQL Editor. The helper functions are not callable from the app.
 
 1. Create the shop and its first branch. Copy the shop ID it returns.
