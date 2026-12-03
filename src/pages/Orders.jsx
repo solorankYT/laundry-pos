@@ -9,6 +9,7 @@ import NewOrderForm from '../components/orders/NewOrderForm'
 import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
 import { button } from '../components/orders/buttons'
 import { sendQueuedTexts } from '../lib/sms'
+import { WAITING_DAYS, useOrderCounts, waitingCutoff } from '../components/orders/orderCounts'
 import { useSearchParams } from 'react-router-dom'
 import {
   Search,
@@ -22,9 +23,13 @@ const TABS = [
   { key: 'pending', label: 'Pending' },
   { key: 'done', label: 'Ready' },
   { key: 'released', label: 'Released' },
-  { key: 'cancelled', label: 'Voided' },
   { key: 'all', label: 'All' },
 ]
+
+// Lists opened from a notice rather than a tab.
+const VIEWS = {
+  waiting: `Ready, dropped off ${WAITING_DAYS}+ days ago. Call or text these customers.`,
+}
 
 const PAGE_SIZE = 25
 
@@ -33,7 +38,7 @@ export default function Orders() {
   const searchRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = searchParams.get('status')
-  const filter = TABS.some(tab => tab.key === activeTab) ? activeTab : 'pending'
+  const filter = TABS.some(tab => tab.key === activeTab) || VIEWS[activeTab] ? activeTab : 'pending'
 
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -49,6 +54,14 @@ export default function Orders() {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [openPayment, setOpenPayment] = useState(false)
   const paramOpensForm = searchParams.get('action') === 'new'
+
+  const counts = useOrderCounts(refresh)
+
+  function showView(key) {
+    setSearchParams({ status: key })
+    handleSearch('')
+    setActionError('')
+  }
 
   function reloadOrders() {
     setRefresh(value => value + 1)
@@ -85,15 +98,17 @@ export default function Orders() {
       setLoading(true)
       setLoadError('')
 
+      const oldestFirst = !term && VIEWS[filter]
       let query = supabase
         .from('orders')
         .select(ORDER_SELECT)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false })
+        .order('created_at', { ascending: !!oldestFirst })
+        .order('id', { ascending: !!oldestFirst })
         .range(start, start + PAGE_SIZE)
         .abortSignal(controller.signal)
 
       if (term) query = query.ilike('search_text', searchPattern(term))
+      else if (filter === 'waiting') query = query.eq('status', 'done').lt('created_at', waitingCutoff())
       else if (filter !== 'all') query = query.eq('status', filter)
 
       const { data, error } = await query
@@ -315,18 +330,14 @@ export default function Orders() {
               <button
                 type="button"
                 key={tab.key}
-                onClick={() => {
-                  setSearchParams({ status: tab.key })
-                  handleSearch('')
-                  setActionError('')
-                }}
+                onClick={() => showView(tab.key)}
                 aria-pressed={isActive}
                 className={`
                   relative shrink-0
-                  h-11 px-3
+                  h-11 px-1.5 sm:px-3
                   text-sm
                   transition-colors
-                  after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
+                  after:absolute after:inset-x-1.5 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
 
                   ${
                     isActive
@@ -336,13 +347,34 @@ export default function Orders() {
                 `}
               >
                 {tab.label}
+                {counts?.[tab.key] > 0 && (
+                  <span className="figure ml-1 rounded-full bg-ink-100 px-1 py-0.5 sm:px-1.5 text-xs font-semibold text-ink-700">
+                    {counts[tab.key]}
+                  </span>
+                )}
               </button>
             )
           })}
         </div>
 
-        {search.trim() && (
+        {search.trim() ? (
           <p className="px-4 py-2 text-xs text-ink-600 md:px-6">Searching every status</p>
+        ) : filter !== 'waiting' && counts?.waiting > 0 ? (
+          <p className="mx-3 mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 md:mx-6" role="status">
+            <span>
+              <strong className="font-semibold">{counts.waiting} {counts.waiting === 1 ? 'order' : 'orders'}</strong> not picked up for {WAITING_DAYS}+ days
+            </span>
+            <button type="button" onClick={() => showView('waiting')} className="min-h-9 shrink-0 font-semibold underline decoration-amber-400 underline-offset-4">
+              View
+            </button>
+          </p>
+        ) : VIEWS[filter] && (
+          <p className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-ink-700 md:px-6" role="status">
+            <span>{VIEWS[filter]}</span>
+            <button type="button" onClick={() => showView('pending')} className="shrink-0 font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4">
+              Show pending
+            </button>
+          </p>
         )}
 
         {actionError && !selectedOrder && (
@@ -552,8 +584,8 @@ const EMPTY_COPY = {
   pending: ['No laundry in progress', 'New orders show up here until they are ready.'],
   done: ['Nothing waiting for pickup', 'Orders you mark ready show up here.'],
   released: ['No released orders yet', 'Orders show up here after the customer picks them up.'],
-  cancelled: ['No voided orders', 'Orders a manager voids show up here.'],
   all: ['No orders yet', 'Create the first order to get started.'],
+  waiting: ['No old laundry on the shelf', `Ready orders show up here when they are not picked up after ${WAITING_DAYS} days.`],
 }
 
 function EmptyState({ filter, onNewOrder }) {
