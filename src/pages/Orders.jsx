@@ -8,6 +8,7 @@ import OrderDrawer from '../components/orders/OrderDrawer'
 import NewOrderForm from '../components/orders/NewOrderForm'
 import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
 import { button } from '../components/orders/buttons'
+import { sendQueuedTexts } from '../lib/sms'
 import { useSearchParams } from 'react-router-dom'
 import {
   Search,
@@ -127,6 +128,8 @@ export default function Orders() {
       setActionError(orderActionError(error, 'The status update could not be confirmed. Check the order and retry.'))
     } else {
       setSelectedOrder(order => order?.id === id ? { ...order, status } : order)
+      // Marking ready queues the customer's text in the database; ask for it to be sent now.
+      if (status === 'done') void sendQueuedTexts()
     }
 
     reloadOrders()

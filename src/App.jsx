@@ -81,7 +81,8 @@ export default function App() {
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />
           <Route path="/orders" element={<Orders />} />
-          <Route path="/prices" element={<ManagerRoute><Prices /></ManagerRoute>} />
+          <Route path="/settings" element={<ManagerRoute><Prices /></ManagerRoute>} />
+          <Route path="/prices" element={<Navigate to="/settings" replace />} />
           <Route path="/users" element={<ManagerRoute><User /></ManagerRoute>} />
           <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
         </Route>

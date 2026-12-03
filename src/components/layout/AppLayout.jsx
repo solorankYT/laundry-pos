@@ -1,5 +1,5 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiTag } from 'react-icons/fi'
+import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -46,9 +46,9 @@ export default function AppLayout() {
       icon: FiList,
     },
     {
-      label: 'Prices',
-      path: '/prices',
-      icon: FiTag,
+      label: 'Settings',
+      path: '/settings',
+      icon: FiSettings,
       admin: true,
     },
     {

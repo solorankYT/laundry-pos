@@ -25,6 +25,7 @@ Contents:
 5. [Billing your clients](#5-billing-your-clients)
 6. [Checking on a shop](#6-checking-on-a-shop)
 7. [Troubleshooting](#7-troubleshooting)
+8. [Text messages (SMS)](#8-text-messages-sms)
 
 ---
 
@@ -594,7 +595,10 @@ select 'Owners edit prices (20261207)',
   to_regprocedure('public.save_service(bigint, text, numeric, text, numeric, boolean)') is not null
 union all
 select 'Drag to reorder prices (20261208)',
-  to_regprocedure('public.reorder_catalog(text, bigint[])') is not null;
+  to_regprocedure('public.reorder_catalog(text, bigint[])') is not null
+union all
+select 'Text messages (20261209)',
+  to_regclass('public.sms_messages') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change
@@ -614,3 +618,94 @@ notify pgrst, 'reload schema';
 4. `can_sign_in` is `false`: their access was turned off. Run [3.2](#32-turn-off-someones-access) with `true`.
 5. `shop_active` is `false`: the shop is suspended. See [5.2](#52-suspend-a-shop).
 6. Everything is `true` but they forgot the password: run [3.5](#35-give-someone-a-new-temporary-password).
+
+---
+
+## 8. Text messages (SMS)
+
+Shop owners turn texts on and edit the message on the app's **Settings** page. You set the limits, because you pay the SMS provider. See the README section "Text messages (SMS)" for the one-time setup.
+
+### 8.1 Texts used per shop this month
+
+**Used for:** billing shops for texts, and spotting a shop close to its limit. One text is up to 160 characters; longer messages count as more than one.
+**What to change:** nothing.
+
+```sql
+select s.name as shop,
+  s.sms_enabled as texts_on,
+  coalesce(sum(m.segments) filter (where m.status = 'sent'), 0) as texts_sent,
+  count(*) filter (where m.status = 'failed') as failed,
+  count(*) filter (where m.status = 'skipped') as skipped,
+  s.sms_monthly_limit as monthly_limit
+from public.shops s
+left join public.sms_messages m
+  on m.shop_id = s.id
+  and m.created_at >= date_trunc('month', now() at time zone 'Asia/Manila') at time zone 'Asia/Manila'
+group by s.id
+order by texts_sent desc;
+```
+
+### 8.2 Change a shop's monthly text limit
+
+**Used for:** a shop that needs more texts (for example on a bigger plan), or to stop a shop's texts by setting `0`.
+**What to change:** `'Sunshine Laundry'` → the shop name. `1000` → texts per month.
+
+```sql
+update public.shops
+set sms_monthly_limit = 1000
+where name = 'Sunshine Laundry';
+```
+
+### 8.3 Set a shop's sender name
+
+**Used for:** making texts show the shop's name (for example `SUNSHINE`) instead of the provider's default sender. Only use a sender name the SMS provider has **approved** for your account; unapproved names can make texts fail.
+**What to change:** `'Sunshine Laundry'` → the shop name. `'SUNSHINE'` → the approved sender name (up to 11 characters). Use `null` to go back to the default.
+
+```sql
+update public.shops
+set sms_sender_name = 'SUNSHINE'
+where name = 'Sunshine Laundry';
+```
+
+### 8.4 Texts that failed or were skipped
+
+**Used for:** checking why customers did not get a text. Skipped texts were never sent (no mobile number, or the monthly limit was reached). Failed texts were refused by the SMS provider; the error says why.
+**What to change:** `'Sunshine Laundry'` → the shop name.
+
+```sql
+select o.order_number as claim,
+  o.customer_name,
+  o.customer_phone,
+  m.status,
+  m.error,
+  m.attempts,
+  m.updated_at at time zone 'Asia/Manila' as last_try
+from public.sms_messages m
+join public.orders o on o.id = m.order_id
+join public.shops s on s.id = m.shop_id
+where s.name = 'Sunshine Laundry'
+  and m.status in ('failed', 'skipped')
+order by m.updated_at desc
+limit 50;
+```
+
+### 8.5 Texts stuck while sending
+
+**Used for:** texts that show "Sending…" for more than a few minutes, for example after the SMS provider was down. Lists them first; the second query puts them back in the queue so the next send picks them up.
+**What to change:** nothing. Run the first query, then the second only if the list looks right.
+
+**Careful:** a stuck text may have reached the customer even though the app never heard back. Re-queuing can send it twice.
+
+```sql
+select s.name as shop, o.order_number as claim, m.phone, m.attempts, m.updated_at at time zone 'Asia/Manila' as since
+from public.sms_messages m
+join public.orders o on o.id = m.order_id
+join public.shops s on s.id = m.shop_id
+where m.status = 'sending' and m.updated_at < now() - interval '10 minutes';
+```
+
+```sql
+update public.sms_messages
+set status = 'queued', updated_at = clock_timestamp()
+where status = 'sending' and updated_at < now() - interval '10 minutes';
+```

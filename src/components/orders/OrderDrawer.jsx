@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import { X, Pencil, Ban, Banknote, Printer } from 'lucide-react'
 import {
@@ -11,6 +11,7 @@ import { BUTTON, button } from './buttons'
 import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 import { formatKg } from './pricing'
+import SmsStatus from './SmsStatus'
 
 export default function OrderDrawer({
   order,
@@ -92,6 +93,18 @@ export default function OrderDrawer({
     if (paymentUnconfirmed && !window.confirm('Payment may already be recorded. Close and check the order before collecting again?')) return
     onClose()
   }
+
+  // Escape steps back one level: the confirm dialog handles its own Escape, an open payment or
+  // void form closes first, then the panel itself.
+  const onEscape = useEffectEvent(event => {
+    if (event.key !== 'Escape' || confirm) return
+    if (panel && !requestInFlight.current && !paymentUnconfirmed) showPanel(null)
+    else if (!panel) handleClose()
+  })
+  useEffect(() => {
+    window.addEventListener('keydown', onEscape)
+    return () => window.removeEventListener('keydown', onEscape)
+  }, [])
 
   function showPanel(next) {
     setPanelError('')
@@ -298,6 +311,8 @@ export default function OrderDrawer({
               )}
             </dl>
           )}
+
+          {['done', 'released'].includes(order.status) && <SmsStatus order={order} />}
 
           {order.notes && (
             <section className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
