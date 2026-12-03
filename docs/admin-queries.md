@@ -337,7 +337,7 @@ where user_id = (select id from auth.users where email = 'joy@example.com');
 
 ## 4. Prices and services
 
-Owners and managers can now do all of this themselves on the **Prices** page of the app (services, add-ons, order on the new order form, and discount options). Use these queries when you set up a shop for them, or to restore something they deleted.
+Owners and managers can now do all of this themselves on the **Services** page of the app (services, add-ons, order on the new order form, and discount options). Use these queries when you set up a shop for them, or to restore something they deleted.
 
 Changing a price only affects **new** orders. Existing orders keep the price they were taken at.
 
@@ -422,7 +422,7 @@ where shop_id = (select id from public.shops where name = 'Sunshine Laundry')
 
 ### 4.7 Restore a deleted service or add-on
 
-**Used for:** an owner deleted a service on the Prices page by mistake. Deleting only hides it from the price list and new orders, so it can be brought back with its old price.
+**Used for:** an owner deleted a service on the Services page by mistake. Deleting only hides it from the price list and new orders, so it can be brought back with its old price.
 **What to change:** `'Sunshine Laundry'` → the shop name. `'Fold'` → the service name. For an add-on, use `update public.addons`.
 
 **If it fails** with "duplicate key value": the shop has since added a new service with the same name. Rename one of them first.
@@ -623,7 +623,7 @@ notify pgrst, 'reload schema';
 
 ## 8. Text messages (SMS)
 
-Shop owners turn texts on and edit the message on the app's **Settings** page. You set the limits, because you pay the SMS provider. See the README section "Text messages (SMS)" for the one-time setup.
+Shop owners turn texts on and edit the message on the app's **SMS** page. You set the limits, because you pay the SMS provider. See the README section "Text messages (SMS)" for the one-time setup.
 
 ### 8.1 Texts used per shop this month
 

@@ -91,7 +91,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
   const startingReason = order?.discount_reason ?? ''
   const { role } = useAuth()
-  // The shop's own discount options, set by the owner on the Prices page.
+  // The shop's own discount options, set by the owner on the Services page.
   const [discountSettings, setDiscountSettings] = useState({
     percents: [10, 20], reasons: DISCOUNT_REASONS, managersOnly: false,
   })

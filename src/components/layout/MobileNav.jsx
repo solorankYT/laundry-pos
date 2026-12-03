@@ -1,13 +1,15 @@
 import { createElement, useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { CircleUserRound, KeyRound, LogOut, Plus, X, Users } from 'lucide-react'
-import ThemeSwitcher from './ThemeSwitcher'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
 
 const ITEM_CLASS = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
 
-export default function MobileNav({ items, email, shopName, staffLink, onSignOut, signingOut }) {
+// Phone menu: the main pages, a More button for everything else (and the account), and + for a new order.
+export default function MobileNav({ items, moreItems, email, shopName, onSignOut, signingOut }) {
   const navigate = useNavigate()
-  const [accountOpen, setAccountOpen] = useState(false)
+  const { pathname } = useLocation()
+  const [moreOpen, setMoreOpen] = useState(false)
+  const onMorePage = pathname === '/change-password' || moreItems.some(item => pathname.startsWith(item.path))
 
   return (
     <>
@@ -31,13 +33,14 @@ export default function MobileNav({ items, email, shopName, staffLink, onSignOut
           ))}
           <button
             type="button"
-            onClick={() => setAccountOpen(true)}
+            onClick={() => setMoreOpen(true)}
             aria-haspopup="dialog"
-            aria-expanded={accountOpen}
-            className={`${ITEM_CLASS} ${accountOpen ? 'bg-ink-100 text-ink-900' : 'text-ink-500'}`}
+            aria-expanded={moreOpen}
+            aria-current={onMorePage ? 'page' : undefined}
+            className={`${ITEM_CLASS} ${moreOpen || onMorePage ? 'bg-ink-100 text-ink-900' : 'text-ink-500'}`}
           >
-            <CircleUserRound size={18} aria-hidden="true" />
-            <span className="max-w-full truncate text-[10px] font-semibold leading-none">Account</span>
+            <Ellipsis size={18} aria-hidden="true" />
+            <span className="max-w-full truncate text-[10px] font-semibold leading-none">More</span>
           </button>
         </div>
         <button
@@ -50,21 +53,24 @@ export default function MobileNav({ items, email, shopName, staffLink, onSignOut
         </button>
       </nav>
 
-      {accountOpen && (
-        <AccountSheet
+      {moreOpen && (
+        <MoreSheet
+          items={moreItems}
+          pathname={pathname}
           email={email}
           shopName={shopName}
-          staffLink={staffLink}
           signingOut={signingOut}
           onSignOut={onSignOut}
-          onClose={() => setAccountOpen(false)}
+          onClose={() => setMoreOpen(false)}
         />
       )}
     </>
   )
 }
 
-function AccountSheet({ email, shopName, staffLink, signingOut, onSignOut, onClose }) {
+const ROW_CLASS = 'flex min-h-12 items-center gap-3 rounded-xl px-3 text-[15px] font-medium'
+
+function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, onClose }) {
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -76,20 +82,15 @@ function AccountSheet({ email, shopName, staffLink, signingOut, onSignOut, onClo
 
   return (
     <div className="fixed inset-0 z-[70] md:hidden">
-      <button type="button" aria-label="Close account menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/30" />
+      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/30" />
       <section
         role="dialog"
         aria-modal="true"
-        aria-labelledby="account-sheet-title"
-        className="absolute inset-x-0 bottom-0 rounded-t-2xl bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
+        aria-labelledby="more-sheet-title"
+        className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
       >
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id="account-sheet-title" className="truncate text-base font-semibold text-ink-900">
-              {shopName || 'Account'}
-            </h2>
-            {email && <p className="truncate text-sm text-ink-500">{email}</p>}
-          </div>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h2 id="more-sheet-title" className="text-base font-semibold text-ink-900">More</h2>
           <button
             ref={closeRef}
             type="button"
@@ -100,38 +101,51 @@ function AccountSheet({ email, shopName, staffLink, signingOut, onSignOut, onClo
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <div className="mb-3">
-          <p className="mb-1.5 text-sm font-medium text-ink-600">Appearance</p>
-          <ThemeSwitcher />
-        </div>
-        <div className="space-y-1">
-          {staffLink && (
+
+        <nav aria-label="More pages" className="space-y-1">
+          {items.map(({ path, label, icon }) => {
+            const active = pathname.startsWith(path)
+            return (
+              <Link
+                key={path}
+                to={path}
+                onClick={onClose}
+                aria-current={active ? 'page' : undefined}
+                className={`${ROW_CLASS} ${active ? 'bg-ink-100 text-ink-900' : 'text-ink-800 hover:bg-ink-50'}`}
+              >
+                {createElement(icon, { size: 18, 'aria-hidden': true, className: 'shrink-0 text-ink-500' })}
+                <span className="flex-1">{label}</span>
+                <ChevronRight size={16} aria-hidden="true" className="text-ink-400" />
+              </Link>
+            )
+          })}
+        </nav>
+
+        <div className="mt-3 border-t border-ink-100 pt-3">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wide text-ink-500">Account</p>
+          <div className="px-3 pt-1 pb-2">
+            {shopName && <p className="truncate text-sm font-medium text-ink-900">{shopName}</p>}
+            {email && <p className="truncate text-sm text-ink-500">{email}</p>}
+          </div>
+          <div className="space-y-1">
             <Link
-              to="/users"
+              to="/change-password"
               onClick={onClose}
-              className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-800 hover:bg-ink-100"
+              className={`${ROW_CLASS} text-ink-800 hover:bg-ink-50`}
             >
-              <Users size={18} aria-hidden="true" className="text-ink-500" />
-              Staff
+              <KeyRound size={18} aria-hidden="true" className="shrink-0 text-ink-500" />
+              Change password
             </Link>
-          )}
-          <Link
-            to="/change-password"
-            onClick={onClose}
-            className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-800 hover:bg-ink-100"
-          >
-            <KeyRound size={18} aria-hidden="true" className="text-ink-500" />
-            Change password
-          </Link>
-          <button
-            type="button"
-            onClick={onSignOut}
-            disabled={signingOut}
-            className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-          >
-            <LogOut size={18} aria-hidden="true" />
-            {signingOut ? 'Signing out…' : 'Sign out'}
-          </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              disabled={signingOut}
+              className={`${ROW_CLASS} w-full text-left text-red-600 hover:bg-red-50 disabled:opacity-50`}
+            >
+              <LogOut size={18} aria-hidden="true" className="shrink-0" />
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
         </div>
       </section>
     </div>

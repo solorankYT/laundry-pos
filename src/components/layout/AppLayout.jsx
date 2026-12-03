@@ -1,9 +1,8 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings } from 'react-icons/fi'
+import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
-import ThemeSwitcher from './ThemeSwitcher'
 
 function subscribeToConnection(onChange) {
   window.addEventListener('online', onChange)
@@ -46,16 +45,31 @@ export default function AppLayout() {
       icon: FiList,
     },
     {
-      label: 'Settings',
-      path: '/settings',
-      icon: FiSettings,
+      label: 'Services',
+      path: '/services',
+      icon: FiTag,
       admin: true,
+      more: true,
+    },
+    {
+      label: 'SMS',
+      path: '/sms',
+      icon: FiMessageSquare,
+      admin: true,
+      more: true,
     },
     {
       label: 'Staff',
       path: '/users',
       icon: FiUsers,
       admin: true,
+      more: true,
+    },
+    {
+      label: 'Settings',
+      path: '/settings',
+      icon: FiSettings,
+      more: true,
     },
   ]
 
@@ -104,13 +118,6 @@ export default function AppLayout() {
         </nav>
 
         <div className="mt-auto border-t border-ink-100 pt-3">
-          <div className="mb-3 hidden lg:block">
-            <ThemeSwitcher />
-          </div>
-          <div className="mb-3 lg:hidden">
-            <ThemeSwitcher compact />
-          </div>
-
           <p className="hidden lg:block truncate px-1.5 pb-1 text-xs text-ink-500">
             {user?.email}
           </p>
@@ -161,8 +168,8 @@ export default function AppLayout() {
 
           {/* MOBILE NAV */}
           <MobileNav
-            items={visibleNavItems.filter(item => item.path !== '/users')}
-            staffLink={role === 'manager'}
+            items={visibleNavItems.filter(item => !item.more)}
+            moreItems={visibleNavItems.filter(item => item.more)}
             email={user?.email}
             shopName={shop?.name}
             onSignOut={handleSignOut}
