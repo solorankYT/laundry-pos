@@ -591,7 +591,10 @@ select 'Per-kilo and custom prices (20261206)',
           where table_schema = 'public' and table_name = 'orders' and column_name = 'subtotal')
 union all
 select 'Owners edit prices (20261207)',
-  to_regprocedure('public.save_service(bigint, text, numeric, text, numeric, boolean)') is not null;
+  to_regprocedure('public.save_service(bigint, text, numeric, text, numeric, boolean)') is not null
+union all
+select 'Drag to reorder prices (20261208)',
+  to_regprocedure('public.reorder_catalog(text, bigint[])') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change
