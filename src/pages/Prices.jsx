@@ -1,5 +1,8 @@
-import { createElement, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronRight, Plus, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronRight, GripVertical, Plus, X } from 'lucide-react'
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { supabase } from '../lib/supabase'
 import { peso } from '../components/orders/orderData'
 import { formatKg } from '../components/orders/pricing'
@@ -110,74 +113,123 @@ export default function Prices() {
 }
 
 function CatalogCard({ kind, title, addLabel, emptyText, items, onEdit, onAdd, onMoved }) {
-  const [reordering, setReordering] = useState(false)
-  const [moving, setMoving] = useState(null)
+  // While a new order is saving, show it straight away; drop it once fresh items arrive.
+  const [override, setOverride] = useState(null)
+  const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
+  const list = override && override.base === items ? override.list : items
+  const sensors = useSensors(
+    // Mouse and touch: a small move starts the drag, so a tap on the handle does nothing.
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+  const nameOf = id => list.find(item => item.id === id)?.name ?? 'Item'
+  const positionOf = id => list.findIndex(item => item.id === id) + 1
 
-  async function move(item, direction) {
-    setMoving(item.id)
+  async function handleDragEnd({ active, over }) {
+    if (!over || active.id === over.id) return
+    const from = list.findIndex(item => item.id === active.id)
+    const to = list.findIndex(item => item.id === over.id)
+    const next = arrayMove(list, from, to)
+    setOverride({ base: items, list: next })
     setError('')
-    const { error } = await supabase.rpc('move_catalog_item', { p_kind: kind, p_id: item.id, p_direction: direction })
-    setMoving(null)
-    if (error) setError(saveError(error))
-    else onMoved()
+    setSaved(false)
+    const { error } = await supabase.rpc('reorder_catalog', { p_kind: kind, p_ids: next.map(item => item.id) })
+    if (error) {
+      setOverride(null)
+      setError(saveError(error))
+      return
+    }
+    setSaved(true)
+    setTimeout(() => setSaved(false), 2500)
+    onMoved()
   }
 
   return (
     <section aria-labelledby={`${kind}-heading`} className="rounded-2xl border border-ink-200 bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2">
         <h2 id={`${kind}-heading`} className="text-lg font-semibold text-ink-900">{title}</h2>
-        <div className="flex gap-2">
-          {items.length > 1 && (
-            <button type="button" onClick={() => setReordering(value => !value)} className={button(reordering ? 'primary' : 'secondary')}>
-              {reordering ? 'Done' : 'Change order'}
-            </button>
-          )}
-          {!reordering && (
-            <button type="button" onClick={onAdd} className={button('secondary')}>
-              <Plus size={16} aria-hidden="true" />
-              {addLabel}
-            </button>
-          )}
-        </div>
+        <button type="button" onClick={onAdd} className={button('secondary')}>
+          <Plus size={16} aria-hidden="true" />
+          {addLabel}
+        </button>
       </div>
 
-      {reordering && (
-        <p className="px-5 pb-1 text-sm text-ink-600">
-          This is the order cashiers see on the new order form. Put the most used first.
+      {list.length > 1 && (
+        <p className="flex items-center gap-1.5 px-5 pb-1 text-sm text-ink-600">
+          <GripVertical size={15} aria-hidden="true" className="shrink-0" />
+          <span>Drag to set the order cashiers see on new orders.</span>
+          <span role="status" className="ml-auto font-semibold text-green-700">{saved ? 'Saved' : ''}</span>
         </p>
       )}
       {error && <p role="alert" className="mx-5 mb-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
 
-      {items.length === 0 ? (
+      {list.length === 0 ? (
         <p className="px-5 pb-5 pt-1 text-[15px] text-ink-500">{emptyText}</p>
       ) : (
-        <ul className="divide-y divide-ink-100 px-2 pb-2">
-          {items.map((item, index) => (
-            <li key={item.id}>
-              {reordering ? (
-                <div className="flex min-h-14 items-center gap-3 px-3">
-                  <ItemText item={item} kind={kind} />
-                  <div className="flex shrink-0 gap-1.5">
-                    <ReorderButton label={`Move ${item.name} up`} icon={ArrowUp} disabled={index === 0 || moving !== null} onClick={() => move(item, -1)} />
-                    <ReorderButton label={`Move ${item.name} down`} icon={ArrowDown} disabled={index === items.length - 1 || moving !== null} onClick={() => move(item, 1)} />
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => onEdit(item)}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-ink-50"
-                >
-                  <ItemText item={item} kind={kind} />
-                  <ChevronRight size={18} className="shrink-0 text-ink-500" aria-hidden="true" />
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          accessibility={{
+            screenReaderInstructions: {
+              draggable: 'To move this item, press Space, then use the up and down arrow keys. Press Space again to drop it, or Escape to cancel.',
+            },
+            announcements: {
+              onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}. It is number ${positionOf(active.id)} of ${list.length}.`,
+              onDragOver: ({ active, over }) => over ? `${nameOf(active.id)} is now at number ${positionOf(over.id)} of ${list.length}.` : `${nameOf(active.id)} is outside the list.`,
+              onDragEnd: ({ active, over }) => over ? `${nameOf(active.id)} dropped at number ${positionOf(over.id)} of ${list.length}.` : `${nameOf(active.id)} dropped.`,
+              onDragCancel: ({ active }) => `Moving cancelled. ${nameOf(active.id)} is back in its place.`,
+            },
+          }}
+        >
+          <SortableContext items={list.map(item => item.id)} strategy={verticalListSortingStrategy}>
+            <ul className="space-y-1 px-2 pb-2">
+              {list.map(item => (
+                <SortableRow key={item.id} item={item} kind={kind} sortable={list.length > 1} onEdit={() => onEdit(item)} />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
     </section>
+  )
+}
+
+function SortableRow({ item, kind, sortable, onEdit }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id })
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={`relative flex min-h-14 items-center rounded-xl bg-surface ${
+        isDragging ? 'z-10 shadow-lg ring-1 ring-ink-200' : ''
+      }`}
+    >
+      {sortable && (
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          aria-label={`Drag to reorder ${item.name}`}
+          {...attributes}
+          {...listeners}
+          className={`grid h-14 w-11 shrink-0 touch-none place-items-center rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-900 ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+        >
+          <GripVertical size={20} aria-hidden="true" />
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onEdit}
+        className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl pr-3 text-left hover:bg-ink-50 ${sortable ? 'pl-1' : 'pl-3'}`}
+      >
+        <ItemText item={item} kind={kind} />
+        <ChevronRight size={18} className="shrink-0 text-ink-500" aria-hidden="true" />
+      </button>
+    </li>
   )
 }
 
@@ -191,20 +243,6 @@ function ItemText({ item, kind }) {
           : <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-600">Hidden</span>}
       </span>
     </span>
-  )
-}
-
-function ReorderButton({ label, icon, disabled, onClick }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="grid h-11 w-11 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 hover:border-ink-400 disabled:opacity-30"
-    >
-      {createElement(icon, { size: 18, 'aria-hidden': true })}
-    </button>
   )
 }
 

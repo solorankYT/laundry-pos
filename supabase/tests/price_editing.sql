@@ -79,6 +79,24 @@ begin
       (select array_agg(name order by sort_order) from public.services where shop_id = 'eeeeeeee-0000-4000-8000-00000000000e');
   end if;
 
+  -- Drag-and-drop order: the whole list in one call.
+  perform public.reorder_catalog('service', array[dry, fold, wash]);
+  if (select array_agg(name order by sort_order) from public.services where shop_id = 'eeeeeeee-0000-4000-8000-00000000000e')
+      <> '{Dry,Fold,Wash}' then
+    raise exception 'reorder_catalog did not save the new order';
+  end if;
+  begin
+    perform public.reorder_catalog('service', array[dry, fold]);
+    raise exception 'reorder_catalog accepted a list missing an item';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.reorder_catalog('service', array[dry, fold, wash, wash]);
+    raise exception 'reorder_catalog accepted a list with an item twice';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.reorder_catalog('service', array[fold, wash, dry]);
+
   -- Hide: still listed, not active.
   perform public.save_service(dry, 'Dry', 60, 'fixed', null, false);
   if (select is_active from public.services where id = dry) then
@@ -158,6 +176,12 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    perform public.reorder_catalog('service', (select array_agg(id) from public.services
+      where shop_id = 'eeeeeeee-0000-4000-8000-00000000000e' and deleted_at is null));
+    raise exception 'A cashier reordered services by drag';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.save_discount_settings('{50}', '{}', false);
     raise exception 'A cashier changed discount settings';
   exception when insufficient_privilege then null;
@@ -189,6 +213,11 @@ begin
     perform public.delete_catalog_item('service', current_setting('test.wash')::bigint, 'Wash');
     raise exception 'Another shop deleted this shop''s service';
   exception when no_data_found then null;
+  end;
+  begin
+    perform public.reorder_catalog('service', array[current_setting('test.wash')::bigint]);
+    raise exception 'Another shop reordered this shop''s services';
+  exception when invalid_parameter_value then null;
   end;
 end;
 $$;
