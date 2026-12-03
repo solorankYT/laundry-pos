@@ -23,7 +23,6 @@ const TABS = [
   { key: 'pending', label: 'Pending' },
   { key: 'done', label: 'Ready' },
   { key: 'released', label: 'Released' },
-  { key: 'cancelled', label: 'Voided' },
   { key: 'all', label: 'All' },
 ]
 
@@ -585,7 +584,6 @@ const EMPTY_COPY = {
   pending: ['No laundry in progress', 'New orders show up here until they are ready.'],
   done: ['Nothing waiting for pickup', 'Orders you mark ready show up here.'],
   released: ['No released orders yet', 'Orders show up here after the customer picks them up.'],
-  cancelled: ['No voided orders', 'Orders a manager voids show up here.'],
   all: ['No orders yet', 'Create the first order to get started.'],
   waiting: ['No old laundry on the shelf', `Ready orders show up here when they are not picked up after ${WAITING_DAYS} days.`],
 }
