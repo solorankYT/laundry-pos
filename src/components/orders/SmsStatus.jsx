@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { sendQueuedTexts } from '../../lib/sms'
@@ -28,6 +28,15 @@ export default function SmsStatus({ order }) {
       .then(({ data, error }) => { if (active) setMessage(error ? null : data) })
     return () => { active = false }
   }, [order.id, order.status, order.updated_at, version])
+
+  // A text still waiting when the order is opened (for example because sending was down when
+  // the order was marked ready) is sent now, once per opening.
+  const nudged = useRef(false)
+  useEffect(() => {
+    if (message?.status !== 'queued' || nudged.current) return
+    nudged.current = true
+    sendQueuedTexts().then(reload)
+  }, [message, reload])
 
   // While a text is on its way, check again shortly.
   useEffect(() => {
