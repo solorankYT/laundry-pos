@@ -8,7 +8,9 @@ import ForgotPassword from './pages/ForgotPassword'
 import Orders from './pages/Orders'
 import Dashboard from './pages/Dashboard'
 import User from './pages/User'
-import Prices from './pages/Prices'
+import Services from './pages/Services'
+import TextMessages from './pages/TextMessages'
+import Settings from './pages/Settings'
 
 function ProtectedRoute({ children }) {
   const { user, role, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
@@ -81,8 +83,10 @@ export default function App() {
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />
           <Route path="/orders" element={<Orders />} />
-          <Route path="/settings" element={<ManagerRoute><Prices /></ManagerRoute>} />
-          <Route path="/prices" element={<Navigate to="/settings" replace />} />
+          <Route path="/services" element={<ManagerRoute><Services /></ManagerRoute>} />
+          <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/prices" element={<Navigate to="/services" replace />} />
           <Route path="/users" element={<ManagerRoute><User /></ManagerRoute>} />
           <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
         </Route>
