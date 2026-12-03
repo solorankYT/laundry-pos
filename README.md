@@ -39,6 +39,33 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
 3. Add the shop's services and add-ons. Owners and managers can do this themselves on the app's **Prices** page, which also sets the order they appear in, hides or deletes items, and sets the discount options and who may give discounts. To set them up yourself instead, use the Table Editor with the shop's `shop_id`, or the queries in [docs/admin-queries.md](docs/admin-queries.md). For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
 
+## Text messages (SMS)
+
+Shops can text customers when their laundry is marked ready. Owners turn this on and edit the message on the app's **Settings** page; each shop has a monthly limit that you set ([admin queries, section 8](docs/admin-queries.md#8-text-messages-sms)). You pay the SMS provider and bill shops for their texts.
+
+One-time setup:
+
+1. Run `supabase/migrations/20261209000000_sms_notifications.sql` in the SQL Editor.
+2. Deploy the sending function with the [Supabase CLI](https://supabase.com/docs/guides/cli). It starts in **test mode**: texts are marked sent in the app (with "test mode") but nothing reaches a phone.
+
+   ```sh
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase functions deploy send-sms --no-verify-jwt
+   ```
+
+   The function checks that the caller is signed-in, active staff itself, so the gateway's JWT check is turned off.
+3. Try it in test mode: turn texts on in Settings, mark an order ready, and open the order to see the text's status.
+4. Create a [Semaphore](https://semaphore.co) account, buy credits, and, if you want texts to show a shop's name, apply for a sender name. Check Semaphore's current API documentation against `supabase/functions/send-sms/sms.js`; that file is the only place that talks to the provider.
+5. Add the secrets in the Supabase dashboard (**Edge Functions → Secrets**) or with the CLI. Never put the API key in the app, in `.env`, or in chat.
+
+   ```sh
+   supabase secrets set SEMAPHORE_API_KEY=your-key SMS_MODE=semaphore
+   ```
+
+   Secrets apply immediately. Text your own phone first. To pause all texts, set `SMS_MODE=test` again.
+
+The sending logic has its own tests: `npm run test:sms`.
+
 ## Deploy the app
 
 1. Install and build with Node.js 24 and npm 11. Copy `.env.example` to `.env.local` for local development and replace the two Supabase values. The app reads each shop's name from the database after sign-in. `VITE_SHOP_NAME` is optional and only labels the sign-in page. Use the project's publishable key or legacy anon key. Keep administrative keys out of browser builds.
@@ -71,6 +98,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/password_change.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/flexible_pricing.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/price_editing.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sms.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.
