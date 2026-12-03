@@ -336,6 +336,8 @@ where user_id = (select id from auth.users where email = 'joy@example.com');
 
 ## 4. Prices and services
 
+Owners and managers can now do all of this themselves on the **Prices** page of the app (services, add-ons, order on the new order form, and discount options). Use these queries when you set up a shop for them, or to restore something they deleted.
+
 Changing a price only affects **new** orders. Existing orders keep the price they were taken at.
 
 ### 4.1 See a shop's price list
@@ -343,16 +345,18 @@ Changing a price only affects **new** orders. Existing orders keep the price the
 **What to change:** `'Sunshine Laundry'` → the shop name (it appears twice).
 
 ```sql
-select 'Service' as kind, v.name, v.price, v.pricing, v.minimum_kg, v.is_active
+select 'Service' as kind, v.name, v.price, v.pricing, v.minimum_kg, v.is_active,
+  v.deleted_at is not null as deleted, v.sort_order
 from public.services v
 join public.shops s on s.id = v.shop_id
 where s.name = 'Sunshine Laundry'
 union all
-select 'Add-on', a.name, a.price, 'fixed', null, a.is_active
+select 'Add-on', a.name, a.price, 'fixed', null, a.is_active,
+  a.deleted_at is not null, a.sort_order
 from public.addons a
 join public.shops s on s.id = a.shop_id
 where s.name = 'Sunshine Laundry'
-order by kind desc, name;
+order by kind desc, deleted, sort_order, name;
 ```
 
 ### 4.2 Add a service
@@ -405,7 +409,7 @@ To switch back to a fixed price, use `set pricing = 'fixed', price = 60, minimum
 
 ### 4.6 Stop offering a service
 
-**Used for:** a discontinued service or add-on. It disappears from the new order form but stays on past orders. Never delete a service; past orders point to it.
+**Used for:** a discontinued service or add-on. It disappears from the new order form but stays on past orders. Never remove a service row; past orders point to it.
 **What to change:** `'Sunshine Laundry'` → the shop name. `'Fold'` → the service name. Use `true` instead of `false` to offer it again. For an add-on, use `update public.addons`.
 
 ```sql
@@ -413,6 +417,21 @@ update public.services
 set is_active = false
 where shop_id = (select id from public.shops where name = 'Sunshine Laundry')
   and name = 'Fold';
+```
+
+### 4.7 Restore a deleted service or add-on
+
+**Used for:** an owner deleted a service on the Prices page by mistake. Deleting only hides it from the price list and new orders, so it can be brought back with its old price.
+**What to change:** `'Sunshine Laundry'` → the shop name. `'Fold'` → the service name. For an add-on, use `update public.addons`.
+
+**If it fails** with "duplicate key value": the shop has since added a new service with the same name. Rename one of them first.
+
+```sql
+update public.services
+set deleted_at = null, is_active = true
+where shop_id = (select id from public.shops where name = 'Sunshine Laundry')
+  and name = 'Fold'
+  and deleted_at is not null;
 ```
 
 ---
@@ -569,7 +588,10 @@ select 'Single order relationships (20261205)',
 union all
 select 'Per-kilo and custom prices (20261206)',
   exists (select 1 from information_schema.columns
-          where table_schema = 'public' and table_name = 'orders' and column_name = 'subtotal');
+          where table_schema = 'public' and table_name = 'orders' and column_name = 'subtotal')
+union all
+select 'Owners edit prices (20261207)',
+  to_regprocedure('public.save_service(bigint, text, numeric, text, numeric, boolean)') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change

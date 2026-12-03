@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
+import { useAuth } from '../../hooks/useAuth'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
 import { DISCOUNT_REASONS, chargedQuantity, formatKg, isPerKg, lineTotal, parseAmount } from './pricing'
 import {
@@ -89,7 +90,14 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   // Custom price: charge less than the regular price (or nothing), with a reason.
   const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
   const startingReason = order?.discount_reason ?? ''
-  // 'regular', 'pct10', 'pct20', 'free' or 'custom' (an amount the cashier types).
+  const { role } = useAuth()
+  // The shop's own discount options, set by the owner on the Prices page.
+  const [discountSettings, setDiscountSettings] = useState({
+    percents: [10, 20], reasons: DISCOUNT_REASONS, managersOnly: false,
+  })
+  const shopReasons = discountSettings.reasons
+  const existingReason = order?.discount_reason ?? null
+  // 'regular', 'pct:<number>', 'free' or 'custom' (an amount the cashier types).
   const [priceMode, setPriceMode] = useState(
     !startingDiscount ? 'regular' : Number(order.total) === 0 ? 'free' : 'custom'
   )
@@ -97,7 +105,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   // The price controls stay hidden until someone needs them.
   const [priceOpen, setPriceOpen] = useState(Boolean(startingDiscount))
   const [reason, setReason] = useState(
-    !startingReason ? '' : DISCOUNT_REASONS.includes(startingReason) ? startingReason : 'Other'
+    !startingReason ? '' : (order?.discount_reason && DISCOUNT_REASONS.includes(startingReason)) ? startingReason : 'Other'
   )
   const [otherReason, setOtherReason] = useState(
     startingReason && !DISCOUNT_REASONS.includes(startingReason) ? startingReason : ''
@@ -107,11 +115,14 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     const controller = new AbortController()
 
     async function loadCatalog() {
-      const [serviceResult, addonResult, staffBranchResult, branchResult] = await Promise.all([
-        supabase.from('services').select('id,name,price,pricing,minimum_kg').eq('is_active', true).order('name').abortSignal(controller.signal),
-        supabase.from('addons').select('id,name,price').eq('is_active', true).order('name').abortSignal(controller.signal),
+      const [serviceResult, addonResult, staffBranchResult, branchResult, settingsResult] = await Promise.all([
+        supabase.from('services').select('id,name,price,pricing,minimum_kg').eq('is_active', true).is('deleted_at', null)
+          .order('sort_order').order('name').abortSignal(controller.signal),
+        supabase.from('addons').select('id,name,price').eq('is_active', true).is('deleted_at', null)
+          .order('sort_order').order('name').abortSignal(controller.signal),
         isEditing ? { data: null } : supabase.rpc('current_branch_id').abortSignal(controller.signal),
         isEditing ? { data: [] } : supabase.from('branches').select('id,name').eq('active', true).order('name').abortSignal(controller.signal),
+        supabase.from('shops').select('discount_percents,discount_reasons,discounts_managers_only').maybeSingle().abortSignal(controller.signal),
       ])
 
       if (controller.signal.aborted) return
@@ -122,6 +133,20 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
       // Only owners (no branch of their own) in a shop with several branches must choose.
       const choices = staffBranchResult.data || branchResult.data.length < 2 ? [] : branchResult.data
+      if (settingsResult.data) {
+        setDiscountSettings({
+          percents: settingsResult.data.discount_percents ?? [],
+          reasons: settingsResult.data.discount_reasons ?? [],
+          managersOnly: settingsResult.data.discounts_managers_only === true,
+        })
+        // An existing order's reason shows as itself when it is still one of the shop's
+        // reasons, and as "Other" with its text when the owner has since removed it.
+        if (existingReason) {
+          const listed = (settingsResult.data.discount_reasons ?? []).includes(existingReason)
+          setReason(listed ? existingReason : 'Other')
+          setOtherReason(listed ? '' : existingReason)
+        }
+      }
       setServices(serviceResult.data)
       setAddons(addonResult.data)
       // Lines loaded from an existing order learn their service's current minimum weight.
@@ -140,7 +165,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
 
     void loadCatalog()
     return () => controller.abort()
-  }, [catalogVersion, isEditing])
+  }, [catalogVersion, isEditing, existingReason])
 
   useEffect(() => {
     if (!isEditing) nameRef.current?.focus()
@@ -329,10 +354,10 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   )
 
   const customOn = priceMode !== 'regular'
-  const PERCENT_OFF = { pct10: 10, pct20: 20 }
+  const percentOff = priceMode.startsWith('pct:') ? Number(priceMode.slice(4)) : null
   const customAmount = priceMode === 'regular' ? null
     : priceMode === 'free' ? 0
-      : PERCENT_OFF[priceMode] ? Math.round(total * (100 - PERCENT_OFF[priceMode])) / 100
+      : percentOff ? Math.round(total * (100 - percentOff)) / 100
         : parseAmount(customText)
   const discountReason = reason === 'Other' ? otherReason.trim() : reason
   const charged = customOn && customAmount !== null ? customAmount : total
@@ -674,7 +699,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
               <span>{showNotes ? 'Hide note' : 'Add note'}</span>
             </button>
 
-            {serviceCount > 0 && (
+            {serviceCount > 0 && (!discountSettings.managersOnly || role === 'manager' || startingDiscount) && (
               <button
                 type="button"
                 onClick={() => {
@@ -716,8 +741,11 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                   className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] text-ink-900 outline-none focus:border-bluing-500"
                 >
                   <option value="regular">Regular price ({peso(total)})</option>
-                  <option value="pct10">10% off ({peso(Math.round(total * 90) / 100)})</option>
-                  <option value="pct20">20% off ({peso(Math.round(total * 80) / 100)})</option>
+                  {discountSettings.percents.map(percent => (
+                    <option key={percent} value={`pct:${percent}`}>
+                      {percent}% off ({peso(Math.round(total * (100 - percent)) / 100)})
+                    </option>
+                  ))}
                   <option value="free">Free</option>
                   <option value="custom">Other amount…</option>
                 </select>
@@ -733,7 +761,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                     className={`mt-1.5 block h-12 w-full rounded-[10px] border bg-surface px-3 text-[15px] outline-none focus:border-bluing-500 ${reason ? 'text-ink-900' : 'text-ink-500'} ${errors.custom && !discountReason ? 'border-red-500' : 'border-ink-200'}`}
                   >
                     <option value="" disabled>Choose a reason</option>
-                    {DISCOUNT_REASONS.map(option => <option key={option} value={option}>{option}</option>)}
+                    {shopReasons.map(option => <option key={option} value={option}>{option}</option>)}
                     <option value="Other">Other…</option>
                   </select>
                 </label>
@@ -745,7 +773,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
                 {priceMode === 'custom' ? (
                   <label className="block text-sm font-medium text-ink-800">
                     Amount to charge
-                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500">
+                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
                       <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
                       <input
                         inputMode="decimal"
@@ -961,7 +989,7 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
         >
           <X size={15} aria-hidden="true" />
         </button>
-        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-surface focus-within:border-bluing-500">
+        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
           <span className="sr-only">Weight of {item.name} in kilos</span>
           <input
             ref={inputRef}

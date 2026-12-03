@@ -172,10 +172,13 @@ body {
   min-height: 100dvh;
 }
 
-/* Visible keyboard focus everywhere, in the action colour. */
-:where(a, button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
-  outline: 2px solid var(--color-bluing-600);
-  outline-offset: 2px;
+/* Visible keyboard focus everywhere, in the action colour. In the base layer so a component
+   can still style its own focus (for example a box that shows focus around a field inside it). */
+@layer base {
+  :where(a, button, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-bluing-600);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
