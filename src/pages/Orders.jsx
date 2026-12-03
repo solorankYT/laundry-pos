@@ -9,6 +9,8 @@ import NewOrderForm from '../components/orders/NewOrderForm'
 import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
 import { button } from '../components/orders/buttons'
 import { sendQueuedTexts } from '../lib/sms'
+import TodayStrip from '../components/orders/TodayStrip'
+import { WAITING_DAYS, useOrderCounts, waitingCutoff } from '../components/orders/orderCounts'
 import { useSearchParams } from 'react-router-dom'
 import {
   Search,
@@ -26,6 +28,12 @@ const TABS = [
   { key: 'all', label: 'All' },
 ]
 
+// Views opened from the summary above the tabs.
+const VIEWS = {
+  unpaid: 'Unpaid orders, oldest first',
+  waiting: `Ready, dropped off ${WAITING_DAYS}+ days ago. Call or text these customers.`,
+}
+
 const PAGE_SIZE = 25
 
 export default function Orders() {
@@ -33,7 +41,7 @@ export default function Orders() {
   const searchRef = useRef(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const activeTab = searchParams.get('status')
-  const filter = TABS.some(tab => tab.key === activeTab) ? activeTab : 'pending'
+  const filter = TABS.some(tab => tab.key === activeTab) || VIEWS[activeTab] ? activeTab : 'pending'
 
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -49,6 +57,14 @@ export default function Orders() {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [openPayment, setOpenPayment] = useState(false)
   const paramOpensForm = searchParams.get('action') === 'new'
+
+  const counts = useOrderCounts(refresh)
+
+  function showView(key) {
+    setSearchParams({ status: key })
+    handleSearch('')
+    setActionError('')
+  }
 
   function reloadOrders() {
     setRefresh(value => value + 1)
@@ -85,15 +101,18 @@ export default function Orders() {
       setLoading(true)
       setLoadError('')
 
+      const oldestFirst = !term && VIEWS[filter]
       let query = supabase
         .from('orders')
         .select(ORDER_SELECT)
-        .order('created_at', { ascending: false })
-        .order('id', { ascending: false })
+        .order('created_at', { ascending: !!oldestFirst })
+        .order('id', { ascending: !!oldestFirst })
         .range(start, start + PAGE_SIZE)
         .abortSignal(controller.signal)
 
       if (term) query = query.ilike('search_text', searchPattern(term))
+      else if (filter === 'unpaid') query = query.in('status', ['pending', 'done']).eq('payment_status', false)
+      else if (filter === 'waiting') query = query.eq('status', 'done').lt('created_at', waitingCutoff())
       else if (filter !== 'all') query = query.eq('status', filter)
 
       const { data, error } = await query
@@ -300,6 +319,8 @@ export default function Orders() {
 
         </div>
 
+        <TodayStrip counts={counts} active={search.trim() ? null : filter} onSelect={showView} />
+
         {/* FILTER TABS */}
         <div className="
           bg-surface
@@ -315,11 +336,7 @@ export default function Orders() {
               <button
                 type="button"
                 key={tab.key}
-                onClick={() => {
-                  setSearchParams({ status: tab.key })
-                  handleSearch('')
-                  setActionError('')
-                }}
+                onClick={() => showView(tab.key)}
                 aria-pressed={isActive}
                 className={`
                   relative shrink-0
@@ -341,8 +358,15 @@ export default function Orders() {
           })}
         </div>
 
-        {search.trim() && (
+        {search.trim() ? (
           <p className="px-4 py-2 text-xs text-ink-600 md:px-6">Searching every status</p>
+        ) : VIEWS[filter] && (
+          <p className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-ink-700 md:px-6" role="status">
+            <span>{VIEWS[filter]}</span>
+            <button type="button" onClick={() => showView('pending')} className="shrink-0 font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4">
+              Show pending
+            </button>
+          </p>
         )}
 
         {actionError && !selectedOrder && (
@@ -554,6 +578,8 @@ const EMPTY_COPY = {
   released: ['No released orders yet', 'Orders show up here after the customer picks them up.'],
   cancelled: ['No voided orders', 'Orders a manager voids show up here.'],
   all: ['No orders yet', 'Create the first order to get started.'],
+  unpaid: ['Nothing left to collect', 'Every open order is paid.'],
+  waiting: ['No old laundry on the shelf', `Ready orders show up here when they are not picked up after ${WAITING_DAYS} days.`],
 }
 
 function EmptyState({ filter, onNewOrder }) {
