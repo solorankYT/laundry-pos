@@ -1,5 +1,5 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey } from 'react-icons/fi'
+import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiTag } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -44,6 +44,12 @@ export default function AppLayout() {
       label: 'Orders',
       path: '/orders',
       icon: FiList,
+    },
+    {
+      label: 'Prices',
+      path: '/prices',
+      icon: FiTag,
+      admin: true,
     },
     {
       label: 'Staff',
@@ -155,7 +161,8 @@ export default function AppLayout() {
 
           {/* MOBILE NAV */}
           <MobileNav
-            items={visibleNavItems}
+            items={visibleNavItems.filter(item => item.path !== '/users')}
+            staffLink={role === 'manager'}
             email={user?.email}
             shopName={shop?.name}
             onSignOut={handleSignOut}

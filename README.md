@@ -37,7 +37,7 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    ```
 
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
-3. Add the shop's services and add-ons in the Table Editor, with the shop's `shop_id`. For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
+3. Add the shop's services and add-ons. Owners and managers can do this themselves on the app's **Prices** page, which also sets the order they appear in, hides or deletes items, and sets the discount options and who may give discounts. To set them up yourself instead, use the Table Editor with the shop's `shop_id`, or the queries in [docs/admin-queries.md](docs/admin-queries.md). For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
 
 ## Deploy the app
 
@@ -70,6 +70,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/pilot_integrity.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/tenant_isolation.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/password_change.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/flexible_pricing.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/price_editing.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

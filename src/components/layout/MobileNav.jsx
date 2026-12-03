@@ -1,11 +1,11 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { CircleUserRound, KeyRound, LogOut, Plus, X } from 'lucide-react'
+import { CircleUserRound, KeyRound, LogOut, Plus, X, Users } from 'lucide-react'
 import ThemeSwitcher from './ThemeSwitcher'
 
 const ITEM_CLASS = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
 
-export default function MobileNav({ items, email, shopName, onSignOut, signingOut }) {
+export default function MobileNav({ items, email, shopName, staffLink, onSignOut, signingOut }) {
   const navigate = useNavigate()
   const [accountOpen, setAccountOpen] = useState(false)
 
@@ -54,6 +54,7 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
         <AccountSheet
           email={email}
           shopName={shopName}
+          staffLink={staffLink}
           signingOut={signingOut}
           onSignOut={onSignOut}
           onClose={() => setAccountOpen(false)}
@@ -63,7 +64,7 @@ export default function MobileNav({ items, email, shopName, onSignOut, signingOu
   )
 }
 
-function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
+function AccountSheet({ email, shopName, staffLink, signingOut, onSignOut, onClose }) {
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -104,6 +105,16 @@ function AccountSheet({ email, shopName, signingOut, onSignOut, onClose }) {
           <ThemeSwitcher />
         </div>
         <div className="space-y-1">
+          {staffLink && (
+            <Link
+              to="/users"
+              onClick={onClose}
+              className="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink-800 hover:bg-ink-100"
+            >
+              <Users size={18} aria-hidden="true" className="text-ink-500" />
+              Staff
+            </Link>
+          )}
           <Link
             to="/change-password"
             onClick={onClose}
