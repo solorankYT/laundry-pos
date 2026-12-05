@@ -1,0 +1,78 @@
+// manage-staff: lets a shop owner add staff and give someone a new temporary password.
+//
+// Body: { action: 'add', email, name, role } or { action: 'reset', userId }.
+// Answers { email, password } with the temporary password to hand over in person; the person
+// must choose their own password at first sign-in.
+//
+// The database decides who may do what (see supabase/migrations/20261210000000_staff_management.sql);
+// this function only creates logins and sets passwords, which need the secret key.
+//
+// Deploy with: supabase functions deploy manage-staff --no-verify-jwt
+// (the function checks the caller itself, below).
+
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { handleStaffAction } from './staff.js'
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  })
+}
+
+// Newer projects provide named keys as JSON; older ones the legacy service_role key.
+function secretKey() {
+  const named = Deno.env.get('SUPABASE_SECRET_KEYS')
+  if (named) {
+    try {
+      const key = JSON.parse(named)?.default
+      if (key) return key as string
+    } catch {
+      // fall through to the legacy key
+    }
+  }
+  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405)
+
+  const authorization = req.headers.get('Authorization') ?? ''
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : ''
+  if (!token) return json({ error: 'Sign in first.' }, 401)
+
+  const admin = createClient(Deno.env.get('SUPABASE_URL') ?? '', secretKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+
+  // Who is calling. Whether they are an owner is checked by the database.
+  const { data: userData, error: userError } = await admin.auth.getUser(token)
+  if (userError || !userData?.user) return json({ error: 'Sign in again.' }, 401)
+
+  let input: Record<string, unknown>
+  try {
+    input = await req.json()
+  } catch {
+    return json({ error: 'Send a JSON body.' }, 400)
+  }
+
+  try {
+    const result = await handleStaffAction({
+      action: input?.action,
+      input,
+      callerId: userData.user.id,
+      admin,
+    })
+    return json(result.body, result.status)
+  } catch (error) {
+    console.error('manage-staff failed:', error)
+    return json({ error: 'Something went wrong. Try again.' }, 500)
+  }
+})

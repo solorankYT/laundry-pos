@@ -7,7 +7,7 @@ import ChangePassword from './pages/ChangePassword'
 import ForgotPassword from './pages/ForgotPassword'
 import Orders from './pages/Orders'
 import Dashboard from './pages/Dashboard'
-import User from './pages/User'
+import Staff from './pages/Staff'
 import Services from './pages/Services'
 import TextMessages from './pages/TextMessages'
 import Settings from './pages/Settings'
@@ -44,7 +44,7 @@ function ProtectedRoute({ children }) {
           <h1 className="text-xl font-semibold">Staff access</h1>
           <p>{error
             ? 'Could not check staff access. Check your connection and retry.'
-            : 'This account does not have active staff access. Ask the shop manager to enable it.'}</p>
+            : 'This account does not have active staff access. Ask the shop owner to turn it back on.'}</p>
           <div className="flex flex-wrap gap-3">
             <button type="button" className="rounded-lg bg-bluing-700 px-4 py-2 text-white" onClick={retryAccess}>
               Check again
@@ -87,7 +87,8 @@ export default function App() {
           <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/prices" element={<Navigate to="/services" replace />} />
-          <Route path="/users" element={<ManagerRoute><User /></ManagerRoute>} />
+          <Route path="/staff" element={<ManagerRoute><Staff /></ManagerRoute>} />
+          <Route path="/users" element={<Navigate to="/staff" replace />} />
           <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
         </Route>
 

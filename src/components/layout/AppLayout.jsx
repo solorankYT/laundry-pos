@@ -60,7 +60,7 @@ export default function AppLayout() {
     },
     {
       label: 'Staff',
-      path: '/users',
+      path: '/staff',
       icon: FiUsers,
       admin: true,
       more: true,

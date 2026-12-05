@@ -20,7 +20,7 @@ export default function ForgotPassword() {
       setSent(true)
     } catch (error) {
       setError(error?.status === 429 || error?.code === 'over_email_send_rate_limit'
-        ? 'Too many reset requests. Wait a few minutes and try again, or ask your shop manager.'
+        ? 'Too many reset requests. Wait a few minutes and try again, or ask your shop owner.'
         : 'Could not send the reset link. Check your connection and try again.')
     } finally {
       setSending(false)
@@ -35,7 +35,7 @@ export default function ForgotPassword() {
           <p role="status" className="text-sm text-ink-600">
             If {email.trim()} has a staff account, a password reset link is on its way. Open it on this
             device to choose a new password. If nothing arrives in a few minutes, check your spam folder
-            or ask your shop manager.
+            or ask your shop owner.
           </p>
         ) : (
           <>
