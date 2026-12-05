@@ -1,6 +1,6 @@
 # Laundry POS
 
-An online point of sale for laundry shops. Counter staff can accept orders, record full payments, and release completed laundry. Managers can review daily collections and export reports. One app deployment and one Supabase project serve every shop. The database keeps each shop's data separate, so staff only ever see their own shop.
+An online point of sale for laundry shops. Counter staff can accept orders, record full payments, and release completed laundry. Owners can review daily collections, export reports, and manage prices, texts and their own staff. One app deployment and one Supabase project serve every shop. The database keeps each shop's data separate, so staff only ever see their own shop.
 
 ## Set up the project (once)
 
@@ -23,7 +23,9 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    ```
 
    For another branch: `insert into public.branches (shop_id, name) values ('SHOP-ID', 'Sta. Mesa');`
-2. Create each staff login in Authentication → Users → Add user → Create new user, with a temporary password and **Auto Confirm User** ticked. Copy its User UID and attach it to the shop. Use `manager` for the owner and `employee` for counter staff. Leave the branch out for an owner who manages every branch. Give counter staff their branch ID so they only see that branch.
+2. Create the **owner's** login in Authentication → Users → Add user → Create new user, with a temporary password and **Auto Confirm User** ticked. Copy its User UID and attach it to the shop as `manager` (shown in the app as **Owner**). Leave the branch out for an owner.
+
+   After that, the owner adds their own staff on the app's **Staff** page: it creates the login, shows a temporary password to hand over, and lets them change names and roles, turn off someone who left, and give a new temporary password. This needs the `manage-staff` function (see [Staff accounts](#staff-accounts) below). You can still add people yourself with SQL: use `employee` (shown as **Staff**) for counter staff, and give them their branch ID so they only see that branch.
 
    ```sql
    select laundry_private.add_staff('SHOP-ID', 'AUTH-USER-UID', 'Aling Nena', 'manager');
@@ -38,6 +40,23 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
 
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
 3. Add the shop's services and add-ons. Owners and managers can do this themselves on the app's **Services** page, which also sets the order they appear in, hides or deletes items, and sets the discount options and who may give discounts. To set them up yourself instead, use the Table Editor with the shop's `shop_id`, or the queries in [docs/admin-queries.md](docs/admin-queries.md). For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
+
+## Staff accounts
+
+Owners add and manage their own staff on the **Staff** page. Creating a login and setting a password need Supabase's secret key, so the app asks the `manage-staff` Edge Function to do those two steps; the database checks that the caller is an active owner of the same shop.
+
+One-time setup:
+
+1. Run `supabase/migrations/20261210000000_staff_management.sql` in the SQL Editor.
+2. Deploy the function with the [Supabase CLI](https://supabase.com/docs/guides/cli):
+
+   ```sh
+   supabase functions deploy manage-staff --no-verify-jwt
+   ```
+
+   The function checks the caller itself, so the gateway's JWT check is turned off. It needs no secrets of its own.
+
+Owners cannot change their own role or turn off their own access, so every shop keeps an owner who can sign in. Temporary passwords are shown once, to the owner, and the person must choose their own password at first sign-in.
 
 ## Text messages (SMS)
 

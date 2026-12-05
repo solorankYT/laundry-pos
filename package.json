@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test:sms": "node --test supabase/functions/send-sms/sms.test.js"
+    "test:sms": "node --test supabase/functions/send-sms/sms.test.js",
+    "test:staff": "node --test supabase/functions/manage-staff/staff.test.js"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

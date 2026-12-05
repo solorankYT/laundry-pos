@@ -247,7 +247,7 @@ function DiscountsCard({ settings, onEdit }) {
   const rows = [
     ['Quick options', percents.length ? percents.map(p => `${p}% off`).join(', ') : 'None'],
     ['Reasons', reasons.length ? reasons.join(', ') : 'None (cashiers type a reason)'],
-    ['Who can give them', settings?.discounts_managers_only ? 'Managers only' : 'Everyone'],
+    ['Who can give them', settings?.discounts_managers_only ? 'Owners only' : 'Everyone'],
   ]
   return (
     <section aria-labelledby="discounts-heading" className="rounded-2xl border border-ink-200 bg-surface">
@@ -518,7 +518,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
         <fieldset>
           <legend className="mb-2 text-[15px] font-semibold text-ink-900">Who can give discounts and free orders</legend>
           <div className="space-y-1">
-            {[[false, 'Everyone', 'Cashiers and managers'], [true, 'Managers only', 'Cashiers do not see “Adjust price”']].map(([value, label, hint]) => (
+            {[[false, 'Everyone', 'Staff and owners'], [true, 'Owners only', 'Staff do not see “Adjust price”']].map(([value, label, hint]) => (
               <label key={label} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-1">
                 <input type="radio" name="who" checked={managersOnly === value} onChange={() => setManagersOnly(value)} className="h-5 w-5 accent-bluing-600" />
                 <span>

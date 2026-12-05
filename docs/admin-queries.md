@@ -234,6 +234,8 @@ where name = 'Sunshine Laundry';
 
 ## 3. Staff accounts
 
+Owners can now do 3.1 to 3.5 themselves on the app's **Staff** page (add someone, turn off access, change role, give a new temporary password). Use these queries for a shop's first owner, for moving someone between branches, or when an owner is locked out. In the app, `manager` shows as **Owner** and `employee` as **Staff**.
+
 ### 3.1 Add a staff member
 
 **Used for:** a new cashier or manager at an existing shop.
@@ -598,7 +600,10 @@ select 'Drag to reorder prices (20261208)',
   to_regprocedure('public.reorder_catalog(text, bigint[])') is not null
 union all
 select 'Text messages (20261209)',
-  to_regclass('public.sms_messages') is not null;
+  to_regclass('public.sms_messages') is not null
+union all
+select 'Owners manage staff (20261210)',
+  to_regprocedure('public.staff_list()') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change
