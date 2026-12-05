@@ -148,6 +148,23 @@ begin
 end;
 $$;
 
+-- The check behind prices, discounts settings and texts: same rule, owner wording.
+create or replace function laundry_private.require_manager_shop()
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if public.get_staff_role() is distinct from 'manager' then
+    raise exception 'Only an owner can change this.' using errcode = '42501';
+  end if;
+  return laundry_private.require_shop();
+end;
+$$;
+
+revoke execute on function laundry_private.require_manager_shop() from public, anon, authenticated;
 revoke execute on function laundry_private.require_owner(uuid) from public, anon, authenticated;
 revoke execute on function public.staff_list(), public.save_staff(uuid, text, text, boolean)
   from public, anon;
