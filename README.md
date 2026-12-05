@@ -58,6 +58,17 @@ One-time setup:
 
 Owners cannot change their own role or turn off their own access, so every shop keeps an owner who can sign in. Temporary passwords are shown once, to the owner, and the person must choose their own password at first sign-in.
 
+## Cash drawer
+
+Each branch has one cash drawer, shared by everyone on duty. On the **Cash** page:
+
+- **Start of shift:** staff confirm the change left in the drawer ("Is ₱1,000 in the drawer?"). If a payment comes in first, the shift opens by itself, so nobody is blocked from taking payment.
+- **During the shift:** every payment is tied to the shift it was taken in, and cash taken out (detergent, water) is recorded with a reason.
+- **End of shift:** staff count the drawer by bill type before seeing what it should hold, leave the change fund, and put the rest in an envelope. A difference needs a written reason. A count cannot be changed afterwards.
+- **Owners** count each envelope under **Cash to receive**, see past shifts with any shortage and its reason, and set the change fund (₱1,000 by default).
+
+Setup: run `supabase/migrations/20261211000000_cash_drawer.sql` in the SQL Editor. Payments taken before it was installed belong to no shift.
+
 ## Text messages (SMS)
 
 Shops can text customers when their laundry is marked ready. Owners turn this on and edit the message on the app's **SMS** page; each shop has a monthly limit that you set ([admin queries, section 8](docs/admin-queries.md#8-text-messages-sms)). You pay the SMS provider and bill shops for their texts.

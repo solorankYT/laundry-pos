@@ -603,7 +603,10 @@ select 'Text messages (20261209)',
   to_regclass('public.sms_messages') is not null
 union all
 select 'Owners manage staff (20261210)',
-  to_regprocedure('public.staff_list()') is not null;
+  to_regprocedure('public.staff_list()') is not null
+union all
+select 'Cash drawer (20261211)',
+  to_regclass('public.cash_shifts') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change

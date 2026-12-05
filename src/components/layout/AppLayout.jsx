@@ -1,6 +1,7 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
 import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
+import { Banknote } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
 
@@ -43,6 +44,13 @@ export default function AppLayout() {
       label: 'Orders',
       path: '/orders',
       icon: FiList,
+    },
+    {
+      label: 'Cash',
+      path: '/cash',
+      icon: Banknote,
+      // Staff close the drawer every shift, so it sits on their phone bar; owners find it in More.
+      more: role === 'manager',
     },
     {
       label: 'Services',
