@@ -11,6 +11,7 @@ import Staff from './pages/Staff'
 import Services from './pages/Services'
 import TextMessages from './pages/TextMessages'
 import Settings from './pages/Settings'
+import Cash from './pages/Cash'
 
 function ProtectedRoute({ children }) {
   const { user, role, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/services" element={<ManagerRoute><Services /></ManagerRoute>} />
           <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/cash" element={<Cash />} />
           <Route path="/prices" element={<Navigate to="/services" replace />} />
           <Route path="/staff" element={<ManagerRoute><Staff /></ManagerRoute>} />
           <Route path="/users" element={<Navigate to="/staff" replace />} />
