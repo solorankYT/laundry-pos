@@ -1,10 +1,13 @@
-// manage-staff: lets a shop owner add staff and give someone a new temporary password.
+// manage-staff: lets a shop owner add staff and give someone a new temporary password, and lets
+// the app admin create shops with their owner and manage any shop's staff the same way.
 //
-// Body: { action: 'add', email, name, role } or { action: 'reset', userId }.
+// Body: { action: 'add', email, name, role } or { action: 'reset', userId } for owners; for the app
+// admin, 'tenant-create', 'tenant-add-staff' or 'tenant-reset' (see staff.js).
 // Answers { email, password } with the temporary password to hand over in person; the person
 // must choose their own password at first sign-in.
 //
-// The database decides who may do what (see supabase/migrations/20261210000000_staff_management.sql);
+// The database decides who may do what (see supabase/migrations/20261210000000_staff_management.sql
+// and 20261212000000_app_admin.sql);
 // this function only creates logins and sets passwords, which need the secret key.
 //
 // Deploy with: supabase functions deploy manage-staff --no-verify-jwt

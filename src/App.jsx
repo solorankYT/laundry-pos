@@ -12,9 +12,12 @@ import Services from './pages/Services'
 import TextMessages from './pages/TextMessages'
 import Settings from './pages/Settings'
 import Cash from './pages/Cash'
+import Tenants from './pages/admin/Tenants'
+import Tenant from './pages/admin/Tenant'
+import Plans from './pages/admin/Plans'
 
 function ProtectedRoute({ children }) {
-  const { user, role, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
+  const { user, role, isAppAdmin, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
   const [signOutError, setSignOutError] = useState('')
   const [signingOut, setSigningOut] = useState(false)
 
@@ -27,7 +30,7 @@ function ProtectedRoute({ children }) {
   // A temporary password or a reset link: choose a new password before using the POS.
   if (passwordChangeRequired) return <Navigate to="/change-password" replace />
 
-  if (!role) {
+  if (!role && !isAppAdmin) {
     async function leave() {
       setSigningOut(true)
       setSignOutError('')
@@ -63,13 +66,27 @@ function ProtectedRoute({ children }) {
   return children
 }
 
+// Shop pages need a staff account; an app admin without one goes to Tenants.
+function StaffRoute({ children }) {
+  const { role } = useAuth()
+  return role ? children : <Navigate to="/tenants" replace />
+}
+
 function ManagerRoute({ children }) {
   const { role } = useAuth()
+  if (!role) return <Navigate to="/tenants" replace />
   return role === 'manager' ? children : <Navigate to="/orders" replace />
+}
+
+// Pages for whoever runs the app for every shop (see laundry_private.app_admins).
+function AppAdminRoute({ children }) {
+  const { isAppAdmin } = useAuth()
+  return isAppAdmin ? children : <Navigate to="/" replace />
 }
 
 function StaffHome() {
   const { role } = useAuth()
+  if (!role) return <Navigate to="/tenants" replace />
   return <Navigate to={role === 'manager' ? '/dashboard' : '/orders'} replace />
 }
 
@@ -83,15 +100,18 @@ export default function App() {
 
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />
-          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders" element={<StaffRoute><Orders /></StaffRoute>} />
           <Route path="/services" element={<ManagerRoute><Services /></ManagerRoute>} />
           <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/cash" element={<Cash />} />
+          <Route path="/cash" element={<StaffRoute><Cash /></StaffRoute>} />
           <Route path="/prices" element={<Navigate to="/services" replace />} />
           <Route path="/staff" element={<ManagerRoute><Staff /></ManagerRoute>} />
           <Route path="/users" element={<Navigate to="/staff" replace />} />
           <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
+          <Route path="/tenants" element={<AppAdminRoute><Tenants /></AppAdminRoute>} />
+          <Route path="/tenants/:shopId" element={<AppAdminRoute><Tenant /></AppAdminRoute>} />
+          <Route path="/plans" element={<AppAdminRoute><Plans /></AppAdminRoute>} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,6 +2,8 @@
 
 Ready-to-run SQL for everyday changes that the app does not have screens for yet: adding shops, staff and prices, fixing accounts, and checking on a shop.
 
+Most of this is now on your own **Tenants** and **Plans** pages in the app (see the README section "Your admin pages"): adding shops with their owner, branches, staff, suspending a shop, text limits and sender names, and tracking who has paid. Use these queries for what those pages do not cover, or when you cannot sign in.
+
 ## How to use these
 
 1. Open the Supabase dashboard for the project, then **SQL Editor → New query**.
@@ -606,7 +608,10 @@ select 'Owners manage staff (20261210)',
   to_regprocedure('public.staff_list()') is not null
 union all
 select 'Cash drawer (20261211)',
-  to_regclass('public.cash_shifts') is not null;
+  to_regclass('public.cash_shifts') is not null
+union all
+select 'App admin pages (20261212)',
+  to_regprocedure('public.admin_tenants()') is not null;
 ```
 
 ### 7.2 Refresh the API after a database change

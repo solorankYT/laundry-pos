@@ -10,7 +10,30 @@ An online point of sale for laundry shops. Counter staff can accept orders, reco
 2. In Supabase Authentication, disable public email sign-up.
 3. For "Forgot password?" emails, set up custom SMTP in Authentication → Emails → SMTP Settings. Supabase's built-in email service only sends to members of your Supabase team and allows only a few emails per hour, so shop staff would not receive their reset links without it. Add `https://YOUR-APP-DOMAIN/change-password` to Authentication → URL Configuration → Redirect URLs.
 
+## Your admin pages (Tenants and Plans)
+
+As the person who runs this app for every shop, you get your own pages in the app instead of working in the database:
+
+- **Tenants**: every shop, its plan and monthly fee, whether this month is paid (and how many earlier months are not), orders this month, branches, staff and texts. Filter by Not paid, Paid, No fee or Suspended, and tap **Mark paid** to record a payment.
+- **A tenant's page**: its payment history, the services it gets (point of sale, branches, staff logins, texts, discounts, price list), and changes you can make: rename or suspend the shop, change its plan, fee and first billed month, set its text limit and sender name, add, rename or close branches, and add staff, change their role, branch or access, or give them a new temporary password. Your notes about the shop are never shown to the shop.
+- **Plans**: your prices. A plan fills in a shop's fee and text limit; each shop can then have its own fee.
+- **Add tenant** creates the shop, its first branch and the owner's login in one step, and shows the owner's temporary password once.
+
+One-time setup:
+
+1. Run `supabase/migrations/20261212000000_app_admin.sql` in the SQL Editor. It adds three example plans with placeholder prices; change them on the Plans page. Existing shops start with no fee, billed from this month.
+2. Redeploy the `manage-staff` function (see [Staff accounts](#staff-accounts)); it also creates shops and logins for you.
+3. Create your own login in Authentication → Users (Auto Confirm User ticked) if you do not have one, then make it the app admin:
+
+   ```sql
+   select laundry_private.add_app_admin('you@example.com');
+   ```
+
+   Sign in with it. If your login is not staff of any shop, the app opens on Tenants. Keep the app admin list to yourself: an app admin can see and change every shop.
+
 ## Add a shop
+
+The quickest way is **Add tenant** on your Tenants page. The SQL below still works.
 
 For everyday changes after setup (staff, prices, branches, suspending a shop, checking orders), see the copy-and-run queries in [docs/admin-queries.md](docs/admin-queries.md).
 
@@ -129,6 +152,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/password_change.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/flexible_pricing.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/price_editing.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sms.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/app_admin.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

@@ -4,7 +4,7 @@ import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }) {
   const [staff, setStaff] = useState({
-    user: null, role: null, shop: null, mustChangePassword: false, loading: true, error: null,
+    user: null, role: null, shop: null, isAppAdmin: false, mustChangePassword: false, loading: true, error: null,
   })
   // True after the user opens a password reset link, until they set a new password.
   const [recovering, setRecovering] = useState(false)
@@ -23,21 +23,24 @@ export default function AuthProvider({ children }) {
 
       if (!user) {
         setRecovering(false)
-        setStaff({ user: null, role: null, shop: null, mustChangePassword: false, loading: false, error: null })
+        setStaff({ user: null, role: null, shop: null, isAppAdmin: false, mustChangePassword: false, loading: false, error: null })
         return
       }
 
-      setStaff(previous => previous.user?.id === user.id && previous.role
+      setStaff(previous => previous.user?.id === user.id && (previous.role || previous.isAppAdmin)
         ? previous
-        : { user, role: null, shop: null, mustChangePassword: false, loading: true, error: null })
+        : { user, role: null, shop: null, isAppAdmin: false, mustChangePassword: false, loading: true, error: null })
 
       // Supabase dispatches auth events while holding its session lock.
       pendingRoleCheck = setTimeout(async () => {
-        const [{ data, error }, shopResult, passwordResult] = await Promise.all([
+        const [{ data, error }, shopResult, passwordResult, adminResult] = await Promise.all([
           supabase.rpc('get_staff_role'),
           // Row-level security returns only the signed-in staff member's shop.
           supabase.from('shops').select('id,name').maybeSingle(),
           supabase.rpc('must_change_password'),
+          // The app admin (whoever runs this app for every shop). Fails harmlessly before the
+          // app admin migration is installed, so staff sign-in never depends on it.
+          supabase.rpc('is_app_admin'),
         ])
         if (current !== revision) return
 
@@ -46,6 +49,7 @@ export default function AuthProvider({ children }) {
           user,
           role,
           shop: shopResult.data ?? null,
+          isAppAdmin: adminResult.data === true,
           mustChangePassword: passwordResult.data === true,
           loading: false,
           error: error ?? shopResult.error ?? passwordResult.error,

@@ -26,7 +26,7 @@ function fakeAdmin({ createError, rpcError, updateError } = {}) {
     async rpc(name, args) {
       calls.push(['rpc', name, args])
       if (rpcError) return { data: null, error: rpcError }
-      return { data: name === 'staff_admin_reset' ? 'joy@example.test' : 'shop-1', error: null }
+      return { data: name.endsWith('_reset') ? 'joy@example.test' : 'shop-1', error: null }
     },
   }
 }
@@ -116,4 +116,80 @@ test('a refused reset never touches the password', async () => {
 test('unknown actions are refused', async () => {
   const result = await handleStaffAction({ action: 'delete', input: {}, callerId: 'owner-1', admin: fakeAdmin(), makePassword })
   assert.equal(result.status, 400)
+})
+
+test('the app admin creates a shop with its owner and gets the owner’s temporary password', async () => {
+  const admin = fakeAdmin()
+  const result = await handleStaffAction({
+    action: 'tenant-create',
+    input: { shopName: ' Sunshine ', branchName: ' Sampaloc ', ownerName: ' Aling Nena ', email: 'Nena@Example.test', planId: '2', monthlyFee: '999' },
+    callerId: 'admin-1', admin, makePassword,
+  })
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { email: 'nena@example.test', password: 'abcd-2345-efgh', shopId: 'shop-1' })
+  assert.deepEqual(admin.calls[1], ['rpc', 'app_admin_create_tenant', {
+    p_caller: 'admin-1', p_user_id: 'new-user', p_shop_name: 'Sunshine', p_branch_name: 'Sampaloc',
+    p_owner_name: 'Aling Nena', p_plan_id: 2, p_monthly_fee: 999,
+  }])
+})
+
+test('a custom price needs no plan, and bad shop details create nothing', async () => {
+  const admin = fakeAdmin()
+  const result = await handleStaffAction({
+    action: 'tenant-create',
+    input: { shopName: 'Sunshine', branchName: 'Main', ownerName: 'Nena', email: 'nena@example.test', planId: null, monthlyFee: 0 },
+    callerId: 'admin-1', admin, makePassword,
+  })
+  assert.equal(result.status, 200)
+  assert.equal(admin.calls[1][2].p_plan_id, null)
+
+  for (const input of [
+    { shopName: ' ', branchName: 'Main', ownerName: 'Nena', email: 'nena@example.test', monthlyFee: 0 },
+    { shopName: 'Sunshine', branchName: '', ownerName: 'Nena', email: 'nena@example.test', monthlyFee: 0 },
+    { shopName: 'Sunshine', branchName: 'Main', ownerName: 'Nena', email: 'nope', monthlyFee: 0 },
+    { shopName: 'Sunshine', branchName: 'Main', ownerName: 'Nena', email: 'nena@example.test', monthlyFee: -5 },
+    { shopName: 'Sunshine', branchName: 'Main', ownerName: 'Nena', email: 'nena@example.test', monthlyFee: 0, planId: 'x' },
+  ]) {
+    const refused = fakeAdmin()
+    const answer = await handleStaffAction({ action: 'tenant-create', input, callerId: 'admin-1', admin: refused, makePassword })
+    assert.equal(answer.status, 400)
+    assert.equal(refused.calls.length, 0)
+  }
+})
+
+test('someone who is not the app admin cannot create a shop and leaves no login behind', async () => {
+  const admin = fakeAdmin({ rpcError: { code: '42501', message: 'Only the app administrator can do this.' } })
+  const result = await handleStaffAction({
+    action: 'tenant-create',
+    input: { shopName: 'Sunshine', branchName: 'Main', ownerName: 'Nena', email: 'nena@example.test', monthlyFee: 0 },
+    callerId: 'owner-1', admin, makePassword,
+  })
+  assert.equal(result.status, 403)
+  assert.deepEqual(admin.calls.at(-1), ['deleteUser', 'new-user'])
+})
+
+test('the app admin adds staff to a chosen shop and resets anyone’s password', async () => {
+  const admin = fakeAdmin()
+  const added = await handleStaffAction({
+    action: 'tenant-add-staff', input: { shopId: 'shop-9', email: 'ben@example.test', name: 'Kuya Ben', role: 'employee' },
+    callerId: 'admin-1', admin, makePassword,
+  })
+  assert.equal(added.status, 200)
+  assert.deepEqual(admin.calls[1], ['rpc', 'app_admin_add_staff',
+    { p_caller: 'admin-1', p_shop_id: 'shop-9', p_user_id: 'new-user', p_display_name: 'Kuya Ben', p_role: 'employee' }])
+
+  const missingShop = await handleStaffAction({
+    action: 'tenant-add-staff', input: { email: 'ben@example.test', name: 'Kuya Ben', role: 'employee' },
+    callerId: 'admin-1', admin: fakeAdmin(), makePassword,
+  })
+  assert.equal(missingShop.status, 400)
+
+  const resetAdmin = fakeAdmin()
+  const reset = await handleStaffAction({ action: 'tenant-reset', input: { userId: 'joy' }, callerId: 'admin-1', admin: resetAdmin, makePassword })
+  assert.equal(reset.status, 200)
+  assert.deepEqual(reset.body, { email: 'joy@example.test', password: 'abcd-2345-efgh' })
+  assert.deepEqual(resetAdmin.calls, [
+    ['rpc', 'app_admin_reset', { p_caller: 'admin-1', p_user_id: 'joy' }],
+    ['updateUserById', 'joy', 'abcd-2345-efgh'],
+  ])
 })

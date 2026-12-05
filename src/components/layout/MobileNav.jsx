@@ -5,7 +5,7 @@ import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
 const ITEM_CLASS = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
 
 // Phone menu: the main pages, a More button for everything else (and the account), and + for a new order.
-export default function MobileNav({ items, moreItems, email, shopName, onSignOut, signingOut }) {
+export default function MobileNav({ items, moreItems, email, shopName, onSignOut, signingOut, canAddOrder = true }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [moreOpen, setMoreOpen] = useState(false)
@@ -43,14 +43,16 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
             <span className="max-w-full truncate text-[10px] font-semibold leading-none">More</span>
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/orders?action=new')}
-          aria-label="Add order"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-bluing-600 text-white shadow-lg"
-        >
-          <Plus size={24} aria-hidden="true" />
-        </button>
+        {canAddOrder && (
+          <button
+            type="button"
+            onClick={() => navigate('/orders?action=new')}
+            aria-label="Add order"
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-bluing-600 text-white shadow-lg"
+          >
+            <Plus size={24} aria-hidden="true" />
+          </button>
+        )}
       </nav>
 
       {moreOpen && (
