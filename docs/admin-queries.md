@@ -607,7 +607,10 @@ union all
 select 'Owners manage staff (20261210)',
   to_regprocedure('public.staff_list()') is not null
 union all
-select 'App admin pages (20261211)',
+select 'Cash drawer (20261211)',
+  to_regclass('public.cash_shifts') is not null
+union all
+select 'App admin pages (20261212)',
   to_regprocedure('public.admin_tenants()') is not null;
 ```
 

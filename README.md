@@ -21,7 +21,7 @@ As the person who runs this app for every shop, you get your own pages in the ap
 
 One-time setup:
 
-1. Run `supabase/migrations/20261211000000_app_admin.sql` in the SQL Editor. It adds three example plans with placeholder prices; change them on the Plans page. Existing shops start with no fee, billed from this month.
+1. Run `supabase/migrations/20261212000000_app_admin.sql` in the SQL Editor. It adds three example plans with placeholder prices; change them on the Plans page. Existing shops start with no fee, billed from this month.
 2. Redeploy the `manage-staff` function (see [Staff accounts](#staff-accounts)); it also creates shops and logins for you.
 3. Create your own login in Authentication → Users (Auto Confirm User ticked) if you do not have one, then make it the app admin:
 
@@ -80,6 +80,17 @@ One-time setup:
    The function checks the caller itself, so the gateway's JWT check is turned off. It needs no secrets of its own.
 
 Owners cannot change their own role or turn off their own access, so every shop keeps an owner who can sign in. Temporary passwords are shown once, to the owner, and the person must choose their own password at first sign-in.
+
+## Cash drawer
+
+Each branch has one cash drawer, shared by everyone on duty. On the **Cash** page:
+
+- **Start of shift:** staff confirm the change left in the drawer ("Is ₱1,000 in the drawer?"). If a payment comes in first, the shift opens by itself, so nobody is blocked from taking payment.
+- **During the shift:** every payment is tied to the shift it was taken in, and cash taken out (detergent, water) is recorded with a reason.
+- **End of shift:** staff count the drawer by bill type before seeing what it should hold, leave the change fund, and put the rest in an envelope. A difference needs a written reason. A count cannot be changed afterwards.
+- **Owners** count each envelope under **Cash to receive**, see past shifts with any shortage and its reason, and set the change fund (₱1,000 by default).
+
+Setup: run `supabase/migrations/20261211000000_cash_drawer.sql` in the SQL Editor. Payments taken before it was installed belong to no shift.
 
 ## Text messages (SMS)
 

@@ -7,7 +7,7 @@
 // must choose their own password at first sign-in.
 //
 // The database decides who may do what (see supabase/migrations/20261210000000_staff_management.sql
-// and 20261211000000_app_admin.sql);
+// and 20261212000000_app_admin.sql);
 // this function only creates logins and sets passwords, which need the secret key.
 //
 // Deploy with: supabase functions deploy manage-staff --no-verify-jwt
