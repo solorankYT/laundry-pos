@@ -29,48 +29,110 @@ function databaseFailure(error, fallback) {
   return fail(500, fallback)
 }
 
-// action: 'add' ({ email, name, role }) or 'reset' ({ userId }).
+// Creates a confirmed login with a temporary password, then runs attach(userId) to put it on a
+// shop. If attaching fails, the login is deleted so no login is left that belongs to no shop.
+async function createLogin({ email, admin, makePassword, attach, fallback }) {
+  const password = makePassword()
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
+  if (error || !data?.user) {
+    if (error?.code === 'email_exists' || /already/i.test(error?.message ?? '')) {
+      return fail(409, 'This email already has an account. Use a different email, or ask the app administrator.')
+    }
+    return fail(500, 'The account could not be created. Try again.')
+  }
+
+  const { error: attachError } = await attach(data.user.id)
+  if (attachError) {
+    await admin.auth.admin.deleteUser(data.user.id)
+    return databaseFailure(attachError, fallback)
+  }
+  return { status: 200, body: { email, password } }
+}
+
+// Checks the database first (check() returns { data: email, error }), then sets a new password.
+async function resetPassword({ userId, admin, makePassword, check }) {
+  if (!userId) return fail(400, 'Choose who gets a new password.')
+  const { data: email, error } = await check()
+  if (error) return databaseFailure(error, 'The password could not be reset. Try again.')
+
+  const password = makePassword()
+  const { error: updateError } = await admin.auth.admin.updateUserById(userId, { password })
+  if (updateError) return fail(500, 'The new password could not be saved. Try again.')
+  return { status: 200, body: { email, password } }
+}
+
+function cleanEmail(value) {
+  const email = String(value ?? '').trim().toLowerCase()
+  return EMAIL.test(email) && email.length <= 254 ? email : null
+}
+
+const isRole = (role) => role === 'manager' || role === 'employee'
+
+// Owner actions: 'add' ({ email, name, role }) and 'reset' ({ userId }) for the caller's own shop.
+// App admin actions: 'tenant-create' ({ shopName, branchName, ownerName, email, planId, monthlyFee }),
+// 'tenant-add-staff' ({ shopId, email, name, role }) and 'tenant-reset' ({ userId }) for any shop.
 // callerId: the signed-in user, checked by the caller of this function.
 // admin: a Supabase client with the secret (service role) key.
 export async function handleStaffAction({ action, input, callerId, admin, makePassword = temporaryPassword }) {
-  if (action === 'add') {
-    const email = String(input?.email ?? '').trim().toLowerCase()
+  if (action === 'add' || action === 'tenant-add-staff') {
+    const email = cleanEmail(input?.email)
     const name = String(input?.name ?? '').trim()
     const role = input?.role
-    if (!EMAIL.test(email) || email.length > 254) return fail(400, 'Enter a valid email address.')
+    const shopId = String(input?.shopId ?? '')
+    if (!email) return fail(400, 'Enter a valid email address.')
     if (!name) return fail(400, 'Enter their name.')
-    if (role !== 'manager' && role !== 'employee') return fail(400, 'Choose Owner or Staff.')
+    if (!isRole(role)) return fail(400, 'Choose Owner or Staff.')
+    if (action === 'tenant-add-staff' && !shopId) return fail(400, 'Choose the shop.')
 
-    const password = makePassword()
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true })
-    if (error || !data?.user) {
-      if (error?.code === 'email_exists' || /already/i.test(error?.message ?? '')) {
-        return fail(409, 'This email already has an account. Use a different email, or ask the app administrator.')
-      }
-      return fail(500, 'The account could not be created. Try again.')
-    }
-
-    const { error: addError } = await admin.rpc('staff_admin_add', {
-      p_caller: callerId, p_user_id: data.user.id, p_display_name: name, p_role: role,
+    return createLogin({
+      email, admin, makePassword,
+      fallback: 'The account could not be added to the shop. Try again.',
+      attach: (userId) => action === 'add'
+        ? admin.rpc('staff_admin_add', { p_caller: callerId, p_user_id: userId, p_display_name: name, p_role: role })
+        : admin.rpc('app_admin_add_staff', {
+          p_caller: callerId, p_shop_id: shopId, p_user_id: userId, p_display_name: name, p_role: role,
+        }),
     })
-    if (addError) {
-      // Do not leave a login behind that belongs to no shop.
-      await admin.auth.admin.deleteUser(data.user.id)
-      return databaseFailure(addError, 'The account could not be added to your shop. Try again.')
-    }
-    return { status: 200, body: { email, password } }
   }
 
-  if (action === 'reset') {
-    const userId = String(input?.userId ?? '')
-    if (!userId) return fail(400, 'Choose who gets a new password.')
-    const { data: email, error } = await admin.rpc('staff_admin_reset', { p_caller: callerId, p_user_id: userId })
-    if (error) return databaseFailure(error, 'The password could not be reset. Try again.')
+  if (action === 'tenant-create') {
+    const email = cleanEmail(input?.email)
+    const shopName = String(input?.shopName ?? '').trim()
+    const branchName = String(input?.branchName ?? '').trim()
+    const ownerName = String(input?.ownerName ?? '').trim()
+    const planId = input?.planId == null || input.planId === '' ? null : Number(input.planId)
+    const monthlyFee = Number(input?.monthlyFee)
+    if (!shopName) return fail(400, 'Enter the shop name.')
+    if (!branchName) return fail(400, 'Enter the first branch’s name.')
+    if (!ownerName) return fail(400, 'Enter the owner’s name.')
+    if (!email) return fail(400, 'Enter a valid email address for the owner.')
+    if (planId !== null && !Number.isInteger(planId)) return fail(400, 'Choose a plan.')
+    if (!Number.isFinite(monthlyFee) || monthlyFee < 0) return fail(400, 'Enter the monthly fee.')
 
-    const password = makePassword()
-    const { error: updateError } = await admin.auth.admin.updateUserById(userId, { password })
-    if (updateError) return fail(500, 'The new password could not be saved. Try again.')
-    return { status: 200, body: { email, password } }
+    let shopId = null
+    const result = await createLogin({
+      email, admin, makePassword,
+      fallback: 'The shop could not be created. Try again.',
+      attach: async (userId) => {
+        const answer = await admin.rpc('app_admin_create_tenant', {
+          p_caller: callerId, p_user_id: userId, p_shop_name: shopName, p_branch_name: branchName,
+          p_owner_name: ownerName, p_plan_id: planId, p_monthly_fee: monthlyFee,
+        })
+        shopId = answer.data ?? null
+        return answer
+      },
+    })
+    if (result.status === 200) result.body.shopId = shopId
+    return result
+  }
+
+  if (action === 'reset' || action === 'tenant-reset') {
+    const userId = String(input?.userId ?? '')
+    return resetPassword({
+      userId, admin, makePassword,
+      check: () => admin.rpc(action === 'reset' ? 'staff_admin_reset' : 'app_admin_reset',
+        { p_caller: callerId, p_user_id: userId }),
+    })
   }
 
   return fail(400, 'Unknown action.')

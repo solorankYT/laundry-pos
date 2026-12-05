@@ -1,5 +1,5 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare } from 'react-icons/fi'
+import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare, FiBriefcase, FiLayers } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -17,7 +17,7 @@ const isOnline = () => navigator.onLine
 
 export default function AppLayout() {
   const online = useSyncExternalStore(subscribeToConnection, isOnline)
-  const { user, role, shop, signOut } = useAuth()
+  const { user, role, shop, isAppAdmin, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
 
@@ -43,6 +43,7 @@ export default function AppLayout() {
       label: 'Orders',
       path: '/orders',
       icon: FiList,
+      staff: true,
     },
     {
       label: 'Services',
@@ -66,6 +67,19 @@ export default function AppLayout() {
       more: true,
     },
     {
+      label: 'Tenants',
+      path: '/tenants',
+      icon: FiBriefcase,
+      appAdmin: true,
+    },
+    {
+      label: 'Plans',
+      path: '/plans',
+      icon: FiLayers,
+      appAdmin: true,
+      more: true,
+    },
+    {
       label: 'Settings',
       path: '/settings',
       icon: FiSettings,
@@ -73,9 +87,13 @@ export default function AppLayout() {
     },
   ]
 
-  const visibleNavItems = navItems.filter(
-    (item) => !item.admin || role === 'manager'
-  )
+  const visibleNavItems = navItems.filter((item) => {
+    if (item.appAdmin) return isAppAdmin
+    if (item.admin) return role === 'manager'
+    if (item.staff) return Boolean(role)
+    return true
+  })
+  const title = shop?.name || (isAppAdmin ? 'App admin' : 'Laundry POS')
 
   return (
     <div className="min-h-screen bg-linen flex">
@@ -85,11 +103,11 @@ export default function AppLayout() {
 
         <div className="mb-6 flex h-10 items-center gap-2.5 px-1.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-bold text-ink-50" aria-hidden="true">
-            {(shop?.name?.trim()?.[0] || 'L').toUpperCase()}
+            {(title.trim()[0] || 'L').toUpperCase()}
           </span>
 
           <span className="hidden lg:block truncate text-[15px] font-semibold text-ink-900">
-            {shop?.name || 'Laundry POS'}
+            {title}
           </span>
         </div>
 
@@ -171,7 +189,8 @@ export default function AppLayout() {
             items={visibleNavItems.filter(item => !item.more)}
             moreItems={visibleNavItems.filter(item => item.more)}
             email={user?.email}
-            shopName={shop?.name}
+            shopName={title}
+            canAddOrder={Boolean(role)}
             onSignOut={handleSignOut}
             signingOut={signingOut}
           />
