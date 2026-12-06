@@ -190,6 +190,23 @@ export default function Orders() {
     setSelectedOrder(order)
   }
 
+  // A link from a customer's page (?order=…) opens that order's details.
+  const linkedOrderId = searchParams.get('order')
+  useEffect(() => {
+    if (!linkedOrderId) return
+    let active = true
+    supabase.from('orders').select(ORDER_SELECT).eq('id', linkedOrderId).maybeSingle().then(({ data }) => {
+      if (!active) return
+      if (data) openOrder(data)
+      setSearchParams(params => {
+        const next = new URLSearchParams(params)
+        next.delete('order')
+        return next
+      }, { replace: true })
+    })
+    return () => { active = false }
+  }, [linkedOrderId, setSearchParams])
+
   function handleNewOrder() {
     setSelectedOrder(null)
     setEditingOrder(null)
@@ -207,6 +224,7 @@ export default function Orders() {
     if (paramOpensForm) {
       const params = new URLSearchParams(searchParams)
       params.delete('action')
+      params.delete('customer')
       setSearchParams(params, { replace: true })
     }
   }
@@ -508,6 +526,7 @@ export default function Orders() {
           <NewOrderForm
             key={editingOrder?.id ?? 'new'}
             order={editingOrder}
+            customerId={editingOrder ? null : searchParams.get('customer')}
             onClose={closeForm}
             onCreated={handleFormCreated}
           />

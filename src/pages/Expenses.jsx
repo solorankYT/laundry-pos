@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import PeriodPicker from '../components/dashboard/PeriodPicker';
+import Pagination from '../components/ui/Pagination';
 import Sheet from '../components/settings/Sheet';
 import { INPUT, saveError } from '../components/settings/forms';
 import { button } from '../components/orders/buttons';
@@ -365,9 +366,14 @@ function ByCategory({ rows, total, collected }) {
   );
 }
 
+const EXPENSE_PAGE_SIZE = 25;
+
 function ExpenseList({ rows, days, branchNames, names, onEdit }) {
-  const [showAll, setShowAll] = useState(false);
-  const visible = showAll ? rows : rows.slice(0, 40);
+  const [page, setPage] = useState(0);
+  // A shorter list (a new period or branch) can leave the page past the end.
+  const lastPage = Math.max(0, Math.ceil(rows.length / EXPENSE_PAGE_SIZE) - 1);
+  const shownPage = Math.min(page, lastPage);
+  const visible = rows.slice(shownPage * EXPENSE_PAGE_SIZE, (shownPage + 1) * EXPENSE_PAGE_SIZE);
   const groups = [];
   for (const row of visible) {
     if (groups.at(-1)?.day !== row.day) groups.push({ day: row.day, rows: [] });
@@ -421,11 +427,15 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
               </ul>
             </div>
           ))}
-          {rows.length > visible.length && (
-            <button type="button" onClick={() => setShowAll(true)} className={`mt-4 w-full ${button('secondary')}`}>
-              Show all {rows.length}
-            </button>
-          )}
+          <Pagination
+            page={shownPage}
+            pageSize={EXPENSE_PAGE_SIZE}
+            total={rows.length}
+            noun={rows.length === 1 ? 'entry' : 'entries'}
+            label="Expense pages"
+            onChange={setPage}
+            className="mt-3"
+          />
         </div>
       )}
     </section>

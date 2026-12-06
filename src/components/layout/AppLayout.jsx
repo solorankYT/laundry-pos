@@ -1,7 +1,7 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
 import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare, FiBriefcase, FiLayers } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Banknote, Wallet } from 'lucide-react'
+import { Banknote, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
 
@@ -54,6 +54,15 @@ export default function AppLayout() {
       path: '/expenses',
       icon: Wallet,
       admin: true,
+    },
+    {
+      label: 'Customers',
+      section: 'Counter',
+      path: '/customers',
+      icon: UsersRound,
+      staff: true,
+      // Owners already have a full phone bar; they find it in More.
+      more: role === 'manager',
     },
     {
       label: 'Cash',
