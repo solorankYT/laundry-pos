@@ -8,7 +8,9 @@ export default defineConfig({
     tailwindcss(),
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The app shows a Reload button when a new version is ready (UpdateBanner), so an order
+      // being typed is never lost to an automatic reload.
+      registerType: 'prompt',
       includeAssets: ['icon-192.png'],
       manifest: {
         name: 'Laundry POS',
