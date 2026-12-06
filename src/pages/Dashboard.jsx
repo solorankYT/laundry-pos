@@ -38,6 +38,7 @@ import {
   getTopCustomers,
   getVoidStats,
 } from '../lib/dashboardData';
+import { fetchExpenses, sumExpenses } from '../lib/expenses';
 
 const longDate = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric' });
 const dayDate = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
@@ -69,11 +70,13 @@ export default function Dashboard() {
     Promise.all([
       fetchReportData(range),
       fetchReportData({ start: range.comparisonStart, end: range.comparisonEnd }),
+      // Expenses are extra: if they can't load, the rest of the dashboard still shows.
+      fetchExpenses(range, days.start, days.end).catch(() => null),
     ])
-      .then(([current, previous]) => { if (active) setReport({ key: reportKey, current, previous }); })
+      .then(([current, previous, expenses]) => { if (active) setReport({ key: reportKey, current, previous, expenses }); })
       .catch(() => { if (active) setReport({ key: reportKey, error: true }); });
     return () => { active = false; };
-  }, [range, reportKey]);
+  }, [range, reportKey, days]);
 
   function choose(value) {
     setSelection({ days: value, preset: matchPreset(value) });
@@ -272,6 +275,7 @@ function DashboardResults({ result, range, days, previousLabel, branchId, branch
         orderValue={orderValue}
         unpaidAmount={money.unpaidAmount}
         collected={money.paidAmount}
+        expenses={result.expenses ? sumExpenses(result.expenses.filter((row) => !branchId || row.branchId === branchId)) : null}
         dayCount={dayCount}
         series={series}
         customers={customers}
@@ -295,12 +299,23 @@ function DashboardResults({ result, range, days, previousLabel, branchId, branch
 }
 
 // Smaller numbers an owner checks after the headline ones.
-function Insights({ orderValue, unpaidAmount, collected, dayCount, series, customers, voids }) {
+function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, series, customers, voids }) {
   const paidShare = orderValue > 0 ? Math.round(((orderValue - unpaidAmount) / orderValue) * 100) : null;
   const best = series.points.reduce((top, point) => (point.amount > (top?.amount ?? 0) ? point : top), null);
   const hourLabel = (hour) => `${hour % 12 || 12}${hour < 12 ? 'am' : 'pm'}`;
 
+  const profit = expenses === null ? null : collected - expenses;
   const tiles = [
+    ...(profit === null ? [] : [{
+      label: profit < 0 ? 'Loss' : 'Profit',
+      value: `${profit < 0 ? '−' : ''}${formatPesoShort(Math.abs(profit))}`,
+      valueClass: profit < 0 ? 'text-red-700' : 'text-green-700',
+      note: expenses > 0
+        ? <>after <span className="figure">{formatPesoShort(expenses)}</span> expenses</>
+        : 'No expenses added yet',
+      to: '/expenses',
+      wide: true,
+    }]),
     {
       label: 'Orders already paid',
       value: paidShare === null ? '—' : `${paidShare}%`,
@@ -323,7 +338,7 @@ function Insights({ orderValue, unpaidAmount, collected, dayCount, series, custo
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${tiles.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
       {tiles.map((tile) => {
         const body = (
           <>
@@ -337,7 +352,7 @@ function Insights({ orderValue, unpaidAmount, collected, dayCount, series, custo
             <p className="mt-1 text-[13px] leading-snug text-ink-500">{tile.note}</p>
           </>
         );
-        const className = 'rounded-2xl border border-ink-200 bg-surface px-4 py-3.5';
+        const className = `rounded-2xl border border-ink-200 bg-surface px-4 py-3.5 ${tile.wide ? 'col-span-2 lg:col-span-1' : ''}`;
         return tile.to
           ? <Link key={tile.label} to={tile.to} className={`${className} block hover:border-ink-300`}>{body}</Link>
           : <section key={tile.label} className={className}>{body}</section>;
