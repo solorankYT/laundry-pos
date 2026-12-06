@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Banknote, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
+import UpdateBanner from './UpdateBanner'
 
 function subscribeToConnection(onChange) {
   window.addEventListener('online', onChange)
@@ -197,6 +198,7 @@ export default function AppLayout() {
 
       {/* MAIN */}
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
+        <UpdateBanner />
         {!online && (
           <p className="shrink-0 bg-amber-100 px-4 py-2 text-sm text-amber-900" role="status">
             You’re offline. Use the paper log until the connection returns.
