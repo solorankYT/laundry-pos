@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
+import { fetchCustomer, searchCustomers } from '../../lib/customers'
 import { DISCOUNT_REASONS, chargedQuantity, formatKg, isPerKg, lineTotal, parseAmount } from './pricing'
 import {
   X,
@@ -10,6 +11,7 @@ import {
   Minus,
   NotebookPen,
   BadgePercent,
+  UserRound,
 } from 'lucide-react'
 
 function orderLines(rows, type) {
@@ -60,7 +62,7 @@ function toManilaInput(value) {
   return new Date(Date.parse(value) + 8 * 60 * 60 * 1000).toISOString().slice(0, 16)
 }
 
-export default function NewOrderForm({ order, onClose, onCreated }) {
+export default function NewOrderForm({ order, customerId, onClose, onCreated }) {
   const nameRef = useRef(null)
   const request = useRef(null)
   const submittingRef = useRef(false)
@@ -78,6 +80,11 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
   const [selectedAddons, setSelectedAddons] = useState(() => orderLines(order?.order_addons, 'addon'))
   const [customerName, setCustomerName] = useState(order?.customer_name ?? '')
   const [customerPhone, setCustomerPhone] = useState(order?.customer_phone ?? '')
+  // A saved customer chosen from the suggestions (or passed in from their page).
+  const [customer, setCustomer] = useState(null)
+  // Which field the suggestions follow while someone types: 'name', 'phone' or null.
+  const [suggestFor, setSuggestFor] = useState(null)
+  const [suggestions, setSuggestions] = useState({ term: '', rows: [] })
   const [pickupTime, setPickupTime] = useState(toManilaInput(order?.pickup_at))
   const [paymentMethod, setPaymentMethod] = useState('')
   const [notes, setNotes] = useState(order?.notes ?? '')
@@ -435,6 +442,80 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
     }
   }
 
+  // Starting from a customer's page: fill in their details.
+  useEffect(() => {
+    if (!customerId || isEditing) return
+    let active = true
+    fetchCustomer(customerId).then(data => {
+      if (!active || !data) return
+      setCustomer(data)
+      setCustomerName(data.name)
+      setCustomerPhone(data.phone ?? '')
+    }).catch(() => {})
+    return () => { active = false }
+  }, [customerId, isEditing])
+
+  const suggestTerm = suggestFor === 'name' ? customerName.trim() : suggestFor === 'phone' ? customerPhone.trim() : ''
+  useEffect(() => {
+    if (suggestTerm.length < 2) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      searchCustomers(suggestTerm, { signal: controller.signal })
+        .then(rows => setSuggestions({ term: suggestTerm, rows }))
+        .catch(() => {})
+    }, 200)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [suggestTerm])
+
+  const shownSuggestions = suggestTerm.length >= 2 && suggestions.term === suggestTerm
+    // Hide the list once what was typed is exactly the chosen customer.
+    ? suggestions.rows.filter(row => row.id !== customer?.id)
+    : []
+
+  function chooseCustomer(row) {
+    setCustomer(row)
+    setCustomerName(row.name)
+    setCustomerPhone(row.phone ?? '')
+    setSuggestFor(null)
+    setErrors(previous => ({ ...previous, name: null }))
+  }
+
+  // Typing a different name or number means this is no longer the chosen customer.
+  function editCustomerField(field, value) {
+    if (field === 'name') setCustomerName(value)
+    else setCustomerPhone(value)
+    setSuggestFor(field)
+    if (customer && (field === 'name' ? value.trim() !== customer.name : value.trim() !== (customer.phone ?? ''))) setCustomer(null)
+  }
+
+  const suggestionList = (field) => suggestFor === field && shownSuggestions.length > 0 && (
+    <ul
+      role="listbox"
+      aria-label="Saved customers"
+      className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-[12px] border border-ink-200 bg-surface shadow-lg"
+    >
+      {shownSuggestions.map(row => (
+        <li key={row.id} role="option" aria-selected="false">
+          <button
+            type="button"
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => chooseCustomer(row)}
+            className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-ink-50 active:bg-ink-100"
+          >
+            <UserRound size={18} aria-hidden="true" className="shrink-0 text-ink-400" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold text-ink-900">{row.name}</span>
+              <span className="block truncate text-sm text-ink-500">{row.phone || 'No phone number'}</span>
+            </span>
+            <span className="figure shrink-0 text-xs font-medium text-ink-500">
+              {row.order_count} {row.order_count === 1 ? 'order' : 'orders'}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   const handleClose = () => {
     if (submittingRef.current) return
     if (retryLocked && !window.confirm('This order may have been saved. Close and check the order list before registering it again?')) return
@@ -508,7 +589,7 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
           )}
 
           {/* Customer */}
-          <div>
+          <div className="relative">
             <label
               htmlFor="customer-name"
               className="block mb-1.5 text-sm font-medium text-ink-800"
@@ -522,32 +603,54 @@ export default function NewOrderForm({ order, onClose, onCreated }) {
               type="text"
               autoComplete="off"
               value={customerName}
+              placeholder="Type a name or phone to find a regular"
               maxLength={120}
               onChange={e => {
-                setCustomerName(e.target.value)
+                editCustomerField('name', e.target.value)
                 setErrors(p => ({ ...p, name: null }))
               }}
+              onFocus={() => setSuggestFor('name')}
+              onBlur={() => setSuggestFor(null)}
+              role="combobox"
+              aria-expanded={suggestFor === 'name' && shownSuggestions.length > 0}
+              aria-autocomplete="list"
               aria-invalid={errors.name ? true : undefined}
               className={`block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.name ? 'border-red-500' : 'border-ink-200'}`}
             />
+
+            {suggestionList('name')}
 
             {errors.name && (
               <p className="mt-1.5 text-sm text-red-700">
                 {errors.name}
               </p>
             )}
+
+            {customer && (
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-ink-600">
+                <span className="inline-flex items-center gap-1 rounded-full bg-bluing-50 px-2 py-0.5 text-xs font-semibold text-bluing-700">
+                  <UserRound size={12} aria-hidden="true" />
+                  {customer.order_count > 0 ? `Regular · ${customer.order_count} ${customer.order_count === 1 ? 'order' : 'orders'}` : 'Saved customer'}
+                </span>
+                {customer.notes && <span className="min-w-0 truncate text-amber-800">{customer.notes}</span>}
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-sm font-medium text-ink-800">
+            <label className="relative text-sm font-medium text-ink-800">
               Phone <span className="font-normal text-ink-500">(optional)</span>
               <input
                 className="mt-1.5 block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
                 type="tel"
                 maxLength={40}
                 value={customerPhone}
-                onChange={event => setCustomerPhone(event.target.value)}
+                autoComplete="off"
+                onChange={event => editCustomerField('phone', event.target.value)}
+                onFocus={() => setSuggestFor('phone')}
+                onBlur={() => setSuggestFor(null)}
               />
+              {suggestionList('phone')}
             </label>
             <label className="text-sm font-medium text-ink-800">
               Pickup <span className="font-normal text-ink-500">(Manila time)</span>

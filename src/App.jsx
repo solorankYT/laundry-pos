@@ -13,6 +13,8 @@ import TextMessages from './pages/TextMessages'
 import Settings from './pages/Settings'
 import Cash from './pages/Cash'
 import Expenses from './pages/Expenses'
+import Customers from './pages/Customers'
+import Customer from './pages/Customer'
 import Tenants from './pages/admin/Tenants'
 import Tenant from './pages/admin/Tenant'
 import Plans from './pages/admin/Plans'
@@ -102,6 +104,8 @@ export default function App() {
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />
           <Route path="/orders" element={<StaffRoute><Orders /></StaffRoute>} />
+          <Route path="/customers" element={<StaffRoute><Customers /></StaffRoute>} />
+          <Route path="/customers/:id" element={<StaffRoute><Customer /></StaffRoute>} />
           <Route path="/services" element={<ManagerRoute><Services /></ManagerRoute>} />
           <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
           <Route path="/settings" element={<Settings />} />
