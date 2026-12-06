@@ -7,6 +7,7 @@ import {
   PAYMENT_METHOD_LABELS,
   summarizeReport,
 } from './dashboardData.js';
+import { fetchStaffNames, staffName } from './staffNames.js';
 import { businessDateKey, BUSINESS_TIME_ZONE, formatRangeLabel, formatDateTime } from './dateRanges.js';
 
 const PESO_FMT = '"₱"#,##0.00';
@@ -37,8 +38,8 @@ function reportSheet(title, rangeLabel, columns, rows, { currencyCols = [], tota
   return ws;
 }
 
-function orderDetails(orders, rangeLabel) {
-  const columns = ['Claim Number', 'Date', 'Time', 'Customer', 'Services', 'Add-ons', 'Order Value', 'Balance Due', 'Payment', 'Status', 'Opened By'];
+function orderDetails(orders, rangeLabel, names) {
+  const columns = ['Claim Number', 'Date', 'Time', 'Customer', 'Services', 'Add-ons', 'Order Value', 'Balance Due', 'Payment', 'Status', 'Taken By'];
   const rows = orders.map((order) => {
     const { date, time } = formatDateTime(order.created_at);
     const services = order.order_items?.map((item) => `${item.service_name} ×${item.quantity}`).join(', ');
@@ -55,13 +56,13 @@ function orderDetails(orders, rangeLabel) {
       isVoided || order.payment_status ? 0 : Number(order.total),
       isVoided ? 'Voided' : order.payment_status ? 'Paid' : 'Unpaid',
       ORDER_STATUS_LABELS[order.status] ?? order.status,
-      order.created_by_email ?? '',
+      staffName(names, order.created_by, order.created_by_email ?? ''),
     ];
   });
   return reportSheet('Orders opened in this period', rangeLabel, columns, rows, { currencyCols: [6, 7] });
 }
 
-function paymentDetails(payments, rangeLabel) {
+function paymentDetails(payments, rangeLabel, names) {
   const columns = ['Date', 'Time', 'Claim Number', 'Customer', 'Amount Collected', 'Method', 'Cashier'];
   const rows = payments.map((payment) => {
     const { date, time } = formatDateTime(payment.recorded_at);
@@ -72,7 +73,7 @@ function paymentDetails(payments, rangeLabel) {
       payment.orders?.customer_name ?? '',
       Number(payment.amount),
       PAYMENT_METHOD_LABELS[payment.method] ?? payment.method,
-      payment.recorded_by_email ?? '',
+      staffName(names, payment.recorded_by, payment.recorded_by_email ?? ''),
     ];
   });
   const { revenue } = summarizeReport([], payments);
@@ -122,14 +123,14 @@ function customerDetails(orders, rangeLabel) {
   return reportSheet('Orders by Customer Name', rangeLabel, ['Customer Name', 'Orders', 'Order Value', 'Last Order'], rows, { currencyCols: [2] });
 }
 
-export function buildReportWorkbook({ reportType, range, data, hasCustomerData = true }) {
+export function buildReportWorkbook({ reportType, range, data, hasCustomerData = true, names = new Map() }) {
   const rangeLabel = formatRangeLabel(range.start, range.end);
   const workbook = XLSX.utils.book_new();
   const { orders, payments } = data;
   const sheets = {
     daily_summary: () => ['Daily Close', dailyClose(orders, payments, rangeLabel)],
-    payments: () => ['Payments', paymentDetails(payments, rangeLabel)],
-    orders: () => ['Orders', orderDetails(orders, rangeLabel)],
+    payments: () => ['Payments', paymentDetails(payments, rangeLabel, names)],
+    orders: () => ['Orders', orderDetails(orders, rangeLabel, names)],
     services: () => ['Services', serviceDetails(orders, rangeLabel)],
     customers: () => ['Customers', customerDetails(orders, rangeLabel)],
   };
@@ -160,7 +161,8 @@ export async function exportToExcel({ reportType, range, data, filters = {}, has
     payments = payments.filter((payment) => ids.has(payment.order_id));
   }
 
-  const workbook = buildReportWorkbook({ reportType, range, data: { orders, payments }, hasCustomerData });
+  const names = await fetchStaffNames().catch(() => new Map());
+  const workbook = buildReportWorkbook({ reportType, range, data: { orders, payments }, hasCustomerData, names });
   const start = businessDateKey(range.start);
   const end = businessDateKey(new Date(range.end.getTime() - 1));
   const period = start === end ? start : `${start}_to_${end}`;

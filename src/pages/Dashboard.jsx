@@ -60,7 +60,7 @@ export default function Dashboard() {
   useEffect(() => {
     const controller = new AbortController();
     fetchBranches(controller.signal).then(setBranches).catch(() => {});
-    fetchStaffNames(controller.signal).then(setStaffNames).catch(() => {});
+    fetchStaffNames().then(setStaffNames).catch(() => {});
     return () => controller.abort();
   }, []);
 

@@ -13,6 +13,7 @@ import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, i
 import { formatKg } from './pricing'
 import SmsStatus from './SmsStatus'
 import OrderHistory from './OrderHistory'
+import { staffName, useStaffNames } from '../../lib/staffNames'
 
 export default function OrderDrawer({
   order,
@@ -33,6 +34,7 @@ export default function OrderDrawer({
   const paymentUnconfirmed = pendingPaymentAmount !== null
   const [voidReason, setVoidReason] = useState('')
   const [tab, setTab] = useState('details')
+  const staffNames = useStaffNames()
   const paymentRequest = useRef(null)
   const requestInFlight = useRef(false)
 
@@ -238,7 +240,7 @@ export default function OrderDrawer({
           </h2>
           <p className="mt-1 text-sm text-ink-500">
             Dropped off {dayjs(order.created_at).format('MMM D, h:mm A')}
-            {order.created_by_email && <> · taken by {order.created_by_email}</>}
+            {(order.created_by || order.created_by_email) && <> · taken by {staffNames ? staffName(staffNames, order.created_by, order.created_by_email) : '…'}</>}
           </p>
         </header>
 
