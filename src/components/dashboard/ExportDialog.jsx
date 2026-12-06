@@ -8,6 +8,7 @@ const REPORT_OPTIONS = [
   { key: 'orders', label: 'Orders', hint: 'Order list with status' },
   { key: 'services', label: 'Services', hint: 'Performance by service' },
   { key: 'payments', label: 'Payments', hint: 'Payments by method and cashier' },
+  { key: 'profit', label: 'Profit & Expenses', hint: 'Money collected, expenses and profit' },
   { key: 'full', label: 'Full Report', hint: 'All of the above in one workbook' },
 ];
 

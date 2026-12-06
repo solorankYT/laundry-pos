@@ -8,6 +8,7 @@ import {
   summarizeReport,
 } from './dashboardData.js';
 import { fetchStaffNames, staffName } from './staffNames.js';
+import { categoryLabel, fetchExpenses, sumExpenses } from './expenses.js';
 import { businessDateKey, BUSINESS_TIME_ZONE, formatRangeLabel, formatDateTime } from './dateRanges.js';
 
 const PESO_FMT = '"₱"#,##0.00';
@@ -123,6 +124,46 @@ function customerDetails(orders, rangeLabel) {
   return reportSheet('Orders by Customer Name', rangeLabel, ['Customer Name', 'Orders', 'Order Value', 'Last Order'], rows, { currencyCols: [2] });
 }
 
+// Money collected, expenses and profit, then every expense in the period.
+function profitSheet(payments, expenses, rangeLabel, names) {
+  const collected = summarizeReport([], payments).revenue;
+  const spent = sumExpenses(expenses);
+  const summary = [
+    ['Money collected', collected],
+    ['Expenses', spent],
+    [spent > collected ? 'Loss' : 'Profit', Math.round((collected - spent) * 100) / 100],
+    [],
+    ['Date', 'What for', 'Note', 'Amount', 'Source', 'Recorded by'],
+  ];
+  const rows = expenses.map((row) => [
+    row.day,
+    categoryLabel(row.category),
+    row.note ?? '',
+    row.amount,
+    row.source === 'drawer' ? 'Cash drawer' : 'Expense entry',
+    staffName(names, row.recordedBy, ''),
+  ]);
+  const headings = [
+    ['Profit & Expenses'],
+    [rangeLabel + ' (Asia/Manila)'],
+    [`Generated ${new Date().toLocaleString('en-PH', { timeZone: BUSINESS_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short' })}`],
+    [],
+  ];
+  const ws = XLSX.utils.aoa_to_sheet([...headings, ...summary, ...rows, ['Total expenses', '', '', spent]]);
+  ws['!cols'] = [{ wch: 18 }, { wch: 18 }, { wch: 32 }, { wch: 14 }, { wch: 16 }, { wch: 18 }];
+  const firstRow = headings.length;
+  for (let row = firstRow; row < firstRow + 3; row++) {
+    const cell = ws[XLSX.utils.encode_cell({ r: row, c: 1 })];
+    if (cell?.t === 'n') cell.z = PESO_FMT;
+  }
+  const listStart = firstRow + summary.length;
+  for (let row = listStart; row <= listStart + rows.length; row++) {
+    const cell = ws[XLSX.utils.encode_cell({ r: row, c: 3 })];
+    if (cell?.t === 'n') cell.z = PESO_FMT;
+  }
+  return ws;
+}
+
 export function buildReportWorkbook({ reportType, range, data, hasCustomerData = true, names = new Map() }) {
   const rangeLabel = formatRangeLabel(range.start, range.end);
   const workbook = XLSX.utils.book_new();
@@ -133,9 +174,10 @@ export function buildReportWorkbook({ reportType, range, data, hasCustomerData =
     orders: () => ['Orders', orderDetails(orders, rangeLabel, names)],
     services: () => ['Services', serviceDetails(orders, rangeLabel)],
     customers: () => ['Customers', customerDetails(orders, rangeLabel)],
+    profit: () => ['Profit', profitSheet(payments, data.expenses ?? [], rangeLabel, names)],
   };
   const types = {
-    full: ['daily_summary', 'payments', 'orders', 'services', ...(hasCustomerData ? ['customers'] : [])],
+    full: ['daily_summary', 'payments', 'orders', 'services', ...(hasCustomerData ? ['customers'] : []), ...(data.expenses ? ['profit'] : [])],
     sales: ['daily_summary', 'payments'],
   }[reportType] ?? [reportType];
 
@@ -162,9 +204,13 @@ export async function exportToExcel({ reportType, range, data, filters = {}, has
   }
 
   const names = await fetchStaffNames().catch(() => new Map());
-  const workbook = buildReportWorkbook({ reportType, range, data: { orders, payments }, hasCustomerData, names });
   const start = businessDateKey(range.start);
   const end = businessDateKey(new Date(range.end.getTime() - 1));
+  // The profit report needs expenses; the full report adds them when they can be read.
+  let expenses = null;
+  if (reportType === 'profit') expenses = await fetchExpenses(range, start, end);
+  else if (reportType === 'full') expenses = await fetchExpenses(range, start, end).catch(() => null);
+  const workbook = buildReportWorkbook({ reportType, range, data: { orders, payments, expenses }, hasCustomerData, names });
   const period = start === end ? start : `${start}_to_${end}`;
   const name = reportType.replaceAll('_', '-');
   const fileName = `Laundry-POS-${name}-${period}.xlsx`;
