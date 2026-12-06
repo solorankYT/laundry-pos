@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { businessDateKey, formatPeso } from './dateRanges.js';
+import { fetchStaffNames, staffName } from './staffNames.js';
 
 const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, customer_phone, created_at, created_by, created_by_email, subtotal, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price, pricing), order_addons!order_addons_order_fk(addon_name, quantity, total)';
 const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name, branch_id)';
@@ -240,13 +241,13 @@ export async function fetchRecentActivity(signal, limit = 8) {
       .order('id', { ascending: false })
       .limit(limit * 3)
       .abortSignal(signal),
-    supabase.from('staff_profiles').select('user_id, display_name').abortSignal(signal),
+    fetchStaffNames().catch(() => new Map()),
   ]);
   if (audit.error) throw audit.error;
-  const names = new Map((staff.data ?? []).map((row) => [row.user_id, row.display_name]));
+  const names = staff;
   return audit.data.map((row) => ({
     ...row,
-    staffName: names.get(row.recorded_by) ?? row.recorded_by_email ?? 'Someone',
+    staffName: staffName(names, row.recorded_by, row.recorded_by_email),
   }));
 }
 
@@ -312,12 +313,7 @@ export async function fetchDailyCollections(start, end, branchId) {
   return new Map([...days].map(([key, cents]) => [key, cents / 100]));
 }
 
-// Staff display names by user id.
-export async function fetchStaffNames(signal) {
-  const { data, error } = await supabase.from('staff_profiles').select('user_id, display_name').abortSignal(signal);
-  if (error) throw error;
-  return new Map(data.map((row) => [row.user_id, row.display_name]));
-}
+export { fetchStaffNames };
 
 // The customers who spent the most: grouped by phone number, else by name.
 export function getTopCustomers(orders, limit = 5) {
@@ -348,7 +344,7 @@ export function getStaffStats(orders, payments, names = new Map()) {
   const staff = new Map();
   const entry = (id, email) => {
     const key = id ?? email ?? 'unknown';
-    if (!staff.has(key)) staff.set(key, { key, name: names.get(id) ?? email?.split('@')[0] ?? 'Someone', orders: 0, voided: 0, cents: 0 });
+    if (!staff.has(key)) staff.set(key, { key, name: staffName(names, id, email), orders: 0, voided: 0, cents: 0 });
     return staff.get(key);
   };
   for (const order of orders) {

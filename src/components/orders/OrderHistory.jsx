@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import dayjs from 'dayjs'
 import { Ban, Banknote, Check, PackageCheck, Pencil, Plus } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchStaffNames, staffName } from '../../lib/staffNames'
 import { peso, PAYMENT_METHODS } from './orderData'
 
 const STEPS = {
@@ -30,14 +31,14 @@ async function fetchOrderHistory(orderId, signal) {
       .eq('order_id', orderId)
       .order('recorded_at', { ascending: true })
       .abortSignal(signal),
-    supabase.from('staff_profiles').select('user_id, display_name').abortSignal(signal),
+    fetchStaffNames().catch(() => new Map()),
   ])
   if (audit.error) throw audit.error
-  const names = new Map((staff.data ?? []).map(row => [row.user_id, row.display_name]))
+  const names = staff
   const paymentRows = [...(payments.data ?? [])]
   return audit.data.map(row => ({
     ...row,
-    who: names.get(row.recorded_by) ?? row.recorded_by_email ?? 'Someone',
+    who: staffName(names, row.recorded_by, row.recorded_by_email),
     email: row.recorded_by_email,
     payment: row.action === 'paid' ? paymentRows.shift() : undefined,
   }))
@@ -98,7 +99,6 @@ export default function OrderHistory({ order }) {
               </p>
               <p className="truncate text-sm text-ink-600" title={event.email ?? undefined}>
                 {event.who}
-                {event.email && event.who !== event.email && <span className="text-ink-400"> · {event.email}</span>}
               </p>
               <p className="text-xs text-ink-500">{dayjs(event.recorded_at).format('MMM D, YYYY · h:mm A')}</p>
               {event.reason && (
