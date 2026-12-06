@@ -12,6 +12,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 import { formatKg } from './pricing'
 import SmsStatus from './SmsStatus'
+import OrderHistory from './OrderHistory'
 
 export default function OrderDrawer({
   order,
@@ -31,6 +32,7 @@ export default function OrderDrawer({
   const [pendingPaymentAmount, setPendingPaymentAmount] = useState(null)
   const paymentUnconfirmed = pendingPaymentAmount !== null
   const [voidReason, setVoidReason] = useState('')
+  const [tab, setTab] = useState('details')
   const paymentRequest = useRef(null)
   const requestInFlight = useRef(false)
 
@@ -236,7 +238,7 @@ export default function OrderDrawer({
           </h2>
           <p className="mt-1 text-sm text-ink-500">
             Dropped off {dayjs(order.created_at).format('MMM D, h:mm A')}
-            {order.created_by_email && <> by {order.created_by_email}</>}
+            {order.created_by_email && <> · taken by {order.created_by_email}</>}
           </p>
         </header>
 
@@ -248,8 +250,32 @@ export default function OrderDrawer({
           </div>
         </div>
 
+        {/* TABS */}
+        <div role="tablist" aria-label="Order sections" className="mx-5 mt-4 flex gap-1 rounded-[12px] bg-ink-100 p-1">
+          {[['details', 'Details'], ['history', 'History']].map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              id={`order-tab-${key}`}
+              aria-selected={tab === key}
+              aria-controls={`order-panel-${key}`}
+              onClick={() => setTab(key)}
+              className={`min-h-10 flex-1 rounded-[9px] text-sm font-semibold ${tab === key ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'history' && (
+          <div id="order-panel-history" role="tabpanel" aria-labelledby="order-tab-history" className="mt-3 flex-1 overflow-y-auto border-t border-ink-100 px-5 py-4">
+            <OrderHistory order={order} />
+          </div>
+        )}
+
         {/* DETAILS */}
-        <div className="mt-4 flex-1 space-y-5 overflow-y-auto border-t border-ink-100 px-5 py-4">
+        <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details'} className="mt-3 flex-1 space-y-5 overflow-y-auto border-t border-ink-100 px-5 py-4">
           <section aria-labelledby="order-items-heading">
             <h3 id="order-items-heading" className="mb-1 text-sm font-semibold text-ink-900">
               {items.length} {items.length === 1 ? 'item' : 'items'}
