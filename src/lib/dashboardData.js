@@ -1,8 +1,8 @@
 import { supabase } from './supabase.js';
 import { businessDateKey, formatPeso } from './dateRanges.js';
 
-const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, created_at, created_by_email, subtotal, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price, pricing), order_addons!order_addons_order_fk(addon_name, quantity, total)';
-const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name, branch_id)';
+const ORDER_COLUMNS = 'id, order_number, branch_id, customer_name, customer_phone, created_at, created_by, created_by_email, subtotal, total, payment_status, status, order_items!order_items_order_fk(service_name, quantity, price, pricing), order_addons!order_addons_order_fk(addon_name, quantity, total)';
+const PAYMENT_COLUMNS = 'id, order_id, amount, method, recorded_at, recorded_by, recorded_by_email, orders!order_payments_order_fk(order_number, customer_name, branch_id)';
 const PAGE_SIZE = 500;
 
 async function fetchInRange(table, columns, timestamp, start, end, client) {
@@ -294,4 +294,92 @@ export function getDiscountStats(orders) {
     amount: sumAmounts(discounted, (order) => Number(order.subtotal) - Number(order.total)),
     freeCount: discounted.filter((order) => Number(order.total) === 0).length,
   };
+}
+
+// Money collected per Manila day, for the calendar picker. Keys are YYYY-MM-DD.
+export async function fetchDailyCollections(start, end, branchId) {
+  const rows = await fetchInRange(
+    'order_payments',
+    'id, amount, recorded_at, orders!order_payments_order_fk(branch_id)',
+    'recorded_at', start, end, supabase,
+  );
+  const days = new Map();
+  for (const row of rows) {
+    if (branchId && row.orders?.branch_id !== branchId) continue;
+    const key = businessDateKey(row.recorded_at);
+    days.set(key, (days.get(key) ?? 0) + toCents(row.amount));
+  }
+  return new Map([...days].map(([key, cents]) => [key, cents / 100]));
+}
+
+// Staff display names by user id.
+export async function fetchStaffNames(signal) {
+  const { data, error } = await supabase.from('staff_profiles').select('user_id, display_name').abortSignal(signal);
+  if (error) throw error;
+  return new Map(data.map((row) => [row.user_id, row.display_name]));
+}
+
+// The customers who spent the most: grouped by phone number, else by name.
+export function getTopCustomers(orders, limit = 5) {
+  const customers = new Map();
+  for (const order of orders.filter(isActive)) {
+    const phone = (order.customer_phone ?? '').replace(/[^0-9]/g, '');
+    const key = phone || order.customer_name.trim().toLowerCase();
+    const row = customers.get(key) ?? { key, name: order.customer_name, phone: order.customer_phone, orders: 0, cents: 0, unpaidCents: 0, last: order.created_at };
+    row.orders += 1;
+    row.cents += toCents(order.total);
+    if (!order.payment_status) row.unpaidCents += toCents(order.total);
+    if (order.created_at > row.last) { row.last = order.created_at; row.name = order.customer_name; }
+    customers.set(key, row);
+  }
+  const all = [...customers.values()];
+  return {
+    total: all.length,
+    repeat: all.filter((row) => row.orders > 1).length,
+    top: all
+      .sort((a, b) => b.cents - a.cents || b.orders - a.orders)
+      .slice(0, limit)
+      .map(({ cents, unpaidCents, ...row }) => ({ ...row, spent: cents / 100, unpaid: unpaidCents / 100 })),
+  };
+}
+
+// Orders each person took and money each person recorded.
+export function getStaffStats(orders, payments, names = new Map()) {
+  const staff = new Map();
+  const entry = (id, email) => {
+    const key = id ?? email ?? 'unknown';
+    if (!staff.has(key)) staff.set(key, { key, name: names.get(id) ?? email?.split('@')[0] ?? 'Someone', orders: 0, voided: 0, cents: 0 });
+    return staff.get(key);
+  };
+  for (const order of orders) {
+    const row = entry(order.created_by, order.created_by_email);
+    if (isActive(order)) row.orders += 1;
+    else row.voided += 1;
+  }
+  for (const payment of payments) entry(payment.recorded_by, payment.recorded_by_email).cents += toCents(payment.amount);
+  return [...staff.values()]
+    .map(({ cents, ...row }) => ({ ...row, collected: cents / 100 }))
+    .sort((a, b) => b.collected - a.collected || b.orders - a.orders);
+}
+
+const weekdayOf = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', weekday: 'short' });
+const hourOfDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', hour: 'numeric', hourCycle: 'h23' });
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+// Orders received per weekday (rows, Monday first) and opening hour (6am–9pm).
+export function getBusyTimes(orders) {
+  const grid = WEEKDAYS.map(() => Array.from({ length: 16 }, () => 0));
+  for (const order of orders.filter(isActive)) {
+    const date = new Date(order.created_at);
+    const day = WEEKDAYS.indexOf(weekdayOf.format(date));
+    const hour = Math.min(21, Math.max(6, Number(hourOfDay.format(date))));
+    if (day >= 0) grid[day][hour - 6] += 1;
+  }
+  return grid;
+}
+
+// Voided orders and what they were worth.
+export function getVoidStats(orders) {
+  const voided = orders.filter((order) => order.status === 'cancelled');
+  return { count: voided.length, amount: sumAmounts(voided, (order) => order.total) };
 }
