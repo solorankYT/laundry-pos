@@ -142,3 +142,151 @@ export function formatPesoShort(amount) {
 export function rangeDayKeys({ start, end }) {
   return { start: businessDateKey(start), end: businessDateKey(new Date(end.getTime() - 1)) };
 }
+
+// ---- Dashboard periods: a selection is an inclusive pair of Manila day keys. ----
+
+export function shiftDay(key, days) {
+  return addDays(key, days);
+}
+
+export function todayKey(now = new Date()) {
+  return businessDateKey(now);
+}
+
+export function daysBetween(startKey, endKey) {
+  return Math.round((calendarDay(endKey) - calendarDay(startKey)) / DAY_MS) + 1;
+}
+
+function lastDayOfMonth(key) {
+  return addDays(monthStart(key, 1), -1);
+}
+
+export const DASHBOARD_PRESETS = [
+  { key: 'today', label: 'Today' },
+  { key: 'yesterday', label: 'Yesterday' },
+  { key: 'last_7_days', label: 'Last 7 days' },
+  { key: 'this_week', label: 'This week' },
+  { key: 'last_week', label: 'Last week' },
+  { key: 'last_30_days', label: 'Last 30 days' },
+  { key: 'this_month', label: 'This month' },
+  { key: 'last_month', label: 'Last month' },
+];
+
+// The days a preset covers, never past today.
+export function presetDays(preset, now = new Date()) {
+  const today = todayKey(now);
+  const keys = rangeDayKeys(getRangeForPreset(preset, {}, now));
+  return { start: keys.start, end: keys.end > today ? today : keys.end };
+}
+
+export function matchPreset({ start, end }, now = new Date()) {
+  return DASHBOARD_PRESETS.find(({ key }) => {
+    const days = presetDays(key, now);
+    return days.start === start && days.end === end;
+  })?.key ?? null;
+}
+
+// A whole calendar month, or the month so far when it is the current one.
+function isMonthSpan({ start, end }, today) {
+  if (start.slice(8) !== '01' || start.slice(0, 7) !== end.slice(0, 7)) return false;
+  return end === lastDayOfMonth(start) || end === today;
+}
+
+// The same number of days just before, or the same days of the previous month.
+export function comparisonDays(days, now = new Date()) {
+  const today = todayKey(now);
+  if (isMonthSpan(days, today)) {
+    const start = monthStart(days.start, -1);
+    if (days.end === lastDayOfMonth(days.start)) return { start, end: lastDayOfMonth(start) };
+    const end = addDays(start, Math.min(daysBetween(days.start, days.end), daysBetween(start, lastDayOfMonth(start))) - 1);
+    return { start, end };
+  }
+  const length = daysBetween(days.start, days.end);
+  return { start: addDays(days.start, -length), end: addDays(days.start, -1) };
+}
+
+const monthName = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long' });
+
+// "yesterday", "the 7 days before", "November", "the same days in November".
+export function comparisonLabel(days, now = new Date()) {
+  const today = todayKey(now);
+  const length = daysBetween(days.start, days.end);
+  if (isMonthSpan(days, today)) {
+    const previous = monthName.format(calendarDay(monthStart(days.start, -1)));
+    return days.end === lastDayOfMonth(days.start) ? previous : `the same days in ${previous}`;
+  }
+  if (length === 1) return days.start === today ? 'yesterday' : 'the day before';
+  const monday = calendarDay(days.start).getUTCDay() === 1;
+  if (length === 7 && monday) return 'the week before';
+  return `the ${length} days before`;
+}
+
+// Timestamps for the dashboard: the chosen days plus the comparison days (end exclusive).
+export function getDaysRange(days, now = new Date()) {
+  const previous = comparisonDays(days, now);
+  return {
+    start: midnight(days.start),
+    end: midnight(addDays(days.end, 1)),
+    comparisonStart: midnight(previous.start),
+    comparisonEnd: midnight(addDays(previous.end, 1)),
+  };
+}
+
+// The period just before or after: by month for whole months, otherwise by the same length.
+export function stepDays(days, direction, now = new Date()) {
+  const today = todayKey(now);
+  if (isMonthSpan(days, today)) {
+    const start = monthStart(days.start, direction);
+    if (start > today) return null;
+    const end = lastDayOfMonth(start);
+    return { start, end: end > today ? today : end };
+  }
+  const length = daysBetween(days.start, days.end);
+  const start = addDays(days.start, direction * length);
+  if (start > today) return null;
+  const end = addDays(days.end, direction * length);
+  return { start, end: end > today ? today : end };
+}
+
+const shortDay = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+const shortDayYear = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
+const weekdayDay = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+
+// "Wed, Dec 3", "Nov 30 – Dec 6", "Dec 28, 2025 – Jan 3, 2026".
+export function formatDays({ start, end }, now = new Date()) {
+  const year = todayKey(now).slice(0, 4);
+  if (start === end) {
+    return start.slice(0, 4) === year ? weekdayDay.format(calendarDay(start)) : shortDayYear.format(calendarDay(start));
+  }
+  const startYear = start.slice(0, 4);
+  const endYear = end.slice(0, 4);
+  if (startYear === year && endYear === year) {
+    return `${shortDay.format(calendarDay(start))} – ${shortDay.format(calendarDay(end))}`;
+  }
+  const first = startYear === endYear ? shortDay : shortDayYear;
+  return `${first.format(calendarDay(start))} – ${shortDayYear.format(calendarDay(end))}`;
+}
+
+// Monday-first weeks covering a month: arrays of 7 day keys (null outside the month).
+export function monthWeeks(monthKey) {
+  const first = `${monthKey}-01`;
+  const last = lastDayOfMonth(first);
+  const lead = (calendarDay(first).getUTCDay() + 6) % 7;
+  const cells = Array.from({ length: lead }, () => null);
+  for (let key = first; key <= last; key = addDays(key, 1)) cells.push(key);
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, row) => cells.slice(row * 7, row * 7 + 7));
+}
+
+export function shiftMonth(monthKey, offset) {
+  return monthStart(`${monthKey}-01`, offset).slice(0, 7);
+}
+
+export function formatMonth(monthKey) {
+  return new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+    .format(calendarDay(`${monthKey}-01`));
+}
+
+export function dayKeyMidnight(key) {
+  return midnight(key);
+}

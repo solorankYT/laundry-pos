@@ -1,115 +1,68 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiRefreshCw } from 'react-icons/fi';
+import { FiDownload, FiRefreshCw } from 'react-icons/fi';
 
-import ExportButton from '../components/dashboard/ExportButton';
 import ExportDialog from '../components/dashboard/ExportDialog';
+import PeriodPicker from '../components/dashboard/PeriodPicker';
 import SalesChart from '../components/dashboard/SalesChart';
 import SalesByService from '../components/dashboard/SalesByService';
 import RecentActivity from '../components/dashboard/RecentActivity';
 import BranchTable from '../components/dashboard/BranchTable';
+import TopCustomers from '../components/dashboard/TopCustomers';
+import StaffActivity from '../components/dashboard/StaffActivity';
+import BusyTimes from '../components/dashboard/BusyTimes';
 
-import { formatPesoShort, formatRangeLabel, getRangeForPreset, rangeDayKeys } from '../lib/dateRanges';
+import {
+  comparisonLabel,
+  daysBetween,
+  formatPesoShort,
+  getDaysRange,
+  matchPreset,
+  presetDays,
+} from '../lib/dateRanges';
 import {
   PAYMENT_METHOD_LABELS,
   fetchBranches,
   fetchReadyOrderCount,
   fetchRecentActivity,
   fetchReportData,
+  fetchStaffNames,
   getAddonStats,
   getBranchStats,
+  getBusyTimes,
   getDiscountStats,
   getPaymentStats,
   getSalesSeries,
   getServiceStats,
+  getStaffStats,
+  getTopCustomers,
+  getVoidStats,
 } from '../lib/dashboardData';
 
-const PERIODS = [
-  { key: 'today', label: 'Today', previous: 'yesterday' },
-  { key: 'last_7_days', label: '7 days', previous: 'the 7 days before' },
-  { key: 'last_30_days', label: '30 days', previous: 'the 30 days before' },
-];
-
 const longDate = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'long', month: 'long', day: 'numeric' });
+const dayDate = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 
 export default function Dashboard() {
-  const [period, setPeriod] = useState('today');
+  // `preset` remembers a relative choice (Today, This week…) so Refresh after midnight moves with the calendar.
+  const [selection, setSelection] = useState(() => ({ preset: 'today', days: presetDays('today') }));
   const [branchId, setBranchId] = useState('');
   const [branches, setBranches] = useState([]);
+  const [staffNames, setStaffNames] = useState(() => new Map());
   const [refreshedAt, setRefreshedAt] = useState(() => new Date());
+  const [exportOpen, setExportOpen] = useState(false);
+  const [report, setReport] = useState({ key: null });
 
-  // Re-resolve the Manila calendar day when the owner refreshes after midnight.
-  const range = useMemo(() => getRangeForPreset(period, {}, refreshedAt), [period, refreshedAt]);
-  const periodInfo = PERIODS.find((item) => item.key === period);
+  const { days, preset } = selection;
+  const range = useMemo(() => getDaysRange(days, refreshedAt), [days, refreshedAt]);
+  const reportKey = `${days.start}|${days.end}|${refreshedAt.getTime()}`;
+  const result = report.key === reportKey ? report : null;
 
   useEffect(() => {
     const controller = new AbortController();
     fetchBranches(controller.signal).then(setBranches).catch(() => {});
+    fetchStaffNames(controller.signal).then(setStaffNames).catch(() => {});
     return () => controller.abort();
   }, []);
-
-  const activeBranches = branches.filter((branch) => branch.active);
-
-  return (
-    <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-ink-900">Dashboard</h1>
-          <p className="mt-1 text-base text-ink-600">
-            {period === 'today' ? longDate.format(refreshedAt) : formatRangeLabel(range.start, range.end)}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {activeBranches.length > 1 && (
-            <label className="flex items-center gap-2 text-[15px] text-ink-700">
-              <span className="sr-only sm:not-sr-only">Branch</span>
-              <select
-                value={branchId}
-                onChange={(event) => setBranchId(event.target.value)}
-                className="h-11 rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] font-medium text-ink-900"
-              >
-                <option value="">All branches</option>
-                {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
-              </select>
-            </label>
-          )}
-
-          <div role="group" aria-label="Period" className="flex rounded-[12px] bg-ink-100 p-1">
-            {PERIODS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={period === item.key}
-                onClick={() => { setPeriod(item.key); setRefreshedAt(new Date()); }}
-                className={`min-h-10 rounded-[9px] px-4 text-[15px] font-semibold ${
-                  period === item.key ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-
-      <DashboardResults
-        key={`${period}-${refreshedAt.getTime()}`}
-        range={range}
-        period={period}
-        previousLabel={periodInfo.previous}
-        branchId={branchId}
-        branches={activeBranches}
-        onRefresh={() => setRefreshedAt(new Date())}
-      />
-    </div>
-  );
-}
-
-function DashboardResults({ range, period, previousLabel, branchId, branches, onRefresh }) {
-  const [result, setResult] = useState(null);
-  const [activity, setActivity] = useState(null);
-  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -117,10 +70,123 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
       fetchReportData(range),
       fetchReportData({ start: range.comparisonStart, end: range.comparisonEnd }),
     ])
-      .then(([current, previous]) => { if (active) setResult({ current, previous }); })
-      .catch(() => { if (active) setResult({ error: true }); });
+      .then(([current, previous]) => { if (active) setReport({ key: reportKey, current, previous }); })
+      .catch(() => { if (active) setReport({ key: reportKey, error: true }); });
     return () => { active = false; };
-  }, [range]);
+  }, [range, reportKey]);
+
+  function choose(value) {
+    setSelection({ days: value, preset: matchPreset(value) });
+    setRefreshedAt(new Date());
+  }
+
+  function refresh() {
+    const now = new Date();
+    if (preset) setSelection({ preset, days: presetDays(preset, now) });
+    setRefreshedAt(now);
+  }
+
+  const activeBranches = branches.filter((branch) => branch.active);
+  const previousLabel = comparisonLabel(days, refreshedAt);
+  const subtitle = preset === 'today' ? longDate.format(refreshedAt) : `Compared with ${previousLabel}`;
+  const exportRange = preset === 'today'
+    ? { initialPreset: 'today' }
+    : { initialPreset: 'custom', initialCustomRange: days };
+
+  const branchSelect = (className) => activeBranches.length > 1 && (
+    <label className="min-w-0">
+      <span className="sr-only">Branch</span>
+      <select
+        value={branchId}
+        onChange={(event) => setBranchId(event.target.value)}
+        className={`h-11 max-w-full rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] font-medium text-ink-900 ${className}`}
+      >
+        <option value="">All branches</option>
+        {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
+      </select>
+    </label>
+  );
+
+  const iconButton = 'grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 hover:border-ink-300 hover:bg-ink-50';
+
+  return (
+    <div>
+      {/* PHONE HEADER: stays on top while scrolling, with the dates and export within thumb reach. */}
+      <header className="sticky top-0 z-30 space-y-2.5 border-b border-ink-200 bg-linen px-4 pb-3 pt-3 md:hidden">
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl font-bold leading-tight text-ink-900">Dashboard</h1>
+            <p className="truncate text-xs text-ink-500">{subtitle}</p>
+          </div>
+          {branchSelect('w-32 text-sm')}
+          <button type="button" aria-label="Refresh" onClick={refresh} className={iconButton}>
+            <FiRefreshCw size={16} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Export to Excel" onClick={() => setExportOpen(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-ink-900 text-white hover:bg-ink-800">
+            <FiDownload size={17} aria-hidden="true" />
+          </button>
+        </div>
+        <PeriodPicker days={days} onChange={choose} branchId={branchId} compact />
+      </header>
+
+      <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
+        {/* TABLET + DESKTOP HEADER */}
+        <header className="hidden flex-wrap items-end justify-between gap-4 md:flex">
+          <div>
+            <h1 className="text-3xl font-bold text-ink-900">Dashboard</h1>
+            <p className="mt-1 text-base text-ink-600">{subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {branchSelect('')}
+            <PeriodPicker days={days} onChange={choose} branchId={branchId} />
+            <button type="button" aria-label="Refresh" title="Refresh" onClick={refresh} className={iconButton}>
+              <FiRefreshCw size={16} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800"
+            >
+              <FiDownload size={15} aria-hidden="true" />
+              Export
+            </button>
+          </div>
+        </header>
+
+        {!result ? <DashboardSkeleton /> : result.error ? (
+          <div role="alert" className="rounded-xl bg-red-50 p-4 text-base text-red-800">
+            The dashboard could not load. Check the internet connection, then try again.
+            <button type="button" className="ml-2 font-semibold underline" onClick={refresh}>Try again</button>
+          </div>
+        ) : (
+          <DashboardResults
+            key={reportKey}
+            result={result}
+            range={range}
+            days={days}
+            previousLabel={previousLabel}
+            branchId={branchId}
+            branches={activeBranches}
+            staffNames={staffNames}
+          />
+        )}
+      </div>
+
+      {exportOpen && (
+        <ExportDialog
+          open
+          onClose={() => setExportOpen(false)}
+          {...exportRange}
+          snapshot={result?.current ? { range, data: result.current } : undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+function DashboardResults({ result, range, days, previousLabel, branchId, branches, staffNames }) {
+  const [activity, setActivity] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,16 +196,6 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
     return () => controller.abort();
   }, []);
 
-  if (!result) return <DashboardSkeleton />;
-  if (result.error) {
-    return (
-      <div role="alert" className="rounded-xl bg-red-50 p-4 text-base text-red-800">
-        The dashboard could not load. Check the internet connection, then try again.
-        <button type="button" className="ml-2 font-semibold underline" onClick={onRefresh}>Try again</button>
-      </div>
-    );
-  }
-
   const inBranch = (data) => ({
     orders: data.orders.filter((order) => !branchId || order.branch_id === branchId),
     payments: data.payments.filter((payment) => !branchId || payment.orders?.branch_id === branchId),
@@ -147,12 +203,12 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
   const current = inBranch(result.current);
   const previous = inBranch(result.previous);
 
+  const activeOrders = current.orders.filter((order) => order.status !== 'cancelled');
   const money = getPaymentStats(current.orders, current.payments);
   const previousMoney = getPaymentStats(previous.orders, previous.payments);
-  const orderCount = current.orders.filter((order) => order.status !== 'cancelled').length;
+  const orderCount = activeOrders.length;
   const previousOrderCount = previous.orders.filter((order) => order.status !== 'cancelled').length;
-  const orderValue = current.orders.filter((order) => order.status !== 'cancelled')
-    .reduce((sum, order) => sum + Number(order.total), 0);
+  const orderValue = activeOrders.reduce((sum, order) => sum + Number(order.total), 0);
 
   const methods = money.byMethod
     .filter(({ amount }) => amount > 0)
@@ -164,15 +220,24 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
     ...(addonTotal > 0 ? [{ name: 'Add-ons', amount: addonTotal }] : []),
   ].sort((a, b) => b.amount - a.amount);
 
+  const series = getSalesSeries(current.payments, range);
+  const customers = getTopCustomers(current.orders);
+  const voids = getVoidStats(current.orders);
+  const dayCount = daysBetween(days.start, days.end);
+
   const branchNames = new Map(branches.map((branch) => [branch.id, branch.name]));
   const events = activity === null ? null : activity
     .filter((event) => !branchId || event.orders?.branch_id === branchId)
     .slice(0, 6);
   const showBranches = !branchId && branches.length > 1;
 
-  const exportRange = period === 'today'
-    ? { initialPreset: 'today' }
-    : { initialPreset: 'custom', initialCustomRange: rangeDayKeys(range) };
+  const cards = [
+    <TopCustomers key="customers" customers={customers} />,
+    <StaffActivity key="staff" rows={getStaffStats(current.orders, current.payments, staffNames)} />,
+    ...(dayCount >= 7 ? [<BusyTimes key="busy" grid={getBusyTimes(current.orders)} />] : []),
+    ...(showBranches ? [<BranchTable key="branches" rows={getBranchStats(branches, current.orders, current.payments)} />] : []),
+    <RecentActivity key="activity" events={events} branchNames={branchNames} />,
+  ];
 
   return (
     <div className="space-y-5">
@@ -203,36 +268,80 @@ function DashboardResults({ range, period, previousLabel, branchId, branches, on
         <ReadyCard branchId={branchId} />
       </div>
 
+      <Insights
+        orderValue={orderValue}
+        unpaidAmount={money.unpaidAmount}
+        collected={money.paidAmount}
+        dayCount={dayCount}
+        series={series}
+        customers={customers}
+        voids={voids}
+      />
+
       <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
-        <SalesChart series={getSalesSeries(current.payments, range)} methods={methods} />
+        <SalesChart series={series} methods={methods} />
         <SalesByService rows={serviceRows} discounts={getDiscountStats(current.orders)} />
       </div>
 
-      <div className={`grid gap-5 ${showBranches ? 'lg:grid-cols-2' : ''}`}>
-        <RecentActivity events={events} branchNames={branchNames} />
-        {showBranches && <BranchTable rows={getBranchStats(branches, current.orders, current.payments)} />}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {cards.map((card, index) => (
+          <div key={card.key} className={`min-w-0 ${index === cards.length - 1 && cards.length % 2 ? 'lg:col-span-2' : ''}`}>
+            {card}
+          </div>
+        ))}
       </div>
+    </div>
+  );
+}
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-ink-200 bg-surface px-3.5 text-sm font-semibold text-ink-800 hover:border-ink-300 hover:bg-ink-50"
-          onClick={onRefresh}
-        >
-          <FiRefreshCw aria-hidden="true" size={14} />
-          Refresh
-        </button>
-        <ExportButton onClick={() => setExportOpen(true)} />
-      </div>
+// Smaller numbers an owner checks after the headline ones.
+function Insights({ orderValue, unpaidAmount, collected, dayCount, series, customers, voids }) {
+  const paidShare = orderValue > 0 ? Math.round(((orderValue - unpaidAmount) / orderValue) * 100) : null;
+  const best = series.points.reduce((top, point) => (point.amount > (top?.amount ?? 0) ? point : top), null);
+  const hourLabel = (hour) => `${hour % 12 || 12}${hour < 12 ? 'am' : 'pm'}`;
 
-      {exportOpen && (
-        <ExportDialog
-          open
-          onClose={() => setExportOpen(false)}
-          {...exportRange}
-          snapshot={{ range, data: result.current }}
-        />
-      )}
+  const tiles = [
+    {
+      label: 'Orders already paid',
+      value: paidShare === null ? '—' : `${paidShare}%`,
+      note: paidShare === null ? 'No orders yet' : 'of this period’s order value',
+      meter: paidShare,
+    },
+    dayCount > 1
+      ? { label: 'Daily average', value: formatPesoShort(Math.round(collected / dayCount)), note: `collected over ${dayCount} days` }
+      : { label: 'Customers served', value: customers.total, note: customers.repeat > 0 ? `${customers.repeat} with more than one order` : 'unique customers' },
+    series.byHour
+      ? { label: 'Busiest hour', value: best ? `${hourLabel(best.key)}–${hourLabel(best.key + 1)}` : '—', note: best ? <><span className="figure">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' }
+      : { label: 'Best day', value: best ? dayDate.format(new Date(`${best.key}T00:00:00Z`)) : '—', note: best ? <><span className="figure">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' },
+    {
+      label: 'Voided orders',
+      value: voids.count,
+      valueClass: voids.count > 0 ? 'text-red-700' : undefined,
+      note: voids.count > 0 ? <>worth <span className="figure">{formatPesoShort(voids.amount)}</span>, check the reasons</> : 'Nothing voided',
+      to: voids.count > 0 ? '/orders?status=all' : undefined,
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {tiles.map((tile) => {
+        const body = (
+          <>
+            <p className="text-sm font-medium text-ink-600">{tile.label}</p>
+            <p className={`figure mt-0.5 truncate text-2xl font-bold ${tile.valueClass ?? 'text-ink-900'}`}>{tile.value}</p>
+            {tile.meter != null && (
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
+                <div className="h-full rounded-full bg-green-600" style={{ width: `${tile.meter}%` }} />
+              </div>
+            )}
+            <p className="mt-1 text-[13px] leading-snug text-ink-500">{tile.note}</p>
+          </>
+        );
+        const className = 'rounded-2xl border border-ink-200 bg-surface px-4 py-3.5';
+        return tile.to
+          ? <Link key={tile.label} to={tile.to} className={`${className} block hover:border-ink-300`}>{body}</Link>
+          : <section key={tile.label} className={className}>{body}</section>;
+      })}
     </div>
   );
 }
@@ -294,6 +403,9 @@ function DashboardSkeleton() {
         {Array.from({ length: 5 }).map((_, index) => (
           <div key={index} className={`h-32 rounded-2xl bg-ink-100 ${index === 0 ? 'col-span-2 lg:col-span-1' : ''}`} />
         ))}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl bg-ink-100" />)}
       </div>
       <div className="grid gap-5 lg:grid-cols-[5fr_3fr]">
         <div className="h-80 rounded-2xl bg-ink-100" />
