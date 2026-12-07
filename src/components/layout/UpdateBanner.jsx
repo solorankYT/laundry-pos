@@ -17,12 +17,12 @@ export default function UpdateBanner() {
 
   if (!needRefresh) return null
   return (
-    <div role="status" className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-bluing-700 px-4 py-2 text-sm text-white">
+    <div role="status" className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-tina-700 px-4 py-2 text-sm text-white">
       <span>A new version of the app is ready.</span>
       <button
         type="button"
         onClick={() => updateServiceWorker(true)}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] bg-white px-3 font-semibold text-bluing-800 hover:bg-bluing-50"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-surface px-3 font-semibold text-tina-ink hover:bg-tina-50"
       >
         <RefreshCw size={15} aria-hidden="true" />
         Reload now

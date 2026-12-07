@@ -41,8 +41,8 @@ export default function Tenants() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-ink-900">Tenants</h1>
-          <p className="mt-1 text-base text-ink-600">Every shop using the app, and who has paid for {monthLabel(thisMonth())}.</p>
+          <h1 className="text-3xl font-semibold text-uling">Tenants</h1>
+          <p className="mt-1 text-base text-muted">Every shop using the app, and who has paid for {monthLabel(thisMonth())}.</p>
         </div>
         <button type="button" onClick={() => setAdding(true)} className={button('primary')}>
           <Plus size={17} aria-hidden="true" />
@@ -51,7 +51,7 @@ export default function Tenants() {
       </header>
 
       {error && <LoadError message={error} onRetry={reload} />}
-      {tenants === undefined && !error && <p role="status" className="text-sm text-ink-600">Loading tenants…</p>}
+      {tenants === undefined && !error && <p role="status" className="text-sm text-muted">Loading tenants…</p>}
 
       {tenants && (
         <>
@@ -68,7 +68,7 @@ export default function Tenants() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div role="tablist" aria-label="Show" className="flex flex-wrap gap-1 rounded-xl bg-ink-100 p-1">
+            <div role="tablist" aria-label="Show" className="flex flex-wrap gap-1 rounded-xl bg-puti p-1">
               {FILTERS.map(option => {
                 const count = option.key === 'all' ? tenants.length : tenants.filter(t => billingStatus(t) === option.key).length
                 return (
@@ -78,28 +78,28 @@ export default function Tenants() {
                     role="tab"
                     aria-selected={filter === option.key}
                     onClick={() => setFilter(option.key)}
-                    className={`min-h-9 rounded-lg px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-ink-900 shadow-sm' : 'text-ink-600 hover:text-ink-900'}`}
+                    className={`min-h-9 rounded-lg px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
                   >
-                    {option.label} <span className="font-normal text-ink-500">{count}</span>
+                    {option.label} <span className="font-normal text-muted">{count}</span>
                   </button>
                 )
               })}
             </div>
             <label className="relative min-w-[14rem] flex-1">
               <span className="sr-only">Search shops</span>
-              <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-400" />
+              <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
               <input
                 type="search"
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search shop, owner or phone"
-                className="h-11 w-full rounded-[10px] border border-ink-200 bg-surface pr-3 pl-9 text-[15px] text-ink-900 outline-none placeholder:text-ink-400 focus:border-bluing-500"
+                className="h-11 w-full rounded-control border border-line bg-surface pr-3 pl-9 text-sm text-uling outline-none placeholder:text-muted focus:border-tina-ink"
               />
             </label>
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-ink-200 p-8 text-center text-ink-600">
+            <p className="rounded-2xl border border-dashed border-line p-8 text-center text-muted">
               {tenants.length === 0 ? 'No shops yet. Add your first tenant.' : 'No shops match.'}
             </p>
           ) : (
@@ -157,11 +157,11 @@ function PaymentCell({ tenant, onPay }) {
     <div className="flex flex-wrap items-center gap-2">
       <StatusBadge status={status} />
       {status === 'unpaid' && (
-        <button type="button" onClick={() => onPay(tenant)} className="text-sm font-semibold text-bluing-700 hover:underline">
+        <button type="button" onClick={() => onPay(tenant)} className="text-sm font-semibold text-tina-ink hover:underline">
           Mark paid
         </button>
       )}
-      {older > 0 && <span className="text-xs font-medium text-red-700">+{older} earlier month{older > 1 ? 's' : ''} unpaid</span>}
+      {older > 0 && <span className="text-xs font-medium text-danger">+{older} earlier month{older > 1 ? 's' : ''} unpaid</span>}
     </div>
   )
 }
@@ -176,9 +176,9 @@ function TenantList({ tenants, onPay }) {
   return (
     <>
       {/* Wide screens: a table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-ink-200 bg-surface lg:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-surface lg:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-ink-200 bg-ink-50 text-xs font-semibold text-ink-500">
+          <thead className="border-b border-line bg-puti text-xs font-semibold text-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5">Shop</th>
               <th scope="col" className="px-4 py-2.5">Plan</th>
@@ -188,32 +188,32 @@ function TenantList({ tenants, onPay }) {
               <th scope="col" className="px-4 py-2.5"><span className="sr-only">Open</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ink-100">
+          <tbody className="divide-y divide-line">
             {tenants.map(tenant => (
               <tr
                 key={tenant.shop_id}
                 onClick={event => { if (!event.target.closest('button,a')) navigate(`/tenants/${tenant.shop_id}`) }}
-                className="cursor-pointer align-top hover:bg-ink-50"
+                className="cursor-pointer align-top hover:bg-puti"
               >
                 <td className="px-4 py-3">
-                  <Link to={`/tenants/${tenant.shop_id}`} className="font-semibold text-ink-900 hover:underline">{tenant.name}</Link>
-                  <p className="truncate text-ink-500">{tenant.owners || 'No owner'}{tenant.contact_phone ? ` · ${tenant.contact_phone}` : ''}</p>
-                  <p className="text-xs text-ink-400">Last order: {sinceLabel(tenant.last_order_at)}</p>
+                  <Link to={`/tenants/${tenant.shop_id}`} className="font-semibold text-uling hover:underline">{tenant.name}</Link>
+                  <p className="truncate text-muted">{tenant.owners || 'No owner'}{tenant.contact_phone ? ` · ${tenant.contact_phone}` : ''}</p>
+                  <p className="text-xs text-muted">Last order: {sinceLabel(tenant.last_order_at)}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <p className="font-medium text-ink-900">{tenant.plan_name || 'Custom'}</p>
-                  <p className="text-ink-500 tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</p>
+                  <p className="font-medium text-uling">{tenant.plan_name || 'Custom'}</p>
+                  <p className="text-muted tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</p>
                 </td>
                 <td className="px-4 py-3"><PaymentCell tenant={tenant} onPay={onPay} /></td>
                 <td className="px-4 py-3 text-right tabular-nums">
-                  <p className="font-medium text-ink-900">{tenant.orders_this_month}</p>
-                  <p className="text-ink-500">{peso(tenant.sales_this_month)}</p>
+                  <p className="font-medium text-uling">{tenant.orders_this_month}</p>
+                  <p className="text-muted">{peso(tenant.sales_this_month)}</p>
                 </td>
-                <td className="px-4 py-3 text-ink-600">
+                <td className="px-4 py-3 text-muted">
                   <p>{tenant.branches} branch{tenant.branches === 1 ? '' : 'es'} · {tenant.active_staff} staff</p>
                   <p>{textsLabel(tenant)}</p>
                 </td>
-                <td className="px-2 py-3 text-ink-400"><ChevronRight size={18} aria-hidden="true" /></td>
+                <td className="px-2 py-3 text-muted"><ChevronRight size={18} aria-hidden="true" /></td>
               </tr>
             ))}
           </tbody>
@@ -223,21 +223,21 @@ function TenantList({ tenants, onPay }) {
       {/* Phones and tablets: cards */}
       <ul className="space-y-3 lg:hidden">
         {tenants.map(tenant => (
-          <li key={tenant.shop_id} className="rounded-2xl border border-ink-200 bg-surface">
+          <li key={tenant.shop_id} className="rounded-2xl border border-line bg-surface">
             <Link to={`/tenants/${tenant.shop_id}`} className="flex items-start gap-3 px-4 pt-3.5 pb-2">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold text-ink-900">{tenant.name}</span>
-                <span className="block truncate text-sm text-ink-500">{tenant.owners || 'No owner'}</span>
+                <span className="block truncate text-sm font-semibold text-uling">{tenant.name}</span>
+                <span className="block truncate text-sm text-muted">{tenant.owners || 'No owner'}</span>
               </span>
               <span className="shrink-0 text-right text-sm">
-                <span className="block font-medium text-ink-900">{tenant.plan_name || 'Custom'}</span>
-                <span className="block text-ink-500 tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</span>
+                <span className="block font-medium text-uling">{tenant.plan_name || 'Custom'}</span>
+                <span className="block text-muted tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</span>
               </span>
-              <ChevronRight size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-400" />
+              <ChevronRight size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
             </Link>
             <div className="space-y-2 px-4 pb-3.5">
               <PaymentCell tenant={tenant} onPay={onPay} />
-              <p className="text-xs text-ink-500">
+              <p className="text-xs text-muted">
                 {tenant.orders_this_month} orders this month · {tenant.branches} branch{tenant.branches === 1 ? '' : 'es'} · {tenant.active_staff} staff · {textsLabel(tenant)}
               </p>
             </div>
@@ -305,38 +305,38 @@ function AddTenant({ onClose, onAdded }) {
   return (
     <Sheet title="Add tenant" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Shop name
           <input value={form.shopName} onChange={set('shopName')} maxLength={120} autoComplete="off" placeholder="Sunshine Laundry" className={INPUT} />
         </label>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           First branch
           <input value={form.branchName} onChange={set('branchName')} maxLength={120} autoComplete="off" placeholder="Sampaloc" className={INPUT} />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Owner’s name
             <input value={form.ownerName} onChange={set('ownerName')} maxLength={100} autoComplete="off" placeholder="Aling Nena" className={INPUT} />
           </label>
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Owner’s email
             <input type="email" inputMode="email" value={form.email} onChange={set('email')} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="nena@gmail.com" className={INPUT} />
           </label>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Plan
             <select value={form.planId} onChange={choosePlan} className={INPUT}>
               <option value="">Custom price</option>
               {activePlans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · {peso(plan.monthly_price)}</option>)}
             </select>
           </label>
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Monthly fee (₱)
             <input type="number" inputMode="decimal" min="0" step="0.01" value={form.monthlyFee} onChange={set('monthlyFee')} className={INPUT} />
           </label>
         </div>
-        <p className="text-xs text-ink-500">Billing starts this month. The owner then adds their own staff and prices in the app.</p>
+        <p className="text-xs text-muted">Billing starts this month. The owner then adds their own staff and prices in the app.</p>
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>
           {busy ? 'Creating…' : 'Create shop and owner login'}

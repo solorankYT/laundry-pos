@@ -6,4 +6,4 @@ export function saveError(error) {
 }
 
 // A standard text field.
-export const INPUT = 'mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500'
+export const INPUT = 'mt-1.5 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-sm text-uling placeholder:text-muted outline-none focus:border-tina-ink'

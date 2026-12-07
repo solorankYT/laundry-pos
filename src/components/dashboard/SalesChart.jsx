@@ -34,17 +34,17 @@ export default function SalesChart({ series, methods }) {
   const latestIndex = byHour ? -1 : points.length - 1;
 
   return (
-    <section aria-labelledby="sales-chart-heading" className="flex flex-col rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
+    <section aria-labelledby="sales-chart-heading" className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="sales-chart-heading" className="text-lg font-semibold text-ink-900">
+        <h2 id="sales-chart-heading" className="text-lg font-semibold text-uling">
           {byHour ? 'Money collected by hour' : 'Money collected each day'}
         </h2>
         {methods.length > 0 && (
-          <p className="text-[15px] text-ink-600">
+          <p className="text-sm text-muted">
             {methods.map(({ label, amount }, index) => (
               <span key={label}>
                 {index > 0 && (index === methods.length - 1 ? ' and ' : ', ')}
-                {label} <span className="figure font-semibold text-ink-900">{formatPesoShort(amount)}</span>
+                {label} <span className="num font-semibold text-uling">{formatPesoShort(amount)}</span>
               </span>
             ))}
           </p>
@@ -52,19 +52,19 @@ export default function SalesChart({ series, methods }) {
       </div>
 
       {max === 0 ? (
-        <p className="flex flex-1 items-center justify-center py-16 text-[15px] text-ink-500">
+        <p className="flex flex-1 items-center justify-center py-16 text-sm text-muted">
           No payments recorded in this period yet.
         </p>
       ) : (
         <>
-          <div className="mt-6 flex h-56 items-end gap-1 border-b border-ink-200 sm:gap-2" aria-hidden="true">
+          <div className="mt-6 flex h-56 items-end gap-1 border-b border-line sm:gap-2" aria-hidden="true">
             {points.map((point, index) => (
               <div key={point.key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end" title={`${longLabel(point, byHour)}: ${formatPesoShort(point.amount)}`}>
                 {showValues && point.amount > 0 && (
-                  <span className="figure mb-1 text-xs font-semibold text-ink-700">{shortAmount(point.amount)}</span>
+                  <span className="num mb-1 text-xs font-semibold text-uling">{shortAmount(point.amount)}</span>
                 )}
                 <div
-                  className={`w-full max-w-14 rounded-t-md ${index === latestIndex ? 'bg-bluing-600' : 'bg-bluing-200'}`}
+                  className={`w-full max-w-14 rounded-t-md ${index === latestIndex ? 'bg-tina' : 'bg-tina-200'}`}
                   style={{ height: `${Math.max((point.amount / max) * 100, point.amount > 0 ? 2 : 0)}%` }}
                 />
               </div>
@@ -72,7 +72,7 @@ export default function SalesChart({ series, methods }) {
           </div>
           <div className="mt-2 flex gap-1 sm:gap-2" aria-hidden="true">
             {points.map((point, index) => (
-              <span key={point.key} className="flex min-w-0 flex-1 justify-center overflow-visible whitespace-nowrap text-xs text-ink-500">
+              <span key={point.key} className="flex min-w-0 flex-1 justify-center overflow-visible whitespace-nowrap text-xs text-muted">
                 {(!dense && (!byHour || index % 2 === 0)) || (dense && index % 5 === 0)
                   ? pointLabel(point, byHour, dense, dense && (index === 0 || String(points[index - 5].key).slice(0, 7) !== String(point.key).slice(0, 7)))
                   : ''}
@@ -80,9 +80,9 @@ export default function SalesChart({ series, methods }) {
             ))}
           </div>
           {best && (
-            <p className="mt-4 text-[15px] text-ink-600">
-              Best {byHour ? 'hour' : 'day'}: <span className="font-semibold text-ink-900">{longLabel(best, byHour)}</span>,{' '}
-              <span className="figure font-semibold text-ink-900">{formatPesoShort(best.amount)}</span>
+            <p className="mt-4 text-sm text-muted">
+              Best {byHour ? 'hour' : 'day'}: <span className="font-semibold text-uling">{longLabel(best, byHour)}</span>,{' '}
+              <span className="num font-semibold text-uling">{formatPesoShort(best.amount)}</span>
             </p>
           )}
 

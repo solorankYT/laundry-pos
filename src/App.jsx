@@ -47,20 +47,20 @@ function ProtectedRoute({ children }) {
 
     return (
       <main className="grid min-h-screen place-items-center p-4">
-        <section className="max-w-md space-y-4 rounded-xl border border-ink-200 bg-surface p-6">
+        <section className="max-w-md space-y-4 rounded-xl border border-line bg-surface p-6">
           <h1 className="text-xl font-semibold">Staff access</h1>
           <p>{error
             ? 'Could not check staff access. Check your connection and retry.'
             : 'This account does not have active staff access. Ask the shop owner to turn it back on.'}</p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="rounded-lg bg-bluing-700 px-4 py-2 text-white" onClick={retryAccess}>
+            <button type="button" className="rounded-lg bg-tina-700 px-4 py-2 text-white" onClick={retryAccess}>
               Check again
             </button>
             <button type="button" className="rounded-lg border px-4 py-2" onClick={leave} disabled={signingOut}>
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
-          {signOutError && <p role="alert" className="text-red-700">{signOutError}</p>}
+          {signOutError && <p role="alert" className="text-danger">{signOutError}</p>}
         </section>
       </main>
     )

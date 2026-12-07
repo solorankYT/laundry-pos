@@ -18,7 +18,7 @@ export default function SalesCard({
     <section className="
       relative
       overflow-hidden
-      bg-bluing-600
+      bg-tina
       rounded-xl
       p-5 sm:p-6
       text-white
@@ -32,7 +32,7 @@ export default function SalesCard({
         w-32
         h-32
         rounded-full
-        bg-bluing-500/40
+        bg-tina/40
       " />
 
       <div className="
@@ -42,7 +42,7 @@ export default function SalesCard({
         w-40
         h-40
         rounded-full
-        bg-bluing-700/20
+        bg-tina-700/20
       " />
 
       <div className="relative">
@@ -57,7 +57,7 @@ export default function SalesCard({
             <FiTrendingUp size={16} />
           </div>
 
-          <p className="text-sm font-medium text-bluing-100">
+          <p className="text-sm font-medium text-tina-200">
             {title}
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function SalesCard({
               {Math.abs(trendPct).toFixed(1)}%
             </span>
 
-            <span className="text-bluing-100">
+            <span className="text-tina-200">
               vs previous period
             </span>
           </div>

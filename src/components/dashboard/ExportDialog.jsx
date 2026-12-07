@@ -56,15 +56,15 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
     <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
       <div className="bg-surface rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 id="export-title" className="text-base font-semibold text-ink-900">Export Report</h2>
-          <button aria-label="Close export" disabled={status === 'working'} onClick={onClose} className="text-ink-500 hover:text-ink-600">
+          <h2 id="export-title" className="text-base font-semibold text-uling">Export Report</h2>
+          <button aria-label="Close export" disabled={status === 'working'} onClick={onClose} className="text-muted hover:text-muted">
             <FiX size={18} />
           </button>
         </div>
 
-        <label className="block text-xs font-medium text-ink-500 mb-1">Date Range</label>
+        <label className="block text-xs font-medium text-muted mb-1">Date Range</label>
         <select
-          className="w-full border border-ink-200 rounded-lg text-sm px-3 py-2 mb-1"
+          className="w-full border border-line rounded-lg text-sm px-3 py-2 mb-1"
           value={preset}
           onChange={(e) => setPreset(e.target.value)}
         >
@@ -80,30 +80,30 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
             <input
               type="date"
               aria-label="Start date"
-              className="flex-1 text-xs border border-ink-200 rounded px-2 py-1.5"
+              className="flex-1 text-xs border border-line rounded px-2 py-1.5"
               value={customRange.start || ''}
               onChange={(e) => setCustomRange((c) => ({ ...c, start: e.target.value }))}
             />
-            <span className="text-ink-300 text-xs">to</span>
+            <span className="text-muted text-xs">to</span>
             <input
               type="date"
               aria-label="End date"
-              className="flex-1 text-xs border border-ink-200 rounded px-2 py-1.5"
+              className="flex-1 text-xs border border-line rounded px-2 py-1.5"
               value={customRange.end || ''}
               onChange={(e) => setCustomRange((c) => ({ ...c, end: e.target.value }))}
             />
           </div>
         )}
 
-        <p className="text-xs text-ink-500 mb-4">{rangeLabel}</p>
+        <p className="text-xs text-muted mb-4">{rangeLabel}</p>
 
-        <label className="block text-xs font-medium text-ink-500 mb-1.5">Report</label>
+        <label className="block text-xs font-medium text-muted mb-1.5">Report</label>
         <div className="space-y-1 mb-4">
           {REPORT_OPTIONS.map((opt) => (
             <label
               key={opt.key}
               className={`flex items-start gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer border ${
-                reportType === opt.key ? 'border-bluing-300 bg-bluing-50/50' : 'border-transparent hover:bg-ink-50'
+                reportType === opt.key ? 'border-tina-ink bg-tina-50/50' : 'border-transparent hover:bg-puti'
               }`}
             >
               <input
@@ -114,32 +114,32 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
                 onChange={() => setReportType(opt.key)}
               />
               <span>
-                <span className="block text-sm text-ink-800">{opt.label}</span>
-                <span className="block text-xs text-ink-500">{opt.hint}</span>
+                <span className="block text-sm text-uling">{opt.label}</span>
+                <span className="block text-xs text-muted">{opt.hint}</span>
               </span>
             </label>
           ))}
         </div>
 
         {activeFilters && Object.keys(activeFilters).length > 0 && (
-          <label className="flex items-center gap-2 text-xs text-ink-600 mb-4">
+          <label className="flex items-center gap-2 text-xs text-muted mb-4">
             <input type="checkbox" checked={useFilters} onChange={(e) => setUseFilters(e.target.checked)} />
             Export current results only ({Object.values(activeFilters).join(', ')})
           </label>
         )}
 
         {status === 'error' && (
-          <p className="text-xs text-red-500 mb-3">We couldn't generate the report. Please try again.</p>
+          <p className="text-xs text-danger mb-3">We couldn't generate the report. Please try again.</p>
         )}
 
         <div className="flex justify-end gap-2 mt-1">
-          <button disabled={status === 'working'} onClick={onClose} className="text-sm px-3.5 py-2 text-ink-600 hover:bg-ink-50 rounded-lg">
+          <button disabled={status === 'working'} onClick={onClose} className="text-sm px-3.5 py-2 text-muted hover:bg-puti rounded-lg">
             Cancel
           </button>
           <button
             onClick={handleExport}
             disabled={!validRange || status === 'working'}
-            className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 bg-ink-900 text-ink-50 rounded-lg disabled:opacity-60"
+            className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 bg-uling text-puti rounded-lg disabled:opacity-60"
           >
             <FiDownload size={14} />
             {status === 'working' ? 'Preparing\u2026' : 'Export to Excel'}

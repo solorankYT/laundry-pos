@@ -22,8 +22,8 @@ export default function Sheet({ title, onClose, children, busy }) {
         className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 id="sheet-title" className="text-lg font-semibold text-ink-900">{title}</h2>
-          <button ref={closeRef} type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-[10px] text-ink-600 hover:bg-ink-100">
+          <h2 id="sheet-title" className="text-lg font-semibold text-uling">{title}</h2>
+          <button ref={closeRef} type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-control text-muted hover:bg-puti">
             <X size={20} aria-hidden="true" />
           </button>
         </div>

@@ -41,7 +41,7 @@ export default function OrderCard({
         aria-label={`Open order for ${order.customer_name}`}
         className={`
           flex flex-col rounded-xl border bg-surface text-left cursor-pointer transition-colors
-          ${isActive ? 'border-bluing-400 ring-1 ring-bluing-400' : 'border-ink-200 hover:border-ink-300'}
+          ${isActive ? 'border-tina-ink ring-1 ring-tina-ink' : 'border-line hover:border-line'}
         `}
       >
         <div className="px-4 pt-4 pb-3">
@@ -50,16 +50,16 @@ export default function OrderCard({
             <OrderStatus status={order.status} />
           </div>
 
-          <h3 className="mt-3 truncate text-base font-semibold leading-snug text-ink-900">
+          <h3 className="mt-3 truncate text-base font-semibold leading-snug text-uling">
             {order.customer_name}
           </h3>
-          <p className="truncate text-[13px] text-ink-500">
+          <p className="truncate text-xs text-muted">
             {formatServices(order.order_items)}
           </p>
 
           <div className="mt-3 flex items-end justify-between gap-3">
             <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} />
-            <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-ink-500">
+            <time dateTime={order.created_at} className="shrink-0 pb-1 text-xs text-muted">
               {dayjs(order.created_at).fromNow()}
             </time>
           </div>
@@ -67,7 +67,7 @@ export default function OrderCard({
 
         {!closed && (
           <div
-            className="mt-auto flex gap-2 border-t border-ink-100 px-3 py-3"
+            className="mt-auto flex gap-2 border-t border-line px-3 py-3"
             onClick={e => e.stopPropagation()}
             onKeyDown={e => e.stopPropagation()}
           >
@@ -97,7 +97,7 @@ export default function OrderCard({
         )}
 
         {releaseBlocked && (
-          <p className="-mt-1 px-4 pb-3 text-xs text-ink-500">Release after payment.</p>
+          <p className="-mt-1 px-4 pb-3 text-xs text-muted">Release after payment.</p>
         )}
       </article>
 

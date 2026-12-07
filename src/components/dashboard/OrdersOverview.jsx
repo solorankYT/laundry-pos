@@ -1,10 +1,10 @@
 import { getOrdersByStatus } from '../../lib/dashboardData';
 
 const STATUS_META = {
-  pending: { label: 'Pending', color: 'bg-amber-400' },
-  done: { label: 'Ready', color: 'bg-green-500' },
-  released: { label: 'Released', color: 'bg-ink-400' },
-  cancelled: { label: 'Voided', color: 'bg-red-400' },
+  pending: { label: 'Pending', color: 'bg-warning' },
+  done: { label: 'Ready', color: 'bg-success' },
+  released: { label: 'Released', color: 'bg-muted' },
+  cancelled: { label: 'Voided', color: 'bg-danger' },
 };
 
 export default function OrdersOverview({ orders, onSelectStatus }) {
@@ -13,16 +13,16 @@ export default function OrdersOverview({ orders, onSelectStatus }) {
 
   if (rows.length === 0) {
     return (
-      <div className="bg-surface border border-ink-200 rounded-lg p-4">
-        <h3 className="text-sm font-semibold text-ink-800 mb-3">Orders Overview</h3>
-        <p className="text-sm text-ink-500">No orders yet for this period.</p>
+      <div className="bg-surface border border-line rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-uling mb-3">Orders Overview</h3>
+        <p className="text-sm text-muted">No orders yet for this period.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-surface border border-ink-200 rounded-lg p-4">
-      <h3 className="text-sm font-semibold text-ink-800 mb-3">Orders Overview</h3>
+    <div className="bg-surface border border-line rounded-lg p-4">
+      <h3 className="text-sm font-semibold text-uling mb-3">Orders Overview</h3>
       <div className="space-y-2.5">
         {rows.map((r) => {
           const meta = STATUS_META[r.status];
@@ -32,14 +32,14 @@ export default function OrdersOverview({ orders, onSelectStatus }) {
               onClick={() => onSelectStatus?.(r.status)}
               className="w-full flex items-center gap-3 text-left group"
             >
-              <span className="text-xs text-ink-500 w-20 shrink-0">{meta.label}</span>
-              <span className="flex-1 h-1.5 bg-ink-100 rounded-full overflow-hidden">
+              <span className="text-xs text-muted w-20 shrink-0">{meta.label}</span>
+              <span className="flex-1 h-1.5 bg-puti rounded-full overflow-hidden">
                 <span
                   className={`block h-full ${meta.color} rounded-full`}
                   style={{ width: `${(r.count / max) * 100}%` }}
                 />
               </span>
-              <span className="text-sm font-medium text-ink-800 w-6 text-right tabular-nums">{r.count}</span>
+              <span className="text-sm font-medium text-uling w-6 text-right tabular-nums">{r.count}</span>
             </button>
           );
         })}

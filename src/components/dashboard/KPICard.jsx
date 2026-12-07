@@ -14,9 +14,9 @@ import { FiArrowUp, FiArrowDown } from 'react-icons/fi';
  */
 export default function KPICard({ label, value, sublines = [], trendPct, highlight, onClick }) {
   const accent = {
-    urgent: 'border-l-red-400',
-    positive: 'border-l-green-400',
-    warning: 'border-l-amber-400',
+    urgent: 'border-l-danger',
+    positive: 'border-l-success',
+    warning: 'border-l-warning',
   }[highlight];
 
   const Wrapper = onClick ? 'button' : 'div';
@@ -24,22 +24,22 @@ export default function KPICard({ label, value, sublines = [], trendPct, highlig
   return (
     <Wrapper
       onClick={onClick}
-      className={`text-left bg-surface border border-ink-200 ${accent ? `border-l-4 ${accent}` : ''} rounded-lg px-4 py-3.5 ${
-        onClick ? 'hover:border-ink-300 cursor-pointer transition-colors' : ''
+      className={`text-left bg-surface border border-line ${accent ? `border-l-4 ${accent}` : ''} rounded-lg px-4 py-3.5 ${
+        onClick ? 'hover:border-line cursor-pointer transition-colors' : ''
       }`}
     >
-      <p className="text-xs font-medium text-ink-500">{label}</p>
-      <p className="text-2xl font-semibold text-ink-900 mt-1 tabular-nums">{value}</p>
+      <p className="text-xs font-medium text-muted">{label}</p>
+      <p className="text-2xl font-semibold text-uling mt-1 tabular-nums">{value}</p>
 
       {typeof trendPct === 'number' && (
-        <p className={`mt-1 text-xs font-medium flex items-center gap-1 ${trendPct >= 0 ? 'text-green-600' : 'text-red-500'}`}>
+        <p className={`mt-1 text-xs font-medium flex items-center gap-1 ${trendPct >= 0 ? 'text-success' : 'text-danger'}`}>
           {trendPct >= 0 ? <FiArrowUp size={11} /> : <FiArrowDown size={11} />}
           {Math.abs(trendPct).toFixed(1)}% vs previous period
         </p>
       )}
 
       {sublines.length > 0 && (
-        <p className="mt-1 text-xs text-ink-500">{sublines.join(' \u00B7 ')}</p>
+        <p className="mt-1 text-xs text-muted">{sublines.join(' \u00B7 ')}</p>
       )}
     </Wrapper>
   );

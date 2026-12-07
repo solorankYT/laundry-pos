@@ -17,7 +17,7 @@ export function ClaimTag({ code, size = 'md' }) {
 export function PaymentStatus({ paid, free = false, emphasis = false }) {
   if (free) {
     return (
-      <span className={`inline-flex items-center gap-1 font-medium text-ink-600 ${emphasis ? 'text-sm' : 'text-xs'}`}>
+      <span className={`inline-flex items-center gap-1 font-medium text-muted ${emphasis ? 'text-sm' : 'text-xs'}`}>
         <Gift size={emphasis ? 15 : 13} aria-hidden="true" />
         Free
       </span>
@@ -25,7 +25,7 @@ export function PaymentStatus({ paid, free = false, emphasis = false }) {
   }
   if (paid) {
     return (
-      <span className={`inline-flex items-center gap-1 font-medium text-ink-500 ${emphasis ? 'text-sm' : 'text-xs'}`}>
+      <span className={`inline-flex items-center gap-1 font-medium text-muted ${emphasis ? 'text-sm' : 'text-xs'}`}>
         <Check size={emphasis ? 15 : 13} strokeWidth={2.5} aria-hidden="true" />
         Paid
       </span>
@@ -34,7 +34,7 @@ export function PaymentStatus({ paid, free = false, emphasis = false }) {
   return (
     <span
       className={`
-        inline-flex items-center gap-1 rounded-full bg-red-50 font-semibold text-red-700
+        inline-flex items-center gap-1 rounded-full bg-danger-bg font-semibold text-danger
         ${emphasis ? 'px-2.5 py-0.5 text-sm' : 'px-2 py-0.5 text-xs'}
       `}
     >
@@ -45,10 +45,10 @@ export function PaymentStatus({ paid, free = false, emphasis = false }) {
 }
 
 const STATUS_STYLE = {
-  pending: { dot: 'bg-amber-500', text: 'text-amber-900', bg: 'bg-amber-50' },
-  done: { dot: 'bg-green-600', text: 'text-green-800', bg: 'bg-green-50' },
-  released: { dot: 'bg-ink-400', text: 'text-ink-600', bg: 'bg-ink-100' },
-  cancelled: { dot: 'bg-ink-400', text: 'text-ink-500 line-through decoration-ink-400', bg: 'bg-ink-100' },
+  pending: { dot: 'bg-warning', text: 'text-warning', bg: 'bg-warning-bg' },
+  done: { dot: 'bg-success', text: 'text-success', bg: 'bg-success-bg' },
+  released: { dot: 'bg-muted', text: 'text-muted', bg: 'bg-puti' },
+  cancelled: { dot: 'bg-muted', text: 'text-muted line-through decoration-muted', bg: 'bg-puti' },
 }
 
 export function OrderStatus({ status }) {
@@ -66,13 +66,13 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
   const free = Number(total) === 0
   const discounted = regular != null && Number(regular) > Number(total)
   const was = discounted && (
-    <s className="figure text-ink-500" aria-label={`Regular price ${peso(regular)}`}>{peso(regular)}</s>
+    <s className="num text-muted" aria-label={`Regular price ${peso(regular)}`}>{peso(regular)}</s>
   )
 
   if (size === 'sm') {
     return (
       <div className="min-w-0">
-        <p className="figure text-lg font-bold leading-tight text-ink-900">
+        <p className="num text-lg font-semibold leading-tight text-uling">
           {peso(total)}
           {was && <span className="ml-1.5 text-xs font-normal">{was}</span>}
         </p>
@@ -85,12 +85,12 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
 
   const amountClass =
     size === 'lg'
-      ? 'text-[34px] leading-none font-bold'
-      : 'text-[22px] leading-tight font-bold'
+      ? 'text-[34px] leading-none font-semibold'
+      : 'text-[22px] leading-tight font-semibold'
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-      <span className={`figure ${amountClass} text-ink-900`}>
+      <span className={`num ${amountClass} text-uling`}>
         {peso(total)}
       </span>
       {was && <span className="text-sm">{was}</span>}
@@ -111,12 +111,12 @@ export function StageProgress({ status }) {
         const reached = i <= stageIndex
         return (
           <li key={stage} className="flex items-center gap-1.5" aria-current={i === stageIndex ? 'step' : undefined}>
-            {i > 0 && <span className={`h-px w-4 ${reached ? 'bg-ink-700' : 'bg-ink-300'}`} aria-hidden="true" />}
+            {i > 0 && <span className={`h-px w-4 ${reached ? 'bg-uling' : 'bg-line'}`} aria-hidden="true" />}
             <span
-              className={`h-2 w-2 rounded-full ${reached ? 'bg-ink-800' : 'border border-ink-300 bg-surface'}`}
+              className={`h-2 w-2 rounded-full ${reached ? 'bg-uling' : 'border border-line bg-surface'}`}
               aria-hidden="true"
             />
-            <span className={i === stageIndex ? 'font-semibold text-ink-900' : reached ? 'text-ink-600' : 'text-ink-500'}>
+            <span className={i === stageIndex ? 'font-semibold text-uling' : reached ? 'text-muted' : 'text-muted'}>
               {STAGE_LABEL[stage]}
             </span>
           </li>

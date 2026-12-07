@@ -23,15 +23,15 @@ export default function RevenueChart({ payments }) {
   }));
 
   return (
-    <div className="bg-surface border border-ink-200 rounded-lg p-4">
+    <div className="bg-surface border border-line rounded-lg p-4">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-semibold text-ink-800">Collections</h3>
-        <div className="flex gap-1 bg-ink-100 rounded-md p-0.5">
+        <h3 className="text-sm font-semibold text-uling">Collections</h3>
+        <div className="flex gap-1 bg-puti rounded-md p-0.5">
           {GROUPINGS.map((g) => (
             <button
               key={g.key}
               onClick={() => setGroupBy(g.key)}
-              className={`text-xs px-2.5 py-1 rounded ${groupBy === g.key ? 'bg-surface shadow-sm text-ink-900 font-medium' : 'text-ink-500'}`}
+              className={`text-xs px-2.5 py-1 rounded ${groupBy === g.key ? 'bg-surface shadow-sm text-uling font-medium' : 'text-muted'}`}
             >
               {g.label}
             </button>
@@ -40,7 +40,7 @@ export default function RevenueChart({ payments }) {
       </div>
 
       {chartData.length === 0 ? (
-        <div className="h-48 flex items-center justify-center text-sm text-ink-500">Not enough data yet</div>
+        <div className="h-48 flex items-center justify-center text-sm text-muted">Not enough data yet</div>
       ) : (
         <div className="h-48">
           <ResponsiveContainer width="100%" height="100%">
@@ -70,18 +70,18 @@ export default function RevenueChart({ payments }) {
         </div>
       )}
 
-      <div className="flex gap-6 mt-4 pt-3 border-t border-ink-100">
+      <div className="flex gap-6 mt-4 pt-3 border-t border-line">
         <div>
-          <p className="text-xs text-ink-500">Total Collected</p>
-          <p className="text-sm font-semibold text-ink-800">{formatPeso(totalRevenue)}</p>
+          <p className="text-xs text-muted">Total Collected</p>
+          <p className="text-sm font-semibold text-uling">{formatPeso(totalRevenue)}</p>
         </div>
         <div>
-          <p className="text-xs text-ink-500">Avg per group</p>
-          <p className="text-sm font-semibold text-ink-800">{formatPeso(avgPerDay)}</p>
+          <p className="text-xs text-muted">Avg per group</p>
+          <p className="text-sm font-semibold text-uling">{formatPeso(avgPerDay)}</p>
         </div>
         <div>
-          <p className="text-xs text-ink-500">Payments</p>
-          <p className="text-sm font-semibold text-ink-800">{totalPayments}</p>
+          <p className="text-xs text-muted">Payments</p>
+          <p className="text-sm font-semibold text-uling">{totalPayments}</p>
         </div>
       </div>
     </div>

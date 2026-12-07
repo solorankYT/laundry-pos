@@ -31,7 +31,7 @@ export default function ConfirmModal({
         className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
         onClick={e => e.stopPropagation()}
       >
-        <p id="confirm-message" className="mb-5 text-base font-semibold text-ink-900">
+        <p id="confirm-message" className="mb-5 text-base font-semibold text-uling">
           {message}
         </p>
 
@@ -39,7 +39,7 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-11 flex-1 rounded-[10px] border border-ink-200 bg-surface text-sm font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50"
+            className="min-h-11 flex-1 rounded-control border border-line bg-surface text-sm font-semibold text-uling transition-colors hover:border-line hover:bg-puti"
           >
             Cancel
           </button>
@@ -48,7 +48,7 @@ export default function ConfirmModal({
             ref={confirmRef}
             type="button"
             onClick={onConfirm}
-            className="min-h-11 flex-1 rounded-[10px] bg-bluing-600 text-sm font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800"
+            className="min-h-11 flex-1 rounded-control bg-tina text-sm font-semibold text-white transition-colors hover:bg-tina-700 active:bg-tina-800"
           >
             {confirmLabel}
           </button>

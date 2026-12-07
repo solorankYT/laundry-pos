@@ -46,23 +46,23 @@ export default function DateRangeSelector({
           px-3
           text-sm
           font-medium
-          border border-ink-200
+          border border-line
           rounded-lg
           bg-surface
-          hover:bg-ink-50
-          text-ink-700
+          hover:bg-puti
+          text-uling
           whitespace-nowrap
         "
       >
         <FiCalendar
-          className="text-ink-500 shrink-0"
+          className="text-muted shrink-0"
           size={15}
         />
 
         <span>{currentLabel}</span>
 
         <FiChevronDown
-          className="text-ink-500 shrink-0"
+          className="text-muted shrink-0"
           size={14}
         />
       </button>
@@ -100,7 +100,7 @@ export default function DateRangeSelector({
               sm:w-56
 
               bg-surface
-              border border-ink-200
+              border border-line
               rounded-xl
               shadow-lg
               z-50
@@ -127,12 +127,12 @@ export default function DateRangeSelector({
                       py-2.5
                       text-sm
                       transition
-                      hover:bg-ink-50
-                      active:bg-ink-100
+                      hover:bg-puti
+                      active:bg-puti
                       ${
                         preset === p.key
-                          ? 'text-bluing-600 font-medium bg-bluing-50'
-                          : 'text-ink-700'
+                          ? 'text-tina-ink font-medium bg-tina-50'
+                          : 'text-uling'
                       }
                     `}
                   >
@@ -142,9 +142,9 @@ export default function DateRangeSelector({
             </div>
 
             {/* CUSTOM RANGE */}
-            <div className="border-t border-ink-100 px-4 py-4">
+            <div className="border-t border-line px-4 py-4">
 
-              <p className="text-xs font-medium text-ink-500 text-center mb-4">
+              <p className="text-xs font-medium text-muted text-center mb-4">
                 Custom date range
               </p>
 
@@ -152,7 +152,7 @@ export default function DateRangeSelector({
 
                 {/* FROM */}
                 <div className="w-full">
-                  <label htmlFor="report-date-from" className="block text-[11px] font-medium text-ink-500 mb-1.5">
+                  <label htmlFor="report-date-from" className="block text-xs font-medium text-muted mb-1.5">
                     From
                   </label>
 
@@ -171,29 +171,29 @@ export default function DateRangeSelector({
                       h-11
                       px-3
                       text-sm
-                      bg-ink-50
-                      border border-ink-200
+                      bg-puti
+                      border border-line
                       rounded-lg
-                      text-ink-700
+                      text-uling
                       outline-none
                       focus:bg-surface
-                      focus:border-bluing-400
+                      focus:border-tina-ink
                       focus:ring-2
-                      focus:ring-bluing-50
+                      focus:ring-tina-200
                     "
                   />
                 </div>
 
                 {/* SEPARATOR */}
                 <div className="flex items-center justify-center h-7">
-                  <span className="text-xs text-ink-300">
+                  <span className="text-xs text-muted">
                     to
                   </span>
                 </div>
 
                 {/* TO */}
                 <div className="w-full">
-                  <label htmlFor="report-date-to" className="block text-[11px] font-medium text-ink-500 mb-1.5">
+                  <label htmlFor="report-date-to" className="block text-xs font-medium text-muted mb-1.5">
                     To
                   </label>
 
@@ -212,15 +212,15 @@ export default function DateRangeSelector({
                       h-11
                       px-3
                       text-sm
-                      bg-ink-50
-                      border border-ink-200
+                      bg-puti
+                      border border-line
                       rounded-lg
-                      text-ink-700
+                      text-uling
                       outline-none
                       focus:bg-surface
-                      focus:border-bluing-400
+                      focus:border-tina-ink
                       focus:ring-2
-                      focus:ring-bluing-50
+                      focus:ring-tina-200
                     "
                   />
                 </div>
@@ -240,13 +240,13 @@ export default function DateRangeSelector({
                   h-11
                   mt-4
                   rounded-lg
-                  bg-ink-900
+                  bg-uling
                   text-white
                   text-sm
                   font-medium
                   transition
-                  hover:bg-ink-800
-                  active:bg-ink-950
+                  hover:bg-uling
+                  active:bg-uling
                   disabled:opacity-40
                   disabled:cursor-not-allowed
                 "

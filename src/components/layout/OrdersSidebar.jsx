@@ -8,14 +8,14 @@ export default function OrdersSidebar({ isOpen }) {
 
   return (
     <aside
-      className={`bg-ink-900 text-ink-50 w-64 p-4 h-screen fixed transition-transform z-50
+      className={`bg-uling text-puti w-64 p-4 h-screen fixed transition-transform z-50
         ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0`}
     >
 
-      <h1 className="text-2xl font-bold mb-6">Laundry POS</h1>
+      <h1 className="text-2xl font-semibold mb-6">Laundry POS</h1>
 
       <div className="mb-6">
-        <p className="text-sm text-ink-500">Logged in as:</p>
+        <p className="text-sm text-muted">Logged in as:</p>
         <p className="font-semibold">{user?.email || user?.name}</p>
       </div>
 
@@ -30,7 +30,7 @@ export default function OrdersSidebar({ isOpen }) {
         {isAdmin && (
           <a
             href="/dashboard"
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-ink-800 transition"
+            className="flex items-center gap-3 p-3 rounded-lg hover:bg-uling transition"
           >
             <FiHome /> Dashboard
           </a>
@@ -39,7 +39,7 @@ export default function OrdersSidebar({ isOpen }) {
 
       <button
         onClick={logout}
-        className="mt-auto flex items-center gap-3 p-3 rounded-lg hover:bg-ink-800 transition w-full text-left"
+        className="mt-auto flex items-center gap-3 p-3 rounded-lg hover:bg-uling transition w-full text-left"
       >
         <FiLogOut /> Logout
       </button>
