@@ -61,7 +61,7 @@ export default function Customers() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-uling sm:text-3xl">Customers</h1>
+          <h1 className="text-title text-uling sm:text-3xl">Customers</h1>
           <p className="mt-1 text-sm text-muted">Regulars are filled in for you when you start a new order.</p>
         </div>
         <button type="button" onClick={() => setAdding(true)} className={`w-full sm:w-auto ${button('primary')}`}>
@@ -82,7 +82,7 @@ export default function Customers() {
             className="block h-12 w-full rounded-control border border-line bg-surface pl-10 pr-11 text-sm text-uling placeholder:text-muted outline-none focus:border-tina-ink [&::-webkit-search-cancel-button]:hidden"
           />
           {searchText && (
-            <button type="button" onClick={() => setSearchText('')} aria-label="Clear search" className="absolute right-1 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-puti">
+            <button type="button" onClick={() => setSearchText('')} aria-label="Clear search" className="absolute right-1 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-control text-muted hover:bg-puti">
               <X size={18} aria-hidden="true" />
             </button>
           )}
@@ -113,11 +113,11 @@ export default function Customers() {
         </div>
 
         {!loaded ? (
-          <ul role="status" aria-label="Loading customers" className="divide-y divide-line animate-pulse">
+          <ul role="status" aria-label="Loading customers" className="divide-y divide-line">
             {Array.from({ length: 8 }, (_, index) => (
               <li key={index} className="flex h-[68px] items-center gap-3 px-5">
-                <div className="h-12 w-12 rounded-full bg-puti" />
-                <div className="h-4 w-48 rounded bg-puti" />
+                <div className="h-12 w-12 rounded-full bg-tina-50" />
+                <div className="h-4 w-48 rounded-control bg-tina-50" />
               </li>
             ))}
           </ul>

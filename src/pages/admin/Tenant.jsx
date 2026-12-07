@@ -10,6 +10,7 @@ import { RolePicker, TemporaryPassword } from '../../components/settings/StaffPa
 import { FormError, LoadError, RecordPaymentSheet, Section, Stat, StatusBadge, Switch } from '../../components/admin/AdminParts'
 import { methodLabel, monthLabel, peso, shortDate, sinceLabel } from '../../lib/admin'
 import { manageStaff, roleLabel } from '../../lib/staff'
+import Skeleton from '../../components/ui/Skeleton'
 
 const ROW = 'flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-puti'
 
@@ -29,7 +30,7 @@ export default function Tenant() {
       </div>
     )
   }
-  if (!shop) return <p role="status" className="p-8 text-sm text-muted">Loading shop…</p>
+  if (!shop) return <div role="status" aria-label="Loading shop" className="space-y-4 p-8"><Skeleton className="h-10 w-64" /><Skeleton className="h-40 rounded-card" /></div>
 
   const fee = Number(shop.monthly_fee)
   const paidThisMonth = shop.payments.some(payment => payment.period === shop.this_month)
@@ -46,7 +47,7 @@ export default function Tenant() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-semibold text-uling">{shop.name}</h1>
+            <h1 className="text-title text-uling">{shop.name}</h1>
             <StatusBadge status={shop.active ? 'paid' : 'suspended'}>{shop.active ? 'Active' : 'Suspended'}</StatusBadge>
           </div>
           <p className="mt-1 text-sm text-muted">
@@ -55,7 +56,7 @@ export default function Tenant() {
           </p>
         </div>
         <button type="button" onClick={open('details')} className={button('secondary')}>
-          <Pencil size={16} aria-hidden="true" />
+          <Pencil size={20} aria-hidden="true" />
           Edit shop
         </button>
       </header>
@@ -97,8 +98,8 @@ export default function Tenant() {
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold tabular-nums text-uling">{peso(payment.amount)}</span>
-                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-bg hover:text-danger">
-                  <Trash2 size={16} aria-hidden="true" />
+                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger">
+                  <Trash2 size={20} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -160,7 +161,7 @@ export default function Tenant() {
       <Section
         id="branches-heading"
         title="Branches"
-        action={<button type="button" onClick={open('branch')} className={button('secondary')}><Plus size={16} aria-hidden="true" />Add branch</button>}
+        action={<button type="button" onClick={open('branch')} className={button('secondary')}><Plus size={20} aria-hidden="true" />Add branch</button>}
       >
         <ul className="divide-y divide-line border-t border-line">
           {shop.branches.map(branch => (
@@ -181,7 +182,7 @@ export default function Tenant() {
         id="staff-heading"
         title="Staff"
         hint="Everyone who can sign in to this shop."
-        action={<button type="button" onClick={open('add-staff')} className={button('secondary')}><UserPlus size={16} aria-hidden="true" />Add staff</button>}
+        action={<button type="button" onClick={open('add-staff')} className={button('secondary')}><UserPlus size={20} aria-hidden="true" />Add staff</button>}
       >
         <ul className="divide-y divide-line border-t border-line">
           {shop.staff.length === 0 && <li className="px-5 py-4 text-sm text-muted">No one can sign in yet.</li>}
@@ -249,7 +250,7 @@ function firstUnpaid(shop) {
 function BackLink() {
   return (
     <Link to="/tenants" className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-muted hover:text-uling">
-      <ArrowLeft size={16} aria-hidden="true" />
+      <ArrowLeft size={20} aria-hidden="true" />
       All tenants
     </Link>
   )
@@ -413,7 +414,7 @@ function EditSubscription({ shop, onClose, onSaved }) {
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-sm font-medium text-uling">Plan</legend>
           {[{ id: '', name: 'Custom price', description: 'Set any fee for this shop.' }, ...choices].map(plan => (
-            <label key={plan.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${planId === String(plan.id) ? 'border-tina-ink bg-tina-50' : 'border-line'}`}>
+            <label key={plan.id} className={`flex cursor-pointer items-start gap-3 rounded-control border p-3 ${planId === String(plan.id) ? 'border-tina-ink bg-tina-50' : 'border-line'}`}>
               <input type="radio" name="plan" checked={planId === String(plan.id)} onChange={() => choosePlan(String(plan.id))} className="mt-0.5 h-5 w-5 shrink-0 accent-tina-ink" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-uling">

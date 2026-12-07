@@ -98,7 +98,7 @@ export default function Expenses() {
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-uling sm:text-3xl">Profit &amp; expenses</h1>
+          <h1 className="text-title text-uling sm:text-3xl">Profit &amp; expenses</h1>
           <p className="mt-1 text-sm text-muted">Money collected minus what the shop spent</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -131,12 +131,12 @@ export default function Expenses() {
       </header>
 
       {!loaded ? (
-        <div role="status" aria-label="Loading" className="space-y-5 animate-pulse">
+        <div role="status" aria-label="Loading" className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-card bg-puti" />)}</div>
           <div className="h-72 rounded-card bg-puti" />
         </div>
       ) : loaded.error ? (
-        <div role="alert" className="rounded-xl bg-danger-bg p-4 text-base text-danger">
+        <div role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           Expenses could not load. Check the internet connection, then try again.
           <button type="button" className="ml-2 font-semibold underline" onClick={() => setReload((value) => value + 1)}>Try again</button>
         </div>
@@ -276,7 +276,7 @@ function MonthlyTrend({ months }) {
   return (
     <section aria-labelledby="trend-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <h2 id="trend-heading" className="text-lg font-semibold text-uling">Last 6 months</h2>
+        <h2 id="trend-heading" className="text-section text-uling">Last 6 months</h2>
         <p className="flex items-center gap-4 text-sm text-muted">
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-tina" aria-hidden="true" />Collected</span>
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-line" aria-hidden="true" />Expenses</span>
@@ -335,7 +335,7 @@ function shortPeso(amount) {
 function ByCategory({ rows, total, collected }) {
   return (
     <section aria-labelledby="category-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
-      <h2 id="category-heading" className="text-lg font-semibold text-uling">Where the money went</h2>
+      <h2 id="category-heading" className="text-section text-uling">Where the money went</h2>
       <p className="mt-0.5 text-sm text-muted">Share of expenses in this period</p>
       {rows.length === 0 ? (
         <p className="py-10 text-center text-sm text-muted">No expenses in this period yet.</p>
@@ -383,7 +383,7 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
   return (
     <section aria-labelledby="list-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="list-heading" className="text-lg font-semibold text-uling">Expenses</h2>
+        <h2 id="list-heading" className="text-section text-uling">Expenses</h2>
         <p className="text-sm text-muted">{formatDays(days)} · {rows.length} {rows.length === 1 ? 'entry' : 'entries'}</p>
       </div>
       <p className="mt-0.5 text-sm text-muted">Cash taken from the drawer on the Cash page is included automatically.</p>
@@ -500,7 +500,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
               value={amountText}
               onChange={(event) => setAmountText(event.target.value)}
               placeholder="0"
-              className="num h-full w-full bg-transparent px-2 text-2xl font-semibold text-uling outline-none"
+              className="num h-full w-full bg-transparent px-2 text-title text-uling outline-none"
             />
           </span>
         </label>
@@ -513,7 +513,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
                 key={item.key}
                 className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-2 text-center text-sm font-semibold
                   has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
-                  ${category === item.key ? 'border-uling bg-uling text-puti' : 'border-line bg-surface text-uling hover:border-line'}`}
+                  ${category === item.key ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
               >
                 <input type="radio" name="category" value={item.key} checked={category === item.key} onChange={() => setCategory(item.key)} className="sr-only" />
                 {item.label}
@@ -544,7 +544,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
           <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder={category === 'salaries' ? 'e.g. Maricel, Dec 1–15' : 'e.g. Meralco November bill'} className={INPUT} />
         </label>
 
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
@@ -559,11 +559,11 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
               Delete this expense
             </button>
           ) : (
-            <div className="space-y-3 rounded-xl border border-danger/40 bg-danger-bg p-4">
+            <div className="space-y-3 rounded-control border border-danger/40 bg-danger-bg p-4">
               <p className="text-sm text-danger">Delete this {categoryLabel(expense.category).toLowerCase()} expense of <b className="num">{formatPesoShort(expense.amount)}</b>? Profit will go up by the same amount.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmingDelete(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep it</button>
-                <button type="button" onClick={remove} disabled={busy} className="min-h-12 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40">
+                <button type="button" onClick={remove} disabled={busy} className="min-h-12 flex-1 rounded-control border border-line bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-40">
                   {busy ? 'Deleting…' : 'Delete'}
                 </button>
               </div>

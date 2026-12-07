@@ -7,6 +7,7 @@ import Sheet from '../../components/settings/Sheet'
 import { INPUT, saveError } from '../../components/settings/forms'
 import { FormError, LoadError, Switch } from '../../components/admin/AdminParts'
 import { peso } from '../../lib/admin'
+import Skeleton from '../../components/ui/Skeleton'
 
 // The plans you offer shops: a monthly price and how many texts it includes.
 export default function Plans() {
@@ -18,17 +19,17 @@ export default function Plans() {
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold text-uling">Plans</h1>
+          <h1 className="text-title text-uling">Plans</h1>
           <p className="mt-1 text-base text-muted">Your prices. Choosing a plan for a shop fills in its fee and text limit.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')} className={button('primary')}>
-          <Plus size={17} aria-hidden="true" />
+          <Plus size={20} aria-hidden="true" />
           Add plan
         </button>
       </header>
 
       {error && <LoadError message={error} onRetry={reload} />}
-      {plans === undefined && !error && <p role="status" className="text-sm text-muted">Loading plans…</p>}
+      {plans === undefined && !error && <div role="status" aria-label="Loading plans" className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
       {plans && (
         <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {plans.length === 0 && <li className="px-5 py-4 text-sm text-muted">No plans yet.</li>}
@@ -114,7 +115,7 @@ function EditPlan({ plan, onClose, onSaved }) {
           hint={active ? 'Shown when you add a shop or change its plan.' : 'Hidden from new choices. Shops already on it keep it.'}
         />
         {plan?.shops > 0 && (
-          <p className="rounded-lg bg-warning-bg p-2.5 text-sm text-warning">
+          <p className="rounded-control bg-warning-bg p-2.5 text-sm text-warning">
             The {plan.shops} shop{plan.shops === 1 ? '' : 's'} on this plan keep paying their current fee. Change a shop’s fee on its own page.
           </p>
         )}

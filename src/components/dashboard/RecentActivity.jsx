@@ -1,5 +1,6 @@
 import { ClaimTag } from '../orders/orderUi';
 import { businessDateKey, formatPesoShort } from '../../lib/dateRanges';
+import Skeleton from '../ui/Skeleton';
 
 const time = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' });
 const dateTime = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -40,7 +41,7 @@ export default function RecentActivity({ events, branchNames }) {
       <h2 id="activity-heading" className="text-section text-uling">What happened recently</h2>
 
       {events === null ? (
-        <p className="py-8 text-sm text-muted">Loading…</p>
+        <div role="status" aria-label="Loading activity" className="space-y-3 py-2">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-12" />)}</div>
       ) : events.length === 0 ? (
         <p className="py-8 text-sm text-muted">Nothing has happened yet.</p>
       ) : (

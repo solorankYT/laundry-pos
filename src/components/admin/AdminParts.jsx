@@ -25,7 +25,7 @@ export function Switch({ checked, onChange, title, hint, disabled }) {
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       disabled={disabled}
-      className="flex w-full items-center justify-between gap-4 rounded-xl border border-line p-3 text-left disabled:opacity-60"
+      className="flex w-full items-center justify-between gap-4 rounded-control border border-line p-3 text-left disabled:opacity-60"
     >
       <span>
         <span className="block text-sm font-semibold text-uling">{title}</span>
@@ -44,7 +44,7 @@ export function Section({ id, title, hint, action, children }) {
     <section aria-labelledby={id} className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
         <div className="min-w-0">
-          <h2 id={id} className="text-lg font-semibold text-uling">{title}</h2>
+          <h2 id={id} className="text-section text-uling">{title}</h2>
           {hint && <p className="mt-0.5 text-sm text-muted">{hint}</p>}
         </div>
         {action}
@@ -58,9 +58,9 @@ export function Section({ id, title, hint, action, children }) {
 export function Stat({ label, value, detail, tone }) {
   const accent = { bad: 'border-l-4 border-l-danger', good: 'border-l-4 border-l-success', warn: 'border-l-4 border-l-warning' }[tone] ?? ''
   return (
-    <div className={`rounded-xl border border-line bg-surface px-4 py-3.5 ${accent}`}>
+    <div className={`rounded-control border border-line bg-surface px-4 py-3.5 ${accent}`}>
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-uling">{value}</p>
+      <p className="mt-1 text-title tabular-nums text-uling">{value}</p>
       {detail && <p className="mt-1 text-xs text-muted">{detail}</p>}
     </div>
   )
@@ -68,7 +68,7 @@ export function Stat({ label, value, detail, tone }) {
 
 export function LoadError({ message, onRetry }) {
   return (
-    <p role="alert" className="rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
+    <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">
       {message}{' '}
       {onRetry && <button type="button" onClick={onRetry} className="font-semibold underline">Retry</button>}
     </p>
@@ -76,7 +76,7 @@ export function LoadError({ message, onRetry }) {
 }
 
 export function FormError({ children }) {
-  return children ? <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{children}</p> : null
+  return children ? <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{children}</p> : null
 }
 
 // Records one month's subscription payment for a shop.

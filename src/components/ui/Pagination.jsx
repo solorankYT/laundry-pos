@@ -47,7 +47,7 @@ export default function Pagination({ page, pageSize, total, onChange, label = 'P
               onClick={() => onChange(value)}
               aria-current={value === page ? 'page' : undefined}
               aria-label={`Page ${value + 1}`}
-              className={`${CELL} num ${value === page ? 'bg-uling text-puti' : 'text-uling hover:bg-puti'}`}
+              className={`${CELL} num ${value === page ? 'bg-banlaw font-semibold text-uling' : 'text-uling hover:bg-puti'}`}
             >
               {value + 1}
             </button>

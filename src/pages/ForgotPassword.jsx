@@ -30,7 +30,7 @@ export default function ForgotPassword() {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-puti p-4">
       <section className="w-full max-w-sm rounded-card border border-line bg-surface p-6 sm:p-8">
-        <h1 className="mb-2 text-2xl font-semibold text-uling">Forgot password</h1>
+        <h1 className="mb-2 text-title text-uling">Forgot password</h1>
         {sent ? (
           <p role="status" className="text-sm text-muted">
             If {email.trim()} has a staff account, a password reset link is on its way. Open it on this
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
                   className="mt-1.5 block w-full h-12 rounded-control border border-line bg-surface px-3.5 text-sm text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink"
                 />
               </div>
-              {error && <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+              {error && <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
               <button
                 type="submit"
                 disabled={sending}

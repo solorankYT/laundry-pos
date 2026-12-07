@@ -9,6 +9,7 @@ import { formatKg } from '../components/orders/pricing'
 import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
+import Skeleton from '../components/ui/Skeleton'
 
 function priceLabel(item, kind) {
   if (kind === 'addon' || item.pricing !== 'per_kg') return `${peso(item.price)}${kind === 'service' ? ' per load' : ''}`
@@ -47,20 +48,20 @@ export default function Services() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header>
-        <h1 className="text-3xl font-semibold text-uling">Services</h1>
+        <h1 className="text-title text-uling">Services</h1>
         <p className="mt-1 text-base text-muted">
           Prices, add-ons and discounts. Price changes apply to new orders only.
         </p>
       </header>
 
       {loadError && (
-        <p role="alert" className="rounded-xl bg-danger-bg p-4 text-base text-danger">
+        <p role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           {loadError}{' '}
           <button type="button" className="font-semibold underline" onClick={reload}>Try again</button>
         </p>
       )}
 
-      {!data && !loadError && <p role="status" className="text-base text-muted">Loading prices…</p>}
+      {!data && !loadError && <div role="status" aria-label="Loading prices" className="space-y-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
 
       {data && (
         <>
@@ -143,21 +144,21 @@ function CatalogCard({ kind, title, addLabel, emptyText, items, onEdit, onAdd, o
   return (
     <section aria-labelledby={`${kind}-heading`} className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2">
-        <h2 id={`${kind}-heading`} className="text-lg font-semibold text-uling">{title}</h2>
+        <h2 id={`${kind}-heading`} className="text-section text-uling">{title}</h2>
         <button type="button" onClick={onAdd} className={button('secondary')}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={20} aria-hidden="true" />
           {addLabel}
         </button>
       </div>
 
       {list.length > 1 && (
         <p className="flex items-center gap-1.5 px-5 pb-1 text-sm text-muted">
-          <GripVertical size={15} aria-hidden="true" className="shrink-0" />
+          <GripVertical size={20} aria-hidden="true" className="shrink-0" />
           <span>Drag to set the order cashiers see on new orders.</span>
           <span role="status" className="ml-auto font-semibold text-success">{saved ? 'Saved' : ''}</span>
         </p>
       )}
-      {error && <p role="alert" className="mx-5 mb-2 rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="mx-5 mb-2 rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
       {list.length === 0 ? (
         <p className="px-5 pb-5 pt-1 text-sm text-muted">{emptyText}</p>
@@ -198,7 +199,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`relative flex min-h-14 items-center rounded-xl bg-surface ${
+      className={`relative flex min-h-14 items-center rounded-control bg-surface ${
         isDragging ? 'z-10 shadow-raised ring-1 ring-line' : ''
       }`}
     >
@@ -209,7 +210,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
           aria-label={`Drag to reorder ${item.name}`}
           {...attributes}
           {...listeners}
-          className={`grid h-14 w-12 shrink-0 touch-none place-items-center rounded-xl text-muted hover:bg-puti hover:text-uling ${
+          className={`grid h-14 w-12 shrink-0 touch-none place-items-center rounded-control text-muted hover:bg-puti hover:text-uling ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -219,7 +220,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
       <button
         type="button"
         onClick={onEdit}
-        className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl pr-3 text-left hover:bg-puti ${sortable ? 'pl-1' : 'pl-3'}`}
+        className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control pr-3 text-left hover:bg-puti ${sortable ? 'pl-1' : 'pl-3'}`}
       >
         <ItemText item={item} kind={kind} />
         <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
@@ -252,13 +253,13 @@ function DiscountsCard({ settings, onEdit }) {
   return (
     <section aria-labelledby="discounts-heading" className="rounded-card border border-line bg-surface">
       <div className="px-5 pt-4 pb-1">
-        <h2 id="discounts-heading" className="text-lg font-semibold text-uling">Discounts</h2>
+        <h2 id="discounts-heading" className="text-section text-uling">Discounts</h2>
         <p className="text-sm text-muted">What cashiers see under “Adjust price”. Free and Other amount are always there.</p>
       </div>
       <button type="button" onClick={onEdit} className="block w-full px-2 pb-2 text-left">
         <dl className="divide-y divide-line">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex min-h-14 items-center gap-3 rounded-xl px-3 hover:bg-puti">
+            <div key={label} className="flex min-h-14 items-center gap-3 rounded-control px-3 hover:bg-puti">
               <dt className="w-36 shrink-0 text-sm font-medium text-uling">{label}</dt>
               <dd className="min-w-0 flex-1 text-sm text-muted">{value}</dd>
               <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
@@ -340,7 +341,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
                   key={value}
                   className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border text-sm font-semibold
                     has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
-                    ${pricing === value ? 'border-uling bg-uling text-puti' : 'border-line bg-surface text-uling hover:border-line'}`}
+                    ${pricing === value ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
                 >
                   <input type="radio" name="pricing" value={value} checked={pricing === value} onChange={() => setPricing(value)} className="sr-only" />
                   {label}
@@ -370,7 +371,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
         </div>
 
         {priceChanged && (
-          <p className="rounded-lg bg-puti px-3 py-2 text-sm text-uling">
+          <p className="rounded-control bg-puti px-3 py-2 text-sm text-uling">
             New orders will cost <b className="num">{peso(price)}{unit}</b> instead of <span className="num">{peso(item.price)}</span>. Orders already taken keep their price.
           </p>
         )}
@@ -380,7 +381,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
           Hide from new orders
         </label>
 
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
@@ -395,7 +396,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
               Delete this {noun}
             </button>
           ) : (
-            <div className="space-y-3 rounded-xl border border-danger/40 bg-danger-bg p-4">
+            <div className="space-y-3 rounded-control border border-danger/40 bg-danger-bg p-4">
               <p className="text-sm text-danger">
                 Deleting removes <b>{item.name}</b> from this list and from new orders. Past orders and reports keep it.
                 {' '}If you might offer it again, tick <b>Hide from new orders</b> instead.
@@ -412,7 +413,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
                   type="button"
                   onClick={remove}
                   disabled={busy || confirmName.trim() !== item.name.trim()}
-                  className="min-h-12 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40"
+                  className="min-h-12 flex-1 rounded-control border border-line bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-40"
                 >
                   {busy ? 'Deleting…' : `Delete ${noun}`}
                 </button>
@@ -477,7 +478,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
               <span key={percent} className={chip}>
                 {percent}% off
                 <button type="button" aria-label={`Remove ${percent}% off`} onClick={() => setPercents(percents.filter(p => p !== percent))} className={removeChip}>
-                  <X size={15} aria-hidden="true" />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </span>
             ))}
@@ -502,7 +503,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
               <span key={reason} className={chip}>
                 {reason}
                 <button type="button" aria-label={`Remove ${reason}`} onClick={() => setReasons(reasons.filter(r => r !== reason))} className={removeChip}>
-                  <X size={15} aria-hidden="true" />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </span>
             ))}
@@ -519,7 +520,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
           <legend className="mb-2 text-sm font-semibold text-uling">Who can give discounts and free orders</legend>
           <div className="space-y-1">
             {[[false, 'Everyone', 'Staff and owners'], [true, 'Owners only', 'Staff do not see “Adjust price”']].map(([value, label, hint]) => (
-              <label key={label} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-1">
+              <label key={label} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-1">
                 <input type="radio" name="who" checked={managersOnly === value} onChange={() => setManagersOnly(value)} className="h-5 w-5 accent-tina-ink" />
                 <span>
                   <span className="block text-sm font-medium text-uling">{label}</span>
@@ -530,7 +531,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
           </div>
         </fieldset>
 
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>

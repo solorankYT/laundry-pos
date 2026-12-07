@@ -11,7 +11,7 @@ export default function TextMessages() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header>
-        <h1 className="text-3xl font-semibold text-uling">SMS</h1>
+        <h1 className="text-title text-uling">SMS</h1>
         <p className="mt-1 text-base text-muted">Text customers when their laundry is ready for pickup.</p>
       </header>
       <TextMessagesCard />
@@ -54,7 +54,7 @@ function TextMessagesCard() {
   if (overview === null) {
     return (
       <section aria-labelledby="sms-heading" className="rounded-card border border-line bg-surface p-5">
-        <h2 id="sms-heading" className="text-lg font-semibold text-uling">Text messages</h2>
+        <h2 id="sms-heading" className="text-section text-uling">Text messages</h2>
         <p className="mt-1 text-sm text-muted">Text messages are not set up yet. Ask the app administrator to turn them on.</p>
       </section>
     )
@@ -77,7 +77,7 @@ function TextMessagesCard() {
   return (
     <section aria-labelledby="sms-heading" className="rounded-card border border-line bg-surface">
       <div className="px-5 pt-4">
-        <h2 id="sms-heading" className="text-lg font-semibold text-uling">Text messages</h2>
+        <h2 id="sms-heading" className="text-section text-uling">Text messages</h2>
         <p className="text-sm text-muted">Customers get a text when their laundry is marked ready.</p>
       </div>
 
@@ -95,7 +95,7 @@ function TextMessagesCard() {
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-surface shadow transition-transform ${overview.enabled ? 'translate-x-[1.375rem]' : 'translate-x-0.5'}`} />
           </span>
         </button>
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className={overview.enabled ? '' : 'opacity-60'}>
           <p className="mb-1.5 text-sm font-medium text-uling">What customers receive</p>
@@ -179,8 +179,8 @@ function MessageEditor({ overview, sample, onClose, onSaved }) {
           <p className="mb-1.5 text-sm text-muted">Tap to add details that change for each order:</p>
           <div className="flex flex-wrap gap-2">
             {PLACEHOLDERS.map(([token, label]) => (
-              <button key={token} type="button" onClick={() => insert(token)} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-uling hover:border-line">
-                <Plus size={14} aria-hidden="true" />
+              <button key={token} type="button" onClick={() => insert(token)} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-uling hover:border-muted">
+                <Plus size={20} aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -201,7 +201,7 @@ function MessageEditor({ overview, sample, onClose, onSaved }) {
           )}
         </div>
 
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>

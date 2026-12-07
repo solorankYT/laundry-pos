@@ -155,7 +155,7 @@ export default function ChangePassword() {
             </div>
           </>
         )}
-        {error && <p role="alert" className="rounded-lg bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
         <button
           type="submit"
           disabled={saving}
@@ -181,7 +181,7 @@ function Card({ title, children }) {
   return (
     <main className="min-h-dvh flex items-center justify-center bg-puti p-4">
       <section className="w-full max-w-sm rounded-card border border-line bg-surface p-6 sm:p-8">
-        <h1 className="mb-2 text-2xl font-semibold text-uling">{title}</h1>
+        <h1 className="mb-2 text-title text-uling">{title}</h1>
         {children}
       </section>
     </main>

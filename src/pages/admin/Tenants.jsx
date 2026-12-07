@@ -9,6 +9,7 @@ import { TemporaryPassword } from '../../components/settings/StaffParts'
 import { FormError, LoadError, RecordPaymentSheet, Stat, StatusBadge } from '../../components/admin/AdminParts'
 import { billingStatus, monthLabel, peso, sinceLabel, thisMonth } from '../../lib/admin'
 import { manageStaff } from '../../lib/staff'
+import Skeleton from '../../components/ui/Skeleton'
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -41,17 +42,17 @@ export default function Tenants() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold text-uling">Tenants</h1>
+          <h1 className="text-title text-uling">Tenants</h1>
           <p className="mt-1 text-base text-muted">Every shop using the app, and who has paid for {monthLabel(thisMonth())}.</p>
         </div>
         <button type="button" onClick={() => setAdding(true)} className={button('primary')}>
-          <Plus size={17} aria-hidden="true" />
+          <Plus size={20} aria-hidden="true" />
           Add tenant
         </button>
       </header>
 
       {error && <LoadError message={error} onRetry={reload} />}
-      {tenants === undefined && !error && <p role="status" className="text-sm text-muted">Loading tenants…</p>}
+      {tenants === undefined && !error && <div role="status" aria-label="Loading tenants" className="space-y-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
 
       {tenants && (
         <>
@@ -68,7 +69,7 @@ export default function Tenants() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div role="tablist" aria-label="Show" className="flex flex-wrap gap-1 rounded-xl bg-puti p-1">
+            <div role="tablist" aria-label="Show" className="flex flex-wrap gap-1 rounded-control bg-puti p-1">
               {FILTERS.map(option => {
                 const count = option.key === 'all' ? tenants.length : tenants.filter(t => billingStatus(t) === option.key).length
                 return (
@@ -78,7 +79,7 @@ export default function Tenants() {
                     role="tab"
                     aria-selected={filter === option.key}
                     onClick={() => setFilter(option.key)}
-                    className={`min-h-9 rounded-lg px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
+                    className={`min-h-9 rounded-control px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
                   >
                     {option.label} <span className="font-normal text-muted">{count}</span>
                   </button>
@@ -87,7 +88,7 @@ export default function Tenants() {
             </div>
             <label className="relative min-w-[14rem] flex-1">
               <span className="sr-only">Search shops</span>
-              <Search size={16} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+              <Search size={20} aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
               <input
                 type="search"
                 value={query}

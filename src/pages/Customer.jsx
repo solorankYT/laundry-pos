@@ -61,7 +61,7 @@ export default function Customer() {
       <BackLink />
 
       {!current ? (
-        <div role="status" aria-label="Loading" className="h-40 animate-pulse rounded-card bg-puti" />
+        <div role="status" aria-label="Loading" className="h-40 rounded-card bg-puti" />
       ) : current.error ? (
         <div className="rounded-card border border-line bg-surface px-5 py-10 text-center">
           <p className="text-sm text-uling">This customer could not be loaded. Check the connection.</p>
@@ -70,15 +70,15 @@ export default function Customer() {
       ) : (
         <>
           <header className="flex flex-wrap items-start gap-4">
-            <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-tina-50 text-xl font-semibold text-tina-ink">
+            <span aria-hidden="true" className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-tina-50 text-section text-tina-ink">
               {initials(data.name)}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-2xl font-semibold text-uling sm:text-3xl">{data.name}</h1>
+              <h1 className="truncate text-title text-uling sm:text-3xl">{data.name}</h1>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                 {data.phone ? (
                   <a href={`tel:${data.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1.5 font-medium text-tina-ink hover:underline">
-                    <Phone size={15} aria-hidden="true" />{data.phone}
+                    <Phone size={20} aria-hidden="true" />{data.phone}
                   </a>
                 ) : <span>No phone number</span>}
                 <span aria-hidden="true">·</span>
@@ -87,7 +87,7 @@ export default function Customer() {
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
               <button type="button" onClick={() => setEditing(true)} className={`flex-1 sm:flex-none ${button('secondary')}`}>
-                <Pencil size={16} aria-hidden="true" />Edit
+                <Pencil size={20} aria-hidden="true" />Edit
               </button>
               <Link to={`/orders?action=new&customer=${data.id}`} className={`flex-1 sm:flex-none ${button('primary')}`}>
                 <Plus size={18} aria-hidden="true" />New order
@@ -120,13 +120,13 @@ export default function Customer() {
 
       <section aria-labelledby="history-heading" className="overflow-hidden rounded-card border border-line bg-surface">
         <div className="flex items-baseline justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
-          <h2 id="history-heading" className="text-lg font-semibold text-uling">Order history</h2>
+          <h2 id="history-heading" className="text-section text-uling">Order history</h2>
           {orders && !orders.error && <p className="text-sm text-muted">{orders.total.toLocaleString()} {orders.total === 1 ? 'order' : 'orders'}</p>}
         </div>
 
         {!orders ? (
-          <ul role="status" aria-label="Loading orders" className="divide-y divide-line border-t border-line animate-pulse">
-            {[0, 1, 2, 3].map(index => <li key={index} className="h-[68px] px-5 py-3"><div className="h-4 w-56 rounded bg-puti" /></li>)}
+          <ul role="status" aria-label="Loading orders" className="divide-y divide-line border-t border-line">
+            {[0, 1, 2, 3].map(index => <li key={index} className="h-[68px] px-5 py-3"><div className="h-4 w-56 rounded-control bg-tina-50" /></li>)}
           </ul>
         ) : orders.error ? (
           <p className="border-t border-line px-5 py-10 text-center text-sm text-uling">Orders could not be loaded. Check the connection.</p>
@@ -207,7 +207,7 @@ function Stat({ label, value, note }) {
   return (
     <div className="rounded-card border border-line bg-surface p-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="num mt-1 truncate text-xl font-semibold text-uling sm:text-2xl">{value}</dd>
+      <dd className="num mt-1 truncate text-section text-uling sm:text-2xl">{value}</dd>
       {note && <dd className="mt-0.5 truncate text-xs text-muted">{note}</dd>}
     </div>
   )
@@ -242,7 +242,7 @@ function DeleteCustomer({ id, name, onDeleted }) {
         </>
       ) : (
         <button type="button" onClick={() => setConfirming(true)} className={button('quiet')}>
-          <Trash2 size={16} aria-hidden="true" />Remove customer
+          <Trash2 size={20} aria-hidden="true" />Remove customer
         </button>
       )}
     </div>

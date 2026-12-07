@@ -6,6 +6,7 @@ import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
 import { manageStaff, roleLabel } from '../lib/staff'
 import { RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
+import Skeleton from '../components/ui/Skeleton'
 
 const lastSeen = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
 
@@ -33,22 +34,22 @@ export default function Staff() {
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-semibold text-uling">Staff</h1>
+          <h1 className="text-title text-uling">Staff</h1>
           <p className="mt-1 text-base text-muted">Everyone who can sign in to your shop.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')} className={button('primary')}>
-          <UserPlus size={17} aria-hidden="true" />
+          <UserPlus size={20} aria-hidden="true" />
           Add staff
         </button>
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-lg bg-danger-bg px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">
           {loadError}{' '}
           <button type="button" onClick={reload} className="font-semibold underline">Retry</button>
         </p>
       ) : !people ? (
-        <p role="status" className="text-sm text-muted">Loading staff…</p>
+        <div role="status" aria-label="Loading staff" className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {people.map(person => (
@@ -141,7 +142,7 @@ function AddStaff({ onClose, onAdded }) {
           <span className="mt-1 block text-xs font-normal text-muted">They sign in with this. Nothing is sent to it.</span>
         </label>
         <RolePicker value={role} onChange={setRole} />
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>
           {busy ? 'Adding…' : 'Add and get a temporary password'}
         </button>
@@ -208,7 +209,7 @@ function EditStaff({ person, onClose, onSaved }) {
           aria-checked={active}
           onClick={() => setActive(value => !value)}
           disabled={person.is_me}
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-line p-3 text-left disabled:opacity-60"
+          className="flex w-full items-center justify-between gap-4 rounded-control border border-line p-3 text-left disabled:opacity-60"
         >
           <span>
             <span className="block text-sm font-semibold text-uling">Can sign in</span>
@@ -223,7 +224,7 @@ function EditStaff({ person, onClose, onSaved }) {
         {person.is_me && (
           <p className="text-sm text-muted">You can’t change your own role or access, so the shop always has an owner who can sign in.</p>
         )}
-        {error && <p role="alert" className="rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy || !changed} className={`w-full ${button('primary')}`}>
           {busy && !confirmReset ? 'Saving…' : 'Save'}
         </button>
