@@ -8,6 +8,7 @@ import Notice from '../components/ui/Notice';
 import Skeleton from '../components/ui/Skeleton';
 import EmptyState from '../components/ui/EmptyState';
 import ShiftBalance from '../components/cash/ShiftBalance';
+import TargetGauge from '../components/dashboard/TargetGauge';
 
 import ExportDialog from '../components/dashboard/ExportDialog';
 import PeriodPicker from '../components/dashboard/PeriodPicker';
@@ -198,6 +199,16 @@ export default function Dashboard() {
 
 function DashboardResults({ result, range, days, previousLabel, preset, branchId, branches, staffNames }) {
   const [activity, setActivity] = useState(null);
+  const [target, setTarget] = useState(undefined);
+
+  // The shop's daily sales target, for the water-fill gauge on Today.
+  useEffect(() => {
+    let active = true;
+    supabase.from('shops').select('daily_sales_target').maybeSingle().then(({ data, error }) => {
+      if (active) setTarget(error ? undefined : (data?.daily_sales_target == null ? null : Number(data.daily_sales_target)));
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -253,13 +264,17 @@ function DashboardResults({ result, range, days, previousLabel, preset, branchId
   return (
     <div className="space-y-5">
       {/* The one big number, then how each shift's cash count came out. */}
-      <section aria-labelledby="sales-heading" className="rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
-        <h2 id="sales-heading" className="text-base font-medium text-muted">{preset === 'today' ? 'Sales today' : 'Money collected'}</h2>
-        <p className="num mt-1 break-words text-money text-uling md:text-money-lg">{formatPesoShort(money.paidAmount)}</p>
-        <p className="mt-2 text-sm text-muted">
-          <Change current={money.paidAmount} previous={previousMoney.paidAmount} previousLabel={previousLabel} />
-          {methods.length > 0 && <> · {methods.map(({ label, amount }, index) => <span key={label}>{index > 0 && ', '}{label} <span className="num">{formatPesoShort(amount)}</span></span>)}</>}
-        </p>
+      <section aria-labelledby="sales-heading" className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
+        <div className="min-w-0">
+          <h2 id="sales-heading" className="text-base font-medium text-muted">{preset === 'today' ? 'Sales today' : 'Money collected'}</h2>
+          <p className="num mt-1 break-words text-money text-uling md:text-money-lg">{formatPesoShort(money.paidAmount)}</p>
+          <p className="mt-2 text-sm text-muted">
+            <Change current={money.paidAmount} previous={previousMoney.paidAmount} previousLabel={previousLabel} />
+            {methods.length > 0 && <> · {methods.map(({ label, amount }, index) => <span key={label}>{index > 0 && ', '}{label} <span className="num">{formatPesoShort(amount)}</span></span>)}</>}
+          </p>
+        </div>
+        {/* The target is for the whole shop and one day, so the gauge shows only then. */}
+        {preset === 'today' && !branchId && target !== undefined && <TargetGauge sales={money.paidAmount} target={target} />}
       </section>
 
       <ShiftCards range={range} today={preset === 'today'} />

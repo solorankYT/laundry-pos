@@ -51,8 +51,8 @@ export function Mark({ size = 32, className = '', title }) {
 // water rises once when the mark appears (for example when an order is saved).
 // The rise uses the shared motion timing, so reduced-motion turns it off.
 export function WaterMark({ size = 32, level = 1, fill = false, className = '', title }) {
-  const clamped = Math.min(Math.max(level, 0), 1)
   const small = size < 32
+  const top = waterTop(level, small ? 24 : 31, small ? 44.33 : 42.68)
   return (
     <svg
       viewBox="0 0 100 100"
@@ -72,11 +72,32 @@ export function WaterMark({ size = 32, level = 1, fill = false, className = '', 
       />
       <path
         className={fill ? 'water-fill' : 'water-level'}
-        style={{ '--water-top': `${(1 - clamped) * 100}%` }}
+        style={{ '--water-top': `${top}%` }}
         d={small ? 'M26.67,44.33 H73.32 A24.00,24.00 0 1 1 26.67,44.33 Z' : 'M19.87,42.68 H80.12 A31.00,31.00 0 1 1 19.87,42.68 Z'}
       />
     </svg>
   )
+}
+
+// How far down (as a percent of the water's height) the water's surface sits so the
+// water covers `level` of the full water's area. The bowl is round, so filling by area
+// keeps 40% looking like 40%. radius and line are in the mark's 100-unit drawing.
+function waterTop(level, radius, line) {
+  const clamped = Math.min(Math.max(Number(level) || 0, 0), 1)
+  const below = (y) => {
+    const d = Math.min(Math.max(y - 50, -radius), radius)
+    return radius * radius * Math.acos(d / radius) - d * Math.sqrt(radius * radius - d * d)
+  }
+  const bottom = 50 + radius
+  const goal = clamped * below(line)
+  let high = line
+  let low = bottom
+  for (let step = 0; step < 24; step += 1) {
+    const middle = (high + low) / 2
+    if (below(middle) > goal) high = middle
+    else low = middle
+  }
+  return ((high + low) / 2 - line) / (bottom - line) * 100
 }
 
 // The launch screen: Tina with the white mark at 88 px. index.html draws the same
