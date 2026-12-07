@@ -16,7 +16,16 @@ As the person who runs this app for every shop, you get your own pages in the ap
 
 - **Tenants**: every shop, its plan and monthly fee, whether this month is paid (and how many earlier months are not), orders this month, branches, staff and texts. Filter by Not paid, Paid, No fee or Suspended, and tap **Mark paid** to record a payment.
 - **A tenant's page**: its payment history, the services it gets (point of sale, branches, staff logins, texts, discounts, price list), and changes you can make: rename or suspend the shop, change its plan, fee and first billed month, set its text limit and sender name, add, rename or close branches, and add staff, change their role, branch or access, or give them a new temporary password. Your notes about the shop are never shown to the shop.
-- **Plans**: your prices. A plan fills in a shop's fee and text limit; each shop can then have its own fee.
+- **Plans**: your prices. A plan fills in a shop's fee and text limit; each shop can then have its own fee. Each plan also says whether it includes the **Premium** features (SMS and Expenses) and whether it is a **free trial**.
+
+### Free trial and Premium
+
+`supabase/migrations/20261218000000_free_trial_premium.sql` adds a **Free trial** plan and marks Standard and Pro as Premium; Basic is not. `20261219000000_trial_expenses_only.sql` makes the trial ₱0 for 14 days with **Expenses but no SMS** (texts cost money, so they need a paid Premium plan). Run both.
+
+- A shop on a plan without Premium still sees **SMS** and **Expenses** in its menu, with a lock. Opening them shows what Premium includes, your Premium plans and prices, and how to reach you to upgrade. Set `VITE_UPGRADE_CONTACT` (a phone number, email or link) so owners can tap to contact you. Ready texts are not sent and expenses cannot be saved, even through the API.
+- The trial starts the day you put a shop on the trial plan. The owner sees a banner with the days left. SMS is locked during the trial. When it ends, the shop keeps the POS but Expenses locks too until you move it to another plan on its page (**Change plan**). The Tenants list shows each trial's days left or "Trial ended".
+- A shop with no plan (custom price) keeps every feature, so shops set up before plans lose nothing.
+- To make another page Premium, add it to `src/lib/plan.js` and to `laundry_private.has_feature`, and check `laundry_private.has_feature(shop_id, '<key>')` in its database functions.
 - **Add tenant** creates the shop, its first branch and the owner's login in one step, and shows the owner's temporary password once.
 
 One-time setup:
@@ -157,6 +166,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/staff_names.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/expenses.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customers.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sales_target.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/premium.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

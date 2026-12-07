@@ -8,7 +8,7 @@ import Sheet from '../../components/settings/Sheet'
 import { INPUT, saveError } from '../../components/settings/forms'
 import { RolePicker, TemporaryPassword } from '../../components/settings/StaffParts'
 import { FormError, LoadError, RecordPaymentSheet, Section, Stat, StatusBadge, Switch } from '../../components/admin/AdminParts'
-import { methodLabel, monthLabel, peso, shortDate, sinceLabel } from '../../lib/admin'
+import { methodLabel, monthLabel, peso, planFeatures, shortDate, sinceLabel, trialLabel } from '../../lib/admin'
 import { manageStaff, roleLabel } from '../../lib/staff'
 import Skeleton from '../../components/ui/Skeleton'
 
@@ -69,7 +69,11 @@ export default function Tenant() {
           detail={shop.unpaid_months > 0 ? `${shop.unpaid_months} month${shop.unpaid_months > 1 ? 's' : ''} unpaid · ${peso(shop.unpaid_months * fee)}` : 'Nothing owed'}
           tone={shop.unpaid_months > 0 ? 'bad' : status === 'paid' ? 'good' : undefined}
         />
-        <Stat label="Monthly fee" value={fee > 0 ? peso(fee) : 'None'} detail={shop.plan_name ? `${shop.plan_name} plan` : 'Custom price'} />
+        <Stat label="Monthly fee" value={fee > 0 ? peso(fee) : 'None'} detail={[
+          shop.plan_name ? `${shop.plan_name} plan` : 'Custom price',
+          trialLabel(shop.trial_ends_on),
+          shop.premium ? 'Premium' : 'No Premium',
+        ].filter(Boolean).join(' · ')} />
         <Stat label="Orders this month" value={shop.usage.orders_this_month} detail={`${peso(shop.usage.sales_this_month)} · last ${sinceLabel(shop.usage.last_order_at).toLowerCase()}`} />
         <Stat label="Texts this month" value={smsOn ? `${shop.sms.used_this_month} / ${shop.sms.monthly_limit}` : 'Off'} detail={smsOn ? 'Used / monthly limit' : 'Not sending texts'} />
       </div>
@@ -418,8 +422,9 @@ function EditSubscription({ shop, onClose, onSaved }) {
               <input type="radio" name="plan" checked={planId === String(plan.id)} onChange={() => choosePlan(String(plan.id))} className="mt-0.5 h-5 w-5 shrink-0 accent-tina-ink" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-uling">
-                  {plan.name}{plan.monthly_price !== undefined && <span className="font-normal text-muted"> · {peso(plan.monthly_price)}/mo · {plan.sms_monthly_limit} texts</span>}
+                  {plan.name}{plan.monthly_price !== undefined && <span className="font-normal text-muted"> · {peso(plan.monthly_price)}/mo</span>}
                 </span>
+                {plan.monthly_price !== undefined && <span className="block text-sm text-muted">{planFeatures(plan)}</span>}
                 {plan.description && <span className="block text-sm text-muted">{plan.description}</span>}
               </span>
             </label>
@@ -436,6 +441,13 @@ function EditSubscription({ shop, onClose, onSaved }) {
           </label>
         </div>
         <p className="text-xs text-muted">You can give this shop a different fee from the plan’s price. Months before “Bill from” never count as unpaid.</p>
+        {chosen?.trial_days && (
+          <p className="rounded-control bg-tina-50 p-2.5 text-sm text-uling">
+            {String(shop.plan_id) === planId && shop.trial_ends_on
+              ? `${trialLabel(shop.trial_ends_on)}. Saving keeps the same end date.`
+              : `The free trial starts today and lasts ${chosen.trial_days} days.`}
+          </p>
+        )}
         {smsChanges && (
           <label className="flex items-start gap-3 text-sm text-uling">
             <input type="checkbox" checked={applySms} onChange={e => setApplySms(e.target.checked)} className="mt-0.5 h-5 w-5 accent-tina-ink" />

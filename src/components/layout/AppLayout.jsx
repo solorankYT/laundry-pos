@@ -7,6 +7,8 @@ import { Logo, Mark } from '../brand/Logo'
 import Pill from '../ui/Pill'
 import Notice from '../ui/Notice'
 import UpdateBanner from './UpdateBanner'
+import { PremiumLock, TrialBanner } from '../plan/Premium'
+import { PREMIUM_FEATURES } from '../../lib/plan'
 
 function subscribeToConnection(onChange) {
   window.addEventListener('online', onChange)
@@ -21,7 +23,7 @@ const isOnline = () => navigator.onLine
 
 export default function AppLayout() {
   const online = useSyncExternalStore(subscribeToConnection, isOnline)
-  const { user, role, shop, isAppAdmin, signOut } = useAuth()
+  const { user, role, shop, isAppAdmin, hasFeature, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
 
@@ -129,7 +131,11 @@ export default function AppLayout() {
     if (item.admin) return role === 'manager'
     if (item.staff) return Boolean(role)
     return true
-  })
+  }).map(item => ({
+    ...item,
+    // Premium pages stay in the menu with a lock; opening one shows how to upgrade.
+    locked: PREMIUM_FEATURES.some(feature => feature.path === item.path) && !hasFeature(item.path),
+  }))
   const title = shop?.name || (isAppAdmin ? 'App admin' : 'Labada')
   // The sidebar groups pages under short headings so each is easy to find.
   const sections = ['Overview', 'Counter', 'Shop setup', 'App admin']
@@ -161,10 +167,13 @@ export default function AppLayout() {
             <div key={name} className={index > 0 ? 'mt-2 border-t border-line pt-2 lg:mt-4 lg:border-0 lg:pt-0' : ''}>
               <p className="hidden px-3 pb-1 text-xs font-semibold text-muted lg:block">{name}</p>
               <div className="flex flex-col gap-0.5">
-                {items.map(({ label, path, icon }) => (
+                {items.map(({ label, path, icon, locked }) => (
                   <NavLink key={path} to={path} className={sideLink}>
                     {createElement(icon, { size: 20, className: 'shrink-0', 'aria-hidden': true })}
-                    <span className="max-w-full truncate">{label}</span>
+                    <span className="flex max-w-full items-center gap-1 truncate lg:flex-1">
+                      <span className="truncate">{label}</span>
+                      {locked && <PremiumLock className="lg:ml-auto" />}
+                    </span>
                   </NavLink>
                 ))}
               </div>
@@ -199,6 +208,7 @@ export default function AppLayout() {
       {/* MAIN */}
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <UpdateBanner />
+        <TrialBanner />
         {!online && (
           // A small, calm pill that never blocks the screen. Orders are not saved while
           // offline, so it points staff to the paper log.

@@ -19,6 +19,7 @@ import Tenants from './pages/admin/Tenants'
 import Tenant from './pages/admin/Tenant'
 import Plans from './pages/admin/Plans'
 import { Splash } from './components/brand/Logo'
+import { PremiumGate, Upgrade } from './components/plan/Premium'
 
 function ProtectedRoute({ children }) {
   const { user, role, isAppAdmin, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
@@ -108,14 +109,15 @@ export default function App() {
           <Route path="/customers" element={<StaffRoute><Customers /></StaffRoute>} />
           <Route path="/customers/:id" element={<StaffRoute><Customer /></StaffRoute>} />
           <Route path="/services" element={<ManagerRoute><Services /></ManagerRoute>} />
-          <Route path="/sms" element={<ManagerRoute><TextMessages /></ManagerRoute>} />
+          <Route path="/sms" element={<ManagerRoute><PremiumGate feature="/sms"><TextMessages /></PremiumGate></ManagerRoute>} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/cash" element={<StaffRoute><Cash /></StaffRoute>} />
           <Route path="/prices" element={<Navigate to="/services" replace />} />
           <Route path="/staff" element={<ManagerRoute><Staff /></ManagerRoute>} />
           <Route path="/users" element={<Navigate to="/staff" replace />} />
           <Route path="/dashboard" element={<ManagerRoute><Dashboard /></ManagerRoute>} />
-          <Route path="/expenses" element={<ManagerRoute><Expenses /></ManagerRoute>} />
+          <Route path="/expenses" element={<ManagerRoute><PremiumGate feature="/expenses"><Expenses /></PremiumGate></ManagerRoute>} />
+          <Route path="/upgrade" element={<StaffRoute><Upgrade /></StaffRoute>} />
           <Route path="/tenants" element={<AppAdminRoute><Tenants /></AppAdminRoute>} />
           <Route path="/tenants/:shopId" element={<AppAdminRoute><Tenant /></AppAdminRoute>} />
           <Route path="/plans" element={<AppAdminRoute><Plans /></AppAdminRoute>} />
