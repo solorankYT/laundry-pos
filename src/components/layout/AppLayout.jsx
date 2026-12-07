@@ -146,7 +146,7 @@ export default function AppLayout() {
     <div className="h-dvh overflow-hidden bg-puti flex">
 
       {/* SIDEBAR */}
-      <aside className="hidden md:flex flex-col &>*:shrink-0 shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
+      <aside className="hidden md:flex flex-col *:shrink-0 shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
 
         <div className="mb-4 flex min-h-12 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
           <Mark size={32} className="text-tina-ink lg:hidden" title="Labada" />
