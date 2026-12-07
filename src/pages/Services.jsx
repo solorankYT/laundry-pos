@@ -10,6 +10,7 @@ import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
 import Skeleton from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
 
 function priceLabel(item, kind) {
   if (kind === 'addon' || item.pricing !== 'per_kg') return `${peso(item.price)}${kind === 'service' ? ' per load' : ''}`
@@ -161,7 +162,7 @@ function CatalogCard({ kind, title, addLabel, emptyText, items, onEdit, onAdd, o
       {error && <p role="alert" className="mx-5 mb-2 rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
       {list.length === 0 ? (
-        <p className="px-5 pb-5 pt-1 text-sm text-muted">{emptyText}</p>
+        <EmptyState message={emptyText} />
       ) : (
         <DndContext
           sensors={sensors}

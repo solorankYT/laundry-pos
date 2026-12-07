@@ -11,6 +11,7 @@ import { saveError } from '../components/settings/forms'
 import {
   CUSTOMER_ORDERS_PAGE_SIZE, deleteCustomer, fetchCustomer, fetchCustomerOrders, initials, lastVisit, visitEvery,
 } from '../lib/customers'
+import EmptyState from '../components/ui/EmptyState'
 
 const dateTime = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
 const longDate = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'long', day: 'numeric', year: 'numeric' })
@@ -129,9 +130,9 @@ export default function Customer() {
             {[0, 1, 2, 3].map(index => <li key={index} className="h-[68px] px-5 py-3"><div className="h-4 w-56 rounded-control bg-tina-50" /></li>)}
           </ul>
         ) : orders.error ? (
-          <p className="border-t border-line px-5 py-10 text-center text-sm text-uling">Orders could not be loaded. Check the connection.</p>
+          <p role="alert" className="border-t border-line px-5 py-10 text-center text-sm text-danger">Orders could not be loaded. Check the connection, then reopen this page.</p>
         ) : orders.rows.length === 0 ? (
-          <p className="border-t border-line px-5 py-10 text-center text-sm text-muted">No orders yet. Tap <b>New order</b> to start one with their details filled in.</p>
+          <EmptyState className="border-t border-line" message="No orders yet for this customer." />
         ) : (
           <ul className="divide-y divide-line border-t border-line">
             {orders.rows.map(order => {

@@ -1,9 +1,11 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet } from 'lucide-react'
+import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet, WifiOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
 import { Logo, Mark } from '../brand/Logo'
+import Pill from '../ui/Pill'
+import Notice from '../ui/Notice'
 import UpdateBanner from './UpdateBanner'
 
 function subscribeToConnection(onChange) {
@@ -198,15 +200,19 @@ export default function AppLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <UpdateBanner />
         {!online && (
-          <p className="shrink-0 bg-warning-bg px-4 py-2 text-sm text-warning" role="status">
-            You’re offline. Use the paper log until the connection returns.
-          </p>
+          // A small, calm pill that never blocks the screen. Orders are not saved while
+          // offline, so it points staff to the paper log.
+          <div className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-[85] flex justify-center px-4" role="status">
+            <Pill tone="warning" icon={WifiOff} size="md" className="shadow-raised">
+              Offline · use the paper log
+            </Pill>
+          </div>
         )}
         {/* PAGE CONTENT */}
         {/* relative: hidden screen-reader tables (position: absolute) stay inside the scroll area
             instead of stretching the whole page below the last card. */}
         <main className="relative flex-1 overflow-y-auto flex flex-col">
-          {signOutError && <p className="bg-danger-bg px-4 py-2 text-sm text-danger" role="alert">{signOutError}</p>}
+          {signOutError && <Notice className="m-3">{signOutError}</Notice>}
           <div className="flex-1">
             <Outlet />
           </div>

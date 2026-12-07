@@ -29,6 +29,7 @@ import {
   sumExpenses,
 } from '../lib/expenses';
 import { staffName, useStaffNames } from '../lib/staffNames';
+import EmptyState from '../components/ui/EmptyState';
 
 const monthShort = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'short' });
 const monthLong = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' });
@@ -338,7 +339,7 @@ function ByCategory({ rows, total, collected }) {
       <h2 id="category-heading" className="text-section text-uling">Where the money went</h2>
       <p className="mt-0.5 text-sm text-muted">Share of expenses in this period</p>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">No expenses in this period yet.</p>
+        <EmptyState message="No expenses in this period yet." />
       ) : (
         <ul className="mt-5 space-y-4">
           {rows.map((row) => {
@@ -389,7 +390,7 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
       <p className="mt-0.5 text-sm text-muted">Cash taken from the drawer on the Cash page is included automatically.</p>
 
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-sm text-muted">Nothing recorded yet. Tap <b>Add expense</b> for rent, salaries, bills and supplies.</p>
+        <EmptyState message="Nothing recorded yet. Add rent, salaries, bills and supplies." />
       ) : (
         <div className="mt-3">
           {groups.map((group) => (

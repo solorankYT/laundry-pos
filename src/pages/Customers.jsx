@@ -6,6 +6,7 @@ import CustomerSheet from '../components/customers/CustomerSheet'
 import { button } from '../components/orders/buttons'
 import { peso } from '../components/orders/orderData'
 import { CUSTOMER_PAGE_SIZE, CUSTOMER_SORTS, fetchCustomers, initials, lastVisit } from '../lib/customers'
+import EmptyState from '../components/ui/EmptyState'
 
 export default function Customers() {
   const navigate = useNavigate()
@@ -123,17 +124,14 @@ export default function Customers() {
           </ul>
         ) : loaded.error ? (
           <div className="px-5 py-12 text-center">
-            <p className="text-sm text-uling">Customers could not be loaded. Check the connection.</p>
+            <p className="text-sm text-danger">Customers could not be loaded. Check the connection, then try again.</p>
             <button type="button" onClick={() => setRetry(value => value + 1)} className={`mt-3 ${button('secondary')}`}>Try again</button>
           </div>
         ) : loaded.rows.length === 0 ? (
-          <div className="px-5 py-14 text-center">
-            <UserRound size={32} aria-hidden="true" className="mx-auto text-muted" />
-            <p className="mt-3 text-sm font-semibold text-uling">{search ? `No customer matches “${search}”` : 'No customers yet'}</p>
-            <p className="mt-1 text-sm text-muted">
-              {search ? 'Check the spelling or search by phone number.' : 'Customers are added automatically with their first order, or tap Add customer.'}
-            </p>
-          </div>
+          <EmptyState
+            className="py-14"
+            message={search ? `No customer matches “${search}”. Check the spelling or search by phone.` : 'No customers yet. They are added with their first order.'}
+          />
         ) : (
           <ul className="divide-y divide-line">
             {loaded.rows.map(customer => (
