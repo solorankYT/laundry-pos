@@ -57,12 +57,12 @@ export function trialLabel(trialEndsOn) {
   return `Trial · ${days} day${days === 1 ? '' : 's'} left`
 }
 
-// "250 texts a month · Expenses", "14-day free trial · No texts · Expenses", for a plan from
-// admin_plans().
+// "250 texts a month · Expenses · Owner + 5 staff", for a plan from admin_plans().
 export function planFeatures(plan) {
   const parts = []
   if (plan.trial_days) parts.push(`${plan.trial_days}-day free trial`)
   parts.push(plan.sms_monthly_limit > 0 ? `${plan.sms_monthly_limit} texts a month` : 'No texts')
   parts.push(plan.expenses ? 'Expenses' : 'No Expenses')
+  parts.push(plan.staff_limit == null ? 'Unlimited staff' : `Owner + ${plan.staff_limit} staff`)
   return parts.join(' · ')
 }

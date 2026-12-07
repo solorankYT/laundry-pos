@@ -171,13 +171,13 @@ begin
     raise exception 'upgrading did not clear the trial';
   end if;
   begin
-    perform public.admin_save_plan(null, 'Bad trial', 0, 0, null, true, true, 0, false);
+    perform public.admin_save_plan(null, 'Bad trial', 0, 0, null, true, true, 0, false, null);
     raise exception 'a 0-day trial was accepted';
   exception when invalid_parameter_value then null;
   end;
   -- Highlighting another plan takes the highlight off Standard.
   perform public.admin_save_plan((select id from public.admin_plans() where name = 'Pro'), 'Pro', 1999, 2000,
-    null, true, true, null, true);
+    null, true, true, null, true, null);
   if (select string_agg(name, ',') from public.admin_plans() where featured) <> 'Pro' then
     raise exception 'two plans are highlighted';
   end if;
