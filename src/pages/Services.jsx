@@ -141,7 +141,7 @@ function CatalogCard({ kind, title, addLabel, emptyText, items, onEdit, onAdd, o
   }
 
   return (
-    <section aria-labelledby={`${kind}-heading`} className="rounded-2xl border border-line bg-surface">
+    <section aria-labelledby={`${kind}-heading`} className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2">
         <h2 id={`${kind}-heading`} className="text-lg font-semibold text-uling">{title}</h2>
         <button type="button" onClick={onAdd} className={button('secondary')}>
@@ -199,7 +199,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={`relative flex min-h-14 items-center rounded-xl bg-surface ${
-        isDragging ? 'z-10 shadow-lg ring-1 ring-line' : ''
+        isDragging ? 'z-10 shadow-raised ring-1 ring-line' : ''
       }`}
     >
       {sortable && (
@@ -209,7 +209,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
           aria-label={`Drag to reorder ${item.name}`}
           {...attributes}
           {...listeners}
-          className={`grid h-14 w-11 shrink-0 touch-none place-items-center rounded-xl text-muted hover:bg-puti hover:text-uling ${
+          className={`grid h-14 w-12 shrink-0 touch-none place-items-center rounded-xl text-muted hover:bg-puti hover:text-uling ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -250,7 +250,7 @@ function DiscountsCard({ settings, onEdit }) {
     ['Who can give them', settings?.discounts_managers_only ? 'Owners only' : 'Everyone'],
   ]
   return (
-    <section aria-labelledby="discounts-heading" className="rounded-2xl border border-line bg-surface">
+    <section aria-labelledby="discounts-heading" className="rounded-card border border-line bg-surface">
       <div className="px-5 pt-4 pb-1">
         <h2 id="discounts-heading" className="text-lg font-semibold text-uling">Discounts</h2>
         <p className="text-sm text-muted">What cashiers see under “Adjust price”. Free and Other amount are always there.</p>
@@ -375,7 +375,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
           </p>
         )}
 
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-uling">
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-uling">
           <input type="checkbox" checked={hidden} onChange={e => setHidden(e.target.checked)} className="h-5 w-5 accent-tina-ink" />
           Hide from new orders
         </label>
@@ -391,7 +391,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
       {item && (
         <div className="mt-6 border-t border-line pt-4">
           {!confirmingDelete ? (
-            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-11 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-12 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
               Delete this {noun}
             </button>
           ) : (
@@ -412,7 +412,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
                   type="button"
                   onClick={remove}
                   disabled={busy || confirmName.trim() !== item.name.trim()}
-                  className="min-h-11 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40"
+                  className="min-h-12 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40"
                 >
                   {busy ? 'Deleting…' : `Delete ${noun}`}
                 </button>
@@ -463,7 +463,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
     else onSaved()
   }
 
-  const chip = 'inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-surface pl-3.5 pr-1 text-sm font-semibold text-uling'
+  const chip = 'inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface pl-3.5 pr-1 text-sm font-semibold text-uling'
   const removeChip = 'grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-puti'
 
   return (

@@ -50,7 +50,7 @@ export default function Staff() {
       ) : !people ? (
         <p role="status" className="text-sm text-muted">Loading staff…</p>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {people.map(person => (
             <li key={person.user_id}>
               <button
@@ -60,7 +60,7 @@ export default function Staff() {
               >
                 <span
                   aria-hidden="true"
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold ${person.active ? 'bg-puti text-uling' : 'bg-puti text-muted'}`}
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-sm font-semibold ${person.active ? 'bg-puti text-uling' : 'bg-puti text-muted'}`}
                 >
                   {(person.display_name.trim()[0] || '?').toUpperCase()}
                 </span>

@@ -73,7 +73,7 @@ export default function DateRangeSelector({
           <div
             className="
               fixed inset-0
-              bg-black/10
+              bg-scrim
               z-40
               sm:hidden
             "
@@ -102,7 +102,7 @@ export default function DateRangeSelector({
               bg-surface
               border border-line
               rounded-xl
-              shadow-lg
+              shadow-raised
               z-50
               overflow-hidden
             "
@@ -168,7 +168,7 @@ export default function DateRangeSelector({
                     }
                     className="
                       w-full
-                      h-11
+                      h-12
                       px-3
                       text-sm
                       bg-puti
@@ -209,7 +209,7 @@ export default function DateRangeSelector({
                     }
                     className="
                       w-full
-                      h-11
+                      h-12
                       px-3
                       text-sm
                       bg-puti
@@ -237,7 +237,7 @@ export default function DateRangeSelector({
                 }}
                 className="
                   w-full
-                  h-11
+                  h-12
                   mt-4
                   rounded-lg
                   bg-uling

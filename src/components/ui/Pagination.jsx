@@ -12,7 +12,7 @@ function pageList(page, pageCount) {
   return list
 }
 
-const CELL = 'grid h-11 min-w-11 place-items-center rounded-control px-2 text-sm font-semibold transition-colors'
+const CELL = 'grid h-12 min-w-11 place-items-center rounded-control px-2 text-sm font-semibold transition-colors'
 
 // Previous / numbered pages / Next, sized for fingers on a tablet. page is zero-based.
 export default function Pagination({ page, pageSize, total, onChange, label = 'Pages', noun = 'items', className = '' }) {

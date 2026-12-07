@@ -93,13 +93,13 @@ export default function Tenants() {
                 value={query}
                 onChange={e => setQuery(e.target.value)}
                 placeholder="Search shop, owner or phone"
-                className="h-11 w-full rounded-control border border-line bg-surface pr-3 pl-9 text-sm text-uling outline-none placeholder:text-muted focus:border-tina-ink"
+                className="h-12 w-full rounded-control border border-line bg-surface pr-3 pl-9 text-sm text-uling outline-none placeholder:text-muted focus:border-tina-ink"
               />
             </label>
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-line p-8 text-center text-muted">
+            <p className="rounded-card border border-dashed border-line p-8 text-center text-muted">
               {tenants.length === 0 ? 'No shops yet. Add your first tenant.' : 'No shops match.'}
             </p>
           ) : (
@@ -176,7 +176,7 @@ function TenantList({ tenants, onPay }) {
   return (
     <>
       {/* Wide screens: a table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-line bg-surface lg:block">
+      <div className="hidden overflow-hidden rounded-card border border-line bg-surface lg:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line bg-puti text-xs font-semibold text-muted">
             <tr>
@@ -223,7 +223,7 @@ function TenantList({ tenants, onPay }) {
       {/* Phones and tablets: cards */}
       <ul className="space-y-3 lg:hidden">
         {tenants.map(tenant => (
-          <li key={tenant.shop_id} className="rounded-2xl border border-line bg-surface">
+          <li key={tenant.shop_id} className="rounded-card border border-line bg-surface">
             <Link to={`/tenants/${tenant.shop_id}`} className="flex items-start gap-3 px-4 pt-3.5 pb-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-uling">{tenant.name}</span>

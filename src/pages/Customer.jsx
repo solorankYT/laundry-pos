@@ -61,9 +61,9 @@ export default function Customer() {
       <BackLink />
 
       {!current ? (
-        <div role="status" aria-label="Loading" className="h-40 animate-pulse rounded-2xl bg-puti" />
+        <div role="status" aria-label="Loading" className="h-40 animate-pulse rounded-card bg-puti" />
       ) : current.error ? (
-        <div className="rounded-2xl border border-line bg-surface px-5 py-10 text-center">
+        <div className="rounded-card border border-line bg-surface px-5 py-10 text-center">
           <p className="text-sm text-uling">This customer could not be loaded. Check the connection.</p>
           <button type="button" onClick={() => setReload(value => value + 1)} className={`mt-3 ${button('secondary')}`}>Try again</button>
         </div>
@@ -96,7 +96,7 @@ export default function Customer() {
           </header>
 
           {data.notes && (
-            <p className="flex gap-2.5 rounded-2xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning">
+            <p className="flex gap-2.5 rounded-card border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-warning">
               <NotebookPen size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
               <span className="whitespace-pre-line">{data.notes}</span>
             </p>
@@ -118,7 +118,7 @@ export default function Customer() {
         </>
       )}
 
-      <section aria-labelledby="history-heading" className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section aria-labelledby="history-heading" className="overflow-hidden rounded-card border border-line bg-surface">
         <div className="flex items-baseline justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
           <h2 id="history-heading" className="text-lg font-semibold text-uling">Order history</h2>
           {orders && !orders.error && <p className="text-sm text-muted">{orders.total.toLocaleString()} {orders.total === 1 ? 'order' : 'orders'}</p>}
@@ -197,7 +197,7 @@ export default function Customer() {
 
 function BackLink() {
   return (
-    <Link to="/customers" className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-muted hover:bg-puti hover:text-uling">
+    <Link to="/customers" className="-ml-2 inline-flex h-12 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-muted hover:bg-puti hover:text-uling">
       <ArrowLeft size={18} aria-hidden="true" />Customers
     </Link>
   )
@@ -205,7 +205,7 @@ function BackLink() {
 
 function Stat({ label, value, note }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-card border border-line bg-surface p-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
       <dd className="num mt-1 truncate text-xl font-semibold text-uling sm:text-2xl">{value}</dd>
       {note && <dd className="mt-0.5 truncate text-xs text-muted">{note}</dd>}

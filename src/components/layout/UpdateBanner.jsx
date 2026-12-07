@@ -22,7 +22,7 @@ export default function UpdateBanner() {
       <button
         type="button"
         onClick={() => updateServiceWorker(true)}
-        className="inline-flex min-h-10 items-center gap-1.5 rounded-control bg-surface px-3 font-semibold text-tina-ink hover:bg-tina-50"
+        className="inline-flex min-h-12 items-center gap-1.5 rounded-control bg-surface px-3 font-semibold text-tina-ink hover:bg-tina-50"
       >
         <RefreshCw size={15} aria-hidden="true" />
         Reload now

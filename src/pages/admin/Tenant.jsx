@@ -97,7 +97,7 @@ export default function Tenant() {
                   </span>
                 </span>
                 <span className="shrink-0 font-semibold tabular-nums text-uling">{peso(payment.amount)}</span>
-                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-bg hover:text-danger">
+                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-lg text-muted hover:bg-danger-bg hover:text-danger">
                   <Trash2 size={16} aria-hidden="true" />
                 </button>
               </li>
@@ -248,7 +248,7 @@ function firstUnpaid(shop) {
 
 function BackLink() {
   return (
-    <Link to="/tenants" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-muted hover:text-uling">
+    <Link to="/tenants" className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-muted hover:text-uling">
       <ArrowLeft size={16} aria-hidden="true" />
       All tenants
     </Link>

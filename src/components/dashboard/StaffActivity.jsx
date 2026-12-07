@@ -3,7 +3,7 @@ import { formatPesoShort } from '../../lib/dateRanges';
 // Who took orders and who recorded payments: the counter's accountability at a glance.
 export default function StaffActivity({ rows }) {
   return (
-    <section aria-labelledby="staff-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="staff-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <h2 id="staff-heading" className="text-lg font-semibold text-uling">Staff at the counter</h2>
       <p className="mt-0.5 text-sm text-muted">Orders each person took and money they recorded</p>
 

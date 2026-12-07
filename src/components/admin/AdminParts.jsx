@@ -41,7 +41,7 @@ export function Switch({ checked, onChange, title, hint, disabled }) {
 // A titled card on a page, with an optional action button on the right.
 export function Section({ id, title, hint, action, children }) {
   return (
-    <section aria-labelledby={id} className="rounded-2xl border border-line bg-surface">
+    <section aria-labelledby={id} className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
         <div className="min-w-0">
           <h2 id={id} className="text-lg font-semibold text-uling">{title}</h2>
@@ -124,7 +124,7 @@ export function RecordPaymentSheet({ shopId, shopName, fee, period, onClose, onS
           <legend className="mb-1.5 text-sm font-medium text-uling">Paid by</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PAYMENT_METHODS.map(option => (
-              <label key={option.value} className={`flex min-h-11 cursor-pointer items-center justify-center rounded-control border px-2 text-sm font-semibold ${method === option.value ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling'}`}>
+              <label key={option.value} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-2 text-sm font-semibold ${method === option.value ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling'}`}>
                 <input type="radio" name="method" value={option.value} checked={method === option.value} onChange={() => setMethod(option.value)} className="sr-only" />
                 {option.label}
               </label>

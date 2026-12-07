@@ -9,7 +9,7 @@ export default function Settings() {
         <p className="mt-1 text-base text-muted">How the app looks on this device.</p>
       </header>
 
-      <section aria-labelledby="appearance-heading" className="rounded-2xl border border-line bg-surface p-5">
+      <section aria-labelledby="appearance-heading" className="rounded-card border border-line bg-surface p-5">
         <h2 id="appearance-heading" className="text-lg font-semibold text-uling">Appearance</h2>
         <p className="mt-0.5 mb-4 text-sm text-muted">
           Auto follows this phone or computer’s own setting. Each device remembers its choice.

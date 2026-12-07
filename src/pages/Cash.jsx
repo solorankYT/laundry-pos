@@ -58,7 +58,7 @@ export default function Cash() {
         <>
           {needsStart && <StartCheck expected={shift?.opening_expected ?? drawer.opening_expected} onDone={reload} />}
 
-          <section aria-labelledby="shift-heading" className="rounded-2xl border border-line bg-surface">
+          <section aria-labelledby="shift-heading" className="rounded-card border border-line bg-surface">
             <div className="border-b border-line p-5">
               <h2 id="shift-heading" className="text-lg font-semibold text-uling">This shift</h2>
               {shift ? (
@@ -146,7 +146,7 @@ function StartCheck({ expected, onDone }) {
   }
 
   return (
-    <section aria-labelledby="start-heading" className="rounded-2xl border border-warning/40 bg-warning-bg p-5">
+    <section aria-labelledby="start-heading" className="rounded-card border border-warning/40 bg-warning-bg p-5">
       <h2 id="start-heading" className="text-lg font-semibold text-warning">Start of shift</h2>
       <p className="mt-1 text-sm text-warning">
         Count the change in the drawer. Is it <strong className="num">{peso(expected)}</strong>?
@@ -213,7 +213,7 @@ function CashOut({ onClose, onSaved }) {
                 type="button"
                 aria-pressed={reason === option}
                 onClick={() => setReason(option)}
-                className={`min-h-10 rounded-full border px-3.5 text-sm font-medium ${reason === option ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling hover:bg-puti'}`}
+                className={`min-h-12 rounded-full border px-3.5 text-sm font-medium ${reason === option ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling hover:bg-puti'}`}
               >
                 {option}
               </button>
@@ -378,7 +378,7 @@ function OwnerCash({ version, onChanged, changeFund, openSheet }) {
 
   return (
     <>
-      <section aria-labelledby="receive-heading" className="rounded-2xl border border-line bg-surface p-5">
+      <section aria-labelledby="receive-heading" className="rounded-card border border-line bg-surface p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="receive-heading" className="text-lg font-semibold text-uling">Cash to receive</h2>
           {waiting.length > 0 && <span className="num text-lg font-semibold text-uling">{peso(waitingTotal)}</span>}
@@ -408,7 +408,7 @@ function OwnerCash({ version, onChanged, changeFund, openSheet }) {
         )}
       </section>
 
-      <section aria-labelledby="history-heading" className="rounded-2xl border border-line bg-surface">
+      <section aria-labelledby="history-heading" className="rounded-card border border-line bg-surface">
         <div className="flex items-baseline justify-between gap-3 p-5 pb-3">
           <h2 id="history-heading" className="text-lg font-semibold text-uling">Past shifts</h2>
           <button type="button" onClick={() => openSheet({ kind: 'change-fund' })} className="text-sm font-semibold text-uling underline decoration-line underline-offset-4">

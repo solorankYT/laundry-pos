@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FiDownload, FiX } from 'react-icons/fi';
+import { Download, X } from 'lucide-react';
 import { getRangeForPreset, formatRangeLabel, isValidCustomRange, PRESETS } from '../../lib/dateRanges';
 
 const REPORT_OPTIONS = [
@@ -53,12 +53,12 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="fixed inset-0 bg-scrim flex items-center justify-center z-50 px-4">
       <div className="bg-surface rounded-xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-5">
         <div className="flex items-center justify-between mb-4">
           <h2 id="export-title" className="text-base font-semibold text-uling">Export Report</h2>
           <button aria-label="Close export" disabled={status === 'working'} onClick={onClose} className="text-muted hover:text-muted">
-            <FiX size={18} />
+            <X size={18} />
           </button>
         </div>
 
@@ -141,7 +141,7 @@ export default function ExportDialog({ open, onClose, initialPreset = 'today', i
             disabled={!validRange || status === 'working'}
             className="flex items-center gap-1.5 text-sm font-medium px-3.5 py-2 bg-uling text-puti rounded-lg disabled:opacity-60"
           >
-            <FiDownload size={14} />
+            <Download size={14} />
             {status === 'working' ? 'Preparing\u2026' : 'Export to Excel'}
           </button>
         </div>

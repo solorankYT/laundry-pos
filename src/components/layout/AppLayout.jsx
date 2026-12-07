@@ -1,7 +1,6 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare, FiBriefcase, FiLayers } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Banknote, UsersRound, Wallet } from 'lucide-react'
+import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
 import { Logo, Mark } from '../brand/Logo'
@@ -40,14 +39,14 @@ export default function AppLayout() {
       label: 'Dashboard',
       section: 'Overview',
       path: '/dashboard',
-      icon: FiHome,
+      icon: House,
       admin: true,
     },
     {
       label: 'Orders',
       section: 'Counter',
       path: '/orders',
-      icon: FiList,
+      icon: List,
       staff: true,
     },
     {
@@ -79,7 +78,7 @@ export default function AppLayout() {
       label: 'Services',
       section: 'Shop setup',
       path: '/services',
-      icon: FiTag,
+      icon: Tag,
       admin: true,
       more: true,
     },
@@ -87,7 +86,7 @@ export default function AppLayout() {
       label: 'SMS',
       section: 'Shop setup',
       path: '/sms',
-      icon: FiMessageSquare,
+      icon: MessageSquare,
       admin: true,
       more: true,
     },
@@ -95,7 +94,7 @@ export default function AppLayout() {
       label: 'Staff',
       section: 'Shop setup',
       path: '/staff',
-      icon: FiUsers,
+      icon: Users,
       admin: true,
       more: true,
     },
@@ -103,14 +102,14 @@ export default function AppLayout() {
       label: 'Tenants',
       section: 'App admin',
       path: '/tenants',
-      icon: FiBriefcase,
+      icon: Briefcase,
       appAdmin: true,
     },
     {
       label: 'Plans',
       section: 'App admin',
       path: '/plans',
-      icon: FiLayers,
+      icon: Layers,
       appAdmin: true,
       more: true,
     },
@@ -118,7 +117,7 @@ export default function AppLayout() {
       label: 'Settings',
       section: 'Shop setup',
       path: '/settings',
-      icon: FiSettings,
+      icon: Settings,
       more: true,
     },
   ]
@@ -135,9 +134,9 @@ export default function AppLayout() {
     .map(name => ({ name, items: visibleNavItems.filter(item => item.section === name) }))
     .filter(section => section.items.length > 0)
   const sideLink = ({ isActive }) =>
-    `flex flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-xs leading-tight transition-colors lg:h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm ${
+    `flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-xs leading-tight transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm ${
       isActive
-        ? 'bg-puti font-semibold text-uling'
+        ? 'bg-tina-50 font-semibold text-tina-ink'
         : 'font-medium text-muted hover:bg-puti hover:text-uling'
     }`
 
@@ -147,7 +146,7 @@ export default function AppLayout() {
       {/* SIDEBAR */}
       <aside className="hidden md:flex flex-col shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
 
-        <div className="mb-4 flex min-h-10 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
+        <div className="mb-4 flex min-h-12 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
           <Mark size={32} className="text-tina-ink lg:hidden" title="Labada" />
           <Logo height={28} className="hidden lg:block" />
           <span className="hidden max-w-full truncate text-xs font-medium text-muted lg:block">
@@ -162,7 +161,7 @@ export default function AppLayout() {
               <div className="flex flex-col gap-0.5">
                 {items.map(({ label, path, icon }) => (
                   <NavLink key={path} to={path} className={sideLink}>
-                    {createElement(icon, { size: 18, className: 'shrink-0', 'aria-hidden': true })}
+                    {createElement(icon, { size: 20, className: 'shrink-0', 'aria-hidden': true })}
                     <span className="max-w-full truncate">{label}</span>
                   </NavLink>
                 ))}
@@ -178,7 +177,7 @@ export default function AppLayout() {
 
           <div className="flex flex-col gap-0.5">
             <NavLink to="/change-password" className={sideLink}>
-              <FiKey size={18} className="shrink-0" aria-hidden="true" />
+              <KeyRound size={20} className="shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate"><span className="lg:hidden">Password</span><span className="hidden lg:inline">Change password</span></span>
             </NavLink>
 
@@ -186,9 +185,9 @@ export default function AppLayout() {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="flex w-full flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-xs font-medium leading-tight text-muted transition-colors hover:bg-danger-bg hover:text-danger disabled:opacity-50 lg:h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm"
+              className="flex w-full flex-col items-center justify-center gap-1 min-h-12 rounded-control px-1 py-2 text-xs font-medium leading-tight text-muted transition-colors hover:bg-danger-bg hover:text-danger disabled:opacity-50 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm"
             >
-              <FiLogOut size={18} className="shrink-0" aria-hidden="true" />
+              <LogOut size={20} className="shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate">{signingOut ? 'Signing out…' : 'Sign out'}</span>
             </button>
           </div>

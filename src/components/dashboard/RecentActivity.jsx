@@ -36,7 +36,7 @@ export default function RecentActivity({ events, branchNames }) {
   const today = businessDateKey(new Date());
 
   return (
-    <section aria-labelledby="activity-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="activity-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <h2 id="activity-heading" className="text-lg font-semibold text-uling">What happened recently</h2>
 
       {events === null ? (

@@ -34,7 +34,7 @@ export default function SalesChart({ series, methods }) {
   const latestIndex = byHour ? -1 : points.length - 1;
 
   return (
-    <section aria-labelledby="sales-chart-heading" className="flex flex-col rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="sales-chart-heading" className="flex flex-col rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="sales-chart-heading" className="text-lg font-semibold text-uling">
           {byHour ? 'Money collected by hour' : 'Money collected each day'}

@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
 
-const ITEM_CLASS = 'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
+const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
 
 // Phone menu: the main pages, a More button for everything else (and the account), and + for a new order.
 export default function MobileNav({ items, moreItems, email, shopName, onSignOut, signingOut, canAddOrder = true }) {
@@ -18,16 +18,16 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-line bg-surface/95 p-1.5 shadow-lg backdrop-blur-xl">
+        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-line bg-surface p-1.5 shadow-raised">
           {items.map(({ path, label, icon }) => (
             <NavLink
               key={path}
               to={path}
               className={({ isActive }) =>
-                `${ITEM_CLASS} ${isActive ? 'bg-puti text-uling' : 'text-muted'}`
+                `${ITEM_CLASS} ${isActive ? 'bg-tina-50 text-tina-ink' : 'text-muted'}`
               }
             >
-              {createElement(icon, { size: 18, 'aria-hidden': true })}
+              {createElement(icon, { size: 20, 'aria-hidden': true })}
               <span className="max-w-full truncate text-xs font-semibold leading-none">{label}</span>
             </NavLink>
           ))}
@@ -37,9 +37,9 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
             aria-haspopup="dialog"
             aria-expanded={moreOpen}
             aria-current={onMorePage ? 'page' : undefined}
-            className={`${ITEM_CLASS} ${moreOpen || onMorePage ? 'bg-puti text-uling' : 'text-muted'}`}
+            className={`${ITEM_CLASS} ${moreOpen || onMorePage ? 'bg-tina-50 text-tina-ink' : 'text-muted'}`}
           >
-            <Ellipsis size={18} aria-hidden="true" />
+            <Ellipsis size={20} aria-hidden="true" />
             <span className="max-w-full truncate text-xs font-semibold leading-none">More</span>
           </button>
         </div>
@@ -48,7 +48,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
             type="button"
             onClick={() => navigate('/orders?action=new')}
             aria-label="Add order"
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-tina text-white shadow-lg"
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-tina text-white shadow-raised"
           >
             <Plus size={24} aria-hidden="true" />
           </button>
@@ -70,7 +70,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
   )
 }
 
-const ROW_CLASS = 'flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium'
+const ROW_CLASS = 'flex min-h-12 items-center gap-3 rounded-control px-3 text-sm font-medium'
 
 function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, onClose }) {
   const closeRef = useRef(null)
@@ -84,21 +84,21 @@ function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, on
 
   return (
     <div className="fixed inset-0 z-[70] md:hidden">
-      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-black/30" />
+      <button type="button" aria-label="Close menu" tabIndex={-1} onClick={onClose} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="more-sheet-title"
-        className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl"
+        className="sheet-in absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-sheet bg-surface px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-raised"
       >
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 id="more-sheet-title" className="text-base font-semibold text-uling">More</h2>
+          <h2 id="more-sheet-title" className="text-section text-uling">More</h2>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-puti text-muted"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-puti text-muted"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -113,7 +113,7 @@ function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, on
                 to={path}
                 onClick={onClose}
                 aria-current={active ? 'page' : undefined}
-                className={`${ROW_CLASS} ${active ? 'bg-puti text-uling' : 'text-uling hover:bg-puti'}`}
+                className={`${ROW_CLASS} ${active ? 'bg-tina-50 text-tina-ink' : 'text-uling hover:bg-puti'}`}
               >
                 {createElement(icon, { size: 18, 'aria-hidden': true, className: 'shrink-0 text-muted' })}
                 <span className="flex-1">{label}</span>

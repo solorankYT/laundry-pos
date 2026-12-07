@@ -53,7 +53,7 @@ function TextMessagesCard() {
   if (overview === undefined) return null
   if (overview === null) {
     return (
-      <section aria-labelledby="sms-heading" className="rounded-2xl border border-line bg-surface p-5">
+      <section aria-labelledby="sms-heading" className="rounded-card border border-line bg-surface p-5">
         <h2 id="sms-heading" className="text-lg font-semibold text-uling">Text messages</h2>
         <p className="mt-1 text-sm text-muted">Text messages are not set up yet. Ask the app administrator to turn them on.</p>
       </section>
@@ -75,7 +75,7 @@ function TextMessagesCard() {
   }
 
   return (
-    <section aria-labelledby="sms-heading" className="rounded-2xl border border-line bg-surface">
+    <section aria-labelledby="sms-heading" className="rounded-card border border-line bg-surface">
       <div className="px-5 pt-4">
         <h2 id="sms-heading" className="text-lg font-semibold text-uling">Text messages</h2>
         <p className="text-sm text-muted">Customers get a text when their laundry is marked ready.</p>
@@ -99,7 +99,7 @@ function TextMessagesCard() {
 
         <div className={overview.enabled ? '' : 'opacity-60'}>
           <p className="mb-1.5 text-sm font-medium text-uling">What customers receive</p>
-          <p className="rounded-2xl rounded-bl-md bg-puti px-4 py-3 text-sm leading-snug text-uling">{preview}</p>
+          <p className="rounded-card rounded-bl-md bg-puti px-4 py-3 text-sm leading-snug text-uling">{preview}</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-muted">{cost.length} characters, {cost.parts} {cost.parts === 1 ? 'text' : 'texts'} per customer</p>
             <button type="button" onClick={() => setEditing(true)} className={button('secondary')}>Edit message</button>
@@ -179,7 +179,7 @@ function MessageEditor({ overview, sample, onClose, onSaved }) {
           <p className="mb-1.5 text-sm text-muted">Tap to add details that change for each order:</p>
           <div className="flex flex-wrap gap-2">
             {PLACEHOLDERS.map(([token, label]) => (
-              <button key={token} type="button" onClick={() => insert(token)} className="inline-flex min-h-10 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-uling hover:border-line">
+              <button key={token} type="button" onClick={() => insert(token)} className="inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold text-uling hover:border-line">
                 <Plus size={14} aria-hidden="true" />
                 {label}
               </button>
@@ -189,7 +189,7 @@ function MessageEditor({ overview, sample, onClose, onSaved }) {
 
         <div>
           <p className="mb-1.5 text-sm font-medium text-uling">Preview</p>
-          <p className="rounded-2xl rounded-bl-md bg-puti px-4 py-3 text-sm leading-snug text-uling">{preview || ' '}</p>
+          <p className="rounded-card rounded-bl-md bg-puti px-4 py-3 text-sm leading-snug text-uling">{preview || ' '}</p>
           <p className={`mt-1.5 text-sm ${cost.parts > 1 ? 'text-warning' : 'text-muted'}`}>
             {cost.length} of {cost.perText} characters, {cost.parts} {cost.parts === 1 ? 'text' : 'texts'} per customer
             {cost.parts > 1 && '. Each customer will cost more than one text.'}

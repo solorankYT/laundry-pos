@@ -2,7 +2,7 @@ import { Minus, Plus } from 'lucide-react'
 import { peso } from '../orders/orderData'
 import { BILLS, countTotal } from './cashMath'
 
-const STEP = 'grid h-11 w-11 shrink-0 place-items-center rounded-control border border-line bg-surface text-uling hover:bg-puti active:bg-puti disabled:opacity-40'
+const STEP = 'grid h-12 w-12 shrink-0 place-items-center rounded-control border border-line bg-surface text-uling hover:bg-puti active:bg-puti disabled:opacity-40'
 
 // Count cash by bill type: how many of each bill, plus coins in pesos.
 export default function CashCount({ value, onChange, disabled }) {
@@ -27,7 +27,7 @@ export default function CashCount({ value, onChange, disabled }) {
               onChange={e => set(bill, e.target.value.replace(/\D/g, '').slice(0, 4))}
               onBlur={e => set(bill, Number(e.target.value) || 0)}
               disabled={disabled}
-              className="num h-11 w-14 shrink-0 rounded-control border border-line bg-surface text-center text-base font-semibold text-uling outline-none focus:border-tina-ink"
+              className="num h-12 w-14 shrink-0 rounded-control border border-line bg-surface text-center text-base font-semibold text-uling outline-none focus:border-tina-ink"
             />
             <button type="button" onClick={() => set(bill, n + 1)} disabled={disabled} aria-label={`One more ₱${bill} bill`} className={STEP}>
               <Plus size={16} aria-hidden="true" />
@@ -48,7 +48,7 @@ export default function CashCount({ value, onChange, disabled }) {
             placeholder="0"
             onChange={e => set('coins', e.target.value.replace(/[^\d.]/g, '').slice(0, 8))}
             disabled={disabled}
-            className="num h-11 w-[8.5rem] rounded-control border border-line bg-surface pl-7 pr-3 text-base font-semibold text-uling outline-none focus:border-tina-ink"
+            className="num h-12 w-[8.5rem] rounded-control border border-line bg-surface pl-7 pr-3 text-base font-semibold text-uling outline-none focus:border-tina-ink"
           />
         </span>
         <span className="ml-auto text-right text-xs text-muted">all coins together</span>

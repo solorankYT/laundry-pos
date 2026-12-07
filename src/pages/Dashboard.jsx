@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiDownload, FiRefreshCw } from 'react-icons/fi';
+import { Download, RefreshCw } from 'lucide-react';
 
 import ExportDialog from '../components/dashboard/ExportDialog';
 import PeriodPicker from '../components/dashboard/PeriodPicker';
@@ -102,7 +102,7 @@ export default function Dashboard() {
       <select
         value={branchId}
         onChange={(event) => setBranchId(event.target.value)}
-        className={`h-11 max-w-full rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling ${className}`}
+        className={`h-12 max-w-full rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling ${className}`}
       >
         <option value="">All branches</option>
         {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -110,7 +110,7 @@ export default function Dashboard() {
     </label>
   );
 
-  const iconButton = 'grid h-11 w-11 shrink-0 place-items-center rounded-control border border-line bg-surface text-uling hover:border-line hover:bg-puti';
+  const iconButton = 'grid h-12 w-12 shrink-0 place-items-center rounded-control border border-line bg-surface text-uling hover:border-line hover:bg-puti';
 
   return (
     <div>
@@ -123,10 +123,10 @@ export default function Dashboard() {
           </div>
           {branchSelect('w-32 text-sm')}
           <button type="button" aria-label="Refresh" onClick={refresh} className={iconButton}>
-            <FiRefreshCw size={16} aria-hidden="true" />
+            <RefreshCw size={16} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Export to Excel" onClick={() => setExportOpen(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-control bg-uling text-white hover:bg-uling">
-            <FiDownload size={17} aria-hidden="true" />
+          <button type="button" aria-label="Export to Excel" onClick={() => setExportOpen(true)} className="grid h-12 w-12 shrink-0 place-items-center rounded-control bg-uling text-white hover:bg-uling">
+            <Download size={17} aria-hidden="true" />
           </button>
         </div>
         <PeriodPicker days={days} onChange={choose} branchId={branchId} compact />
@@ -144,14 +144,14 @@ export default function Dashboard() {
             {branchSelect('')}
             <PeriodPicker days={days} onChange={choose} branchId={branchId} />
             <button type="button" aria-label="Refresh" title="Refresh" onClick={refresh} className={iconButton}>
-              <FiRefreshCw size={16} aria-hidden="true" />
+              <RefreshCw size={16} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-control bg-uling px-4 text-sm font-semibold text-white hover:bg-uling"
+              className="inline-flex min-h-12 items-center gap-2 rounded-control bg-uling px-4 text-sm font-semibold text-white hover:bg-uling"
             >
-              <FiDownload size={15} aria-hidden="true" />
+              <Download size={15} aria-hidden="true" />
               Export
             </button>
           </div>
@@ -352,7 +352,7 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
             <p className="mt-1 text-xs leading-snug text-muted">{tile.note}</p>
           </>
         );
-        const className = `rounded-2xl border border-line bg-surface px-4 py-3.5 ${tile.wide ? 'col-span-2 lg:col-span-1' : ''}`;
+        const className = `rounded-card border border-line bg-surface px-4 py-3.5 ${tile.wide ? 'col-span-2 lg:col-span-1' : ''}`;
         return tile.to
           ? <Link key={tile.label} to={tile.to} className={`${className} block hover:border-line`}>{body}</Link>
           : <section key={tile.label} className={className}>{body}</section>;
@@ -383,7 +383,7 @@ function StatCard({ label, value, note, valueClass = 'text-uling', to, wide = fa
       {to && <p className="mt-2 text-sm font-semibold text-uling underline decoration-line underline-offset-4">See orders</p>}
     </>
   );
-  const className = `rounded-2xl border border-line bg-surface p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
+  const className = `rounded-card border border-line bg-surface p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
   return to
     ? <Link to={to} className={`${className} block hover:border-line`}>{body}</Link>
     : <section className={className}>{body}</section>;
@@ -416,15 +416,15 @@ function DashboardSkeleton() {
     <div role="status" aria-label="Loading dashboard" className="space-y-5 animate-pulse">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
-          <div key={index} className={`h-32 rounded-2xl bg-puti ${index === 0 ? 'col-span-2 lg:col-span-1' : ''}`} />
+          <div key={index} className={`h-32 rounded-card bg-puti ${index === 0 ? 'col-span-2 lg:col-span-1' : ''}`} />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl bg-puti" />)}
+        {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-card bg-puti" />)}
       </div>
       <div className="grid gap-5 lg:grid-cols-[5fr_3fr]">
-        <div className="h-80 rounded-2xl bg-puti" />
-        <div className="h-80 rounded-2xl bg-puti" />
+        <div className="h-80 rounded-card bg-puti" />
+        <div className="h-80 rounded-card bg-puti" />
       </div>
     </div>
   );

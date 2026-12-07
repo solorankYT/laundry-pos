@@ -492,7 +492,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     <ul
       role="listbox"
       aria-label="Saved customers"
-      className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-control border border-line bg-surface shadow-lg"
+      className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-control border border-line bg-surface shadow-raised"
     >
       {shownSuggestions.map(row => (
         <li key={row.id} role="option" aria-selected="false">
@@ -533,7 +533,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
             onClick={handleClose}
             disabled={submitting}
             aria-label={isEditing ? 'Close edit order' : 'Close new order'}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line disabled:opacity-50"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line disabled:opacity-50"
           >
             <X size={20} strokeWidth={2} />
           </button>
@@ -796,7 +796,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               type="button"
               onClick={() => setShowNotes(p => !p)}
               aria-expanded={showNotes}
-              className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
+              className="flex min-h-12 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
             >
               <NotebookPen size={16} aria-hidden="true" />
               <span>{showNotes ? 'Hide note' : 'Add note'}</span>
@@ -811,7 +811,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 }}
                 aria-expanded={priceOpen}
                 aria-controls="price-options"
-                className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
+                className="flex min-h-12 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
               >
                 <BadgePercent size={16} aria-hidden="true" />
                 <span>{priceOpen ? 'Use regular price' : 'Adjust price'}</span>
@@ -1075,7 +1075,7 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
   }, [autoFocus])
 
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
       <div className="min-w-[6rem] flex-1">
         <span className="block truncate text-sm text-uling">{item.name}</span>
         <span className="block text-xs text-muted">
@@ -1088,7 +1088,7 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${item.name}`}
-          className="grid h-10 w-10 place-items-center rounded-control border border-line bg-surface text-uling hover:border-muted"
+          className="grid h-12 w-12 place-items-center rounded-control border border-line bg-surface text-uling hover:border-muted"
         >
           <X size={15} aria-hidden="true" />
         </button>
@@ -1141,9 +1141,9 @@ function ServiceTile({
       )}
 
       {logo ? (
-        <img src={logo} alt="" className="h-10 w-10 object-contain" />
+        <img src={logo} alt="" className="h-12 w-12 object-contain" />
       ) : (
-        <span className="h-10 w-10" aria-hidden="true" />
+        <span className="h-12 w-12" aria-hidden="true" />
       )}
 
       <span className="text-sm font-semibold leading-tight text-uling">{service.name}</span>
@@ -1153,9 +1153,9 @@ function ServiceTile({
 }
 
 function CartRow({ item, onMinus, onPlus }) {
-  const stepper = 'grid h-10 w-10 place-items-center rounded-control border border-line bg-surface text-uling transition-colors hover:border-muted active:bg-puti disabled:opacity-40'
+  const stepper = 'grid h-12 w-12 place-items-center rounded-control border border-line bg-surface text-uling transition-colors hover:border-muted active:bg-puti disabled:opacity-40'
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
       <span className="min-w-[6rem] flex-1 truncate text-sm text-uling">
         {item.name}
       </span>

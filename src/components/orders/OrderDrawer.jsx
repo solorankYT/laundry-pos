@@ -196,7 +196,7 @@ export default function OrderDrawer({
         aria-hidden="true"
         className={`
           fixed inset-0 z-40
-          bg-black/50
+          bg-scrim
           transition-opacity duration-200
           ${visible ? 'opacity-100' : 'opacity-0'}
         `}
@@ -209,7 +209,7 @@ export default function OrderDrawer({
         className={`
           fixed z-50 flex flex-col bg-surface
 
-          inset-x-0 bottom-0 max-h-[92dvh] rounded-t-2xl
+          inset-x-0 bottom-0 max-h-[92dvh] rounded-t-sheet
 
           md:inset-y-0 md:right-0 md:left-auto md:w-[440px] md:max-h-none md:rounded-none
           md:border-l md:border-line
@@ -230,7 +230,7 @@ export default function OrderDrawer({
               type="button"
               onClick={handleClose}
               aria-label="Close order"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line"
+              className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line"
             >
               <X size={20} />
             </button>
@@ -263,7 +263,7 @@ export default function OrderDrawer({
               aria-selected={tab === key}
               aria-controls={`order-panel-${key}`}
               onClick={() => setTab(key)}
-              className={`min-h-10 flex-1 rounded-control text-sm font-semibold ${tab === key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
+              className={`min-h-12 flex-1 rounded-control text-sm font-semibold ${tab === key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
             >
               {label}
             </button>

@@ -30,7 +30,7 @@ export default function Plans() {
       {error && <LoadError message={error} onRetry={reload} />}
       {plans === undefined && !error && <p role="status" className="text-sm text-muted">Loading plans…</p>}
       {plans && (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {plans.length === 0 && <li className="px-5 py-4 text-sm text-muted">No plans yet.</li>}
           {plans.map(plan => (
             <li key={plan.id}>

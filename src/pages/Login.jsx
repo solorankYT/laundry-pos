@@ -39,7 +39,7 @@ export default function Login() {
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-puti p-4">
-      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <div className="w-full max-w-sm rounded-card border border-line bg-surface p-6 sm:p-8">
         <Logo height={32} className="mb-6" />
         <h1 className="text-title text-uling">Staff sign-in</h1>
         <p className="mb-6 mt-1 text-sm text-muted">

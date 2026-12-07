@@ -70,7 +70,7 @@ export default function PeriodPicker({ days, onChange, branchId, compact = false
     />
   );
 
-  const arrow = 'grid h-11 w-10 shrink-0 place-items-center text-muted hover:bg-puti hover:text-uling disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent';
+  const arrow = 'grid h-12 w-12 shrink-0 place-items-center text-muted hover:bg-puti hover:text-uling disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent';
 
   return (
     <div ref={wrapRef} className={`relative ${compact ? 'w-full' : ''}`}>
@@ -83,7 +83,7 @@ export default function PeriodPicker({ days, onChange, branchId, compact = false
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className={`flex min-h-11 min-w-0 items-center gap-2.5 px-3 text-left hover:bg-puti ${compact ? 'flex-1' : 'sm:min-w-[15rem]'}`}
+          className={`flex min-h-12 min-w-0 items-center gap-2.5 px-3 text-left hover:bg-puti ${compact ? 'flex-1' : 'sm:min-w-[15rem]'}`}
         >
           <CalendarDays size={18} aria-hidden="true" className="shrink-0 text-tina-ink" />
           <span className="min-w-0 flex-1 leading-tight">
@@ -153,7 +153,7 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
 
   return (
     <div className={wide ? '' : 'fixed inset-0 z-[70] flex items-end'}>
-      {!wide && <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/50" />}
+      {!wide && <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 bg-scrim" />}
       <section
         ref={panelRef}
         tabIndex={-1}
@@ -161,15 +161,15 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
         aria-modal={!wide}
         aria-label="Choose dates"
         className={wide
-          ? 'absolute right-0 top-full z-40 mt-2 flex flex-col w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl outline-none'
-          : 'relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl outline-none'}
+          ? 'absolute right-0 top-full z-40 mt-2 flex flex-col w-max max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-line bg-surface shadow-raised outline-none'
+          : 'relative max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-raised outline-none'}
       >
         {!wide && (
           <div className="sticky top-0 z-10 bg-surface px-5 pb-2 pt-3">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-uling">Choose dates</h2>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-control text-muted hover:bg-puti">
+              <button type="button" onClick={onClose} aria-label="Close" className="grid h-12 w-12 place-items-center rounded-control text-muted hover:bg-puti">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
@@ -193,8 +193,8 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
                   aria-pressed={active}
                   onClick={() => pickPreset(key)}
                   className={wide
-                    ? `flex min-h-10 items-center rounded-control px-3 text-left text-sm font-medium ${active ? 'bg-uling text-white' : 'text-uling hover:bg-surface hover:text-uling'}`
-                    : `min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold ${active ? 'border-uling bg-uling text-white' : 'border-line text-uling'}`}
+                    ? `flex min-h-12 items-center rounded-control px-3 text-left text-sm font-medium ${active ? 'bg-uling text-white' : 'text-uling hover:bg-surface hover:text-uling'}`
+                    : `min-h-12 shrink-0 rounded-full border px-4 text-sm font-semibold ${active ? 'border-uling bg-uling text-white' : 'border-line text-uling'}`}
                 >
                   {label}
                 </button>
@@ -205,7 +205,7 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
           {/* CALENDAR */}
           <div className={wide ? 'p-4' : 'px-4'}>
             <div className="flex items-center justify-between gap-2 pb-2">
-              <button type="button" aria-label="Earlier month" onClick={() => setMonth((value) => shiftMonth(value, -1))} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-puti">
+              <button type="button" aria-label="Earlier month" onClick={() => setMonth((value) => shiftMonth(value, -1))} className="grid h-12 w-12 place-items-center rounded-full text-muted hover:bg-puti">
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
               <div className={`grid flex-1 ${twoMonths ? 'grid-cols-2 gap-6' : ''}`}>
@@ -213,7 +213,7 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
                   <p key={key} className="text-center text-sm font-semibold text-uling" aria-live="polite">{formatMonth(key)}</p>
                 ))}
               </div>
-              <button type="button" aria-label="Later month" disabled={!canGoForward} onClick={() => setMonth((value) => shiftMonth(value, 1))} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent">
+              <button type="button" aria-label="Later month" disabled={!canGoForward} onClick={() => setMonth((value) => shiftMonth(value, 1))} className="grid h-12 w-12 place-items-center rounded-full text-muted hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent">
                 <ChevronRight size={18} aria-hidden="true" />
               </button>
             </div>
@@ -259,14 +259,14 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
           </div>
           <div className="flex gap-2">
             {wide && (
-              <button type="button" onClick={onClose} className="min-h-11 rounded-control px-4 text-sm font-semibold text-uling hover:bg-puti">
+              <button type="button" onClick={onClose} className="min-h-12 rounded-control px-4 text-sm font-semibold text-uling hover:bg-puti">
                 Cancel
               </button>
             )}
             <button
               type="button"
               onClick={() => onApply(anchor ? { start: anchor, end: anchor } : draft)}
-              className={`min-h-11 rounded-control bg-uling px-5 text-sm font-semibold text-white hover:bg-uling ${wide ? '' : 'min-w-32'}`}
+              className={`min-h-12 rounded-control bg-uling px-5 text-sm font-semibold text-white hover:bg-uling ${wide ? '' : 'min-w-32'}`}
             >
               Show {anchor ? 'this day' : length === 1 ? 'this day' : `${length} days`}
             </button>
@@ -322,7 +322,7 @@ function DayCell({ dayKey, today, range, amount = 0, loading, max, wide, onPick,
   const isEnd = dayKey === range.end;
   const edge = isStart || isEnd;
   const share = max > 0 ? amount / max : 0;
-  const size = wide ? 'h-11 w-10' : 'h-12 w-[calc((100vw-2rem)/7)] max-w-14';
+  const size = wide ? 'h-12 w-12' : 'h-12 w-[calc((100vw-2rem)/7)] max-w-14';
 
   // The band behind a range: square in the middle, rounded at its ends.
   const band = inRange

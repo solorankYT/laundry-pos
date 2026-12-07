@@ -29,7 +29,7 @@ export default function ForgotPassword() {
 
   return (
     <main className="min-h-dvh flex items-center justify-center bg-puti p-4">
-      <section className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 sm:p-8">
+      <section className="w-full max-w-sm rounded-card border border-line bg-surface p-6 sm:p-8">
         <h1 className="mb-2 text-2xl font-semibold text-uling">Forgot password</h1>
         {sent ? (
           <p role="status" className="text-sm text-muted">

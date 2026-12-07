@@ -5,5 +5,6 @@ export function saveError(error) {
     : 'The change could not be saved. Check the connection and try again.'
 }
 
-// A standard text field.
-export const INPUT = 'mt-1.5 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-sm text-uling placeholder:text-muted outline-none focus:border-tina-ink'
+// A standard text field: white, 1 px line border, 48 px tall, 2 px Tina focus ring.
+// Always pair it with a visible label above it.
+export const INPUT = 'mt-1.5 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink'

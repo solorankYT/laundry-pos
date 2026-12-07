@@ -87,7 +87,7 @@ export default function OrderRow({
                   type="button"
                   onClick={onOpenPayment}
                   disabled={updating}
-                  className={`min-h-10 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
+                  className={`min-h-12 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
                 >
                   <Banknote size={15} aria-hidden="true" />
                   {updating ? 'Saving…' : 'Take payment'}
@@ -99,7 +99,7 @@ export default function OrderRow({
                   type="button"
                   onClick={askAdvance}
                   disabled={updating}
-                  className={`min-h-10 ${button('primary')}`}
+                  className={`min-h-12 ${button('primary')}`}
                 >
                   {updating ? 'Saving…' : advance.label}
                 </button>

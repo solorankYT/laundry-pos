@@ -6,7 +6,7 @@ export default function TopCustomers({ customers }) {
   const best = top[0]?.spent ?? 0;
 
   return (
-    <section aria-labelledby="customers-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="customers-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="customers-heading" className="text-lg font-semibold text-uling">Best customers</h2>
         {total > 0 && (

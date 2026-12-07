@@ -1,8 +1,9 @@
-import { Banknote, Check, Gift } from 'lucide-react'
+import { Ban, Banknote, Check, CircleCheck, Clock, Gift, PackageCheck } from 'lucide-react'
+import Pill from '../ui/Pill'
 import ConfirmModal from '../ui/ConfirmModal'
 import { STAGES, STAGE_LABEL, peso } from './orderData'
 
-// The yellow paper tag a customer keeps to claim their laundry.
+// The claim number a customer keeps to pick up their laundry.
 export function ClaimTag({ code, size = 'md' }) {
   if (!code) return null
   return (
@@ -13,52 +14,24 @@ export function ClaimTag({ code, size = 'md' }) {
   )
 }
 
-// Unpaid needs action, so it stands out. Paid is quiet.
+// Paid is green, Unpaid is red; both always carry an icon and a word.
 export function PaymentStatus({ paid, free = false, emphasis = false }) {
-  if (free) {
-    return (
-      <span className={`inline-flex items-center gap-1 font-medium text-muted ${emphasis ? 'text-sm' : 'text-xs'}`}>
-        <Gift size={emphasis ? 15 : 13} aria-hidden="true" />
-        Free
-      </span>
-    )
-  }
-  if (paid) {
-    return (
-      <span className={`inline-flex items-center gap-1 font-medium text-muted ${emphasis ? 'text-sm' : 'text-xs'}`}>
-        <Check size={emphasis ? 15 : 13} strokeWidth={2.5} aria-hidden="true" />
-        Paid
-      </span>
-    )
-  }
-  return (
-    <span
-      className={`
-        inline-flex items-center gap-1 rounded-full bg-danger-bg font-semibold text-danger
-        ${emphasis ? 'px-2.5 py-0.5 text-sm' : 'px-2 py-0.5 text-xs'}
-      `}
-    >
-      <Banknote size={emphasis ? 15 : 13} aria-hidden="true" />
-      Unpaid
-    </span>
-  )
+  const size = emphasis ? 'md' : 'sm'
+  if (free) return <Pill tone="neutral" icon={Gift} size={size}>Free</Pill>
+  if (paid) return <Pill tone="success" icon={Check} size={size}>Paid</Pill>
+  return <Pill tone="danger" icon={Banknote} size={size}>Unpaid</Pill>
 }
 
 const STATUS_STYLE = {
-  pending: { dot: 'bg-warning', text: 'text-warning', bg: 'bg-warning-bg' },
-  done: { dot: 'bg-success', text: 'text-success', bg: 'bg-success-bg' },
-  released: { dot: 'bg-muted', text: 'text-muted', bg: 'bg-puti' },
-  cancelled: { dot: 'bg-muted', text: 'text-muted line-through decoration-muted', bg: 'bg-puti' },
+  pending: { tone: 'neutral', icon: Clock },
+  done: { tone: 'success', icon: CircleCheck },
+  released: { tone: 'neutral', icon: PackageCheck },
+  cancelled: { tone: 'danger', icon: Ban },
 }
 
 export function OrderStatus({ status }) {
   const style = STATUS_STYLE[status] ?? STATUS_STYLE.released
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${style.bg} ${style.text}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} aria-hidden="true" />
-      {STAGE_LABEL[status] ?? status}
-    </span>
-  )
+  return <Pill tone={style.tone} icon={style.icon}>{STAGE_LABEL[status] ?? status}</Pill>
 }
 
 // regular: the price before a discount, shown crossed out when it differs.
@@ -85,8 +58,8 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
 
   const amountClass =
     size === 'lg'
-      ? 'text-[34px] leading-none font-semibold'
-      : 'text-[22px] leading-tight font-semibold'
+      ? 'text-[40px] leading-[1.05] tracking-[-0.03em] font-semibold'
+      : 'text-section'
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">

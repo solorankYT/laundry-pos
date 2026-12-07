@@ -82,7 +82,7 @@ export default function Customers() {
             className="block h-12 w-full rounded-control border border-line bg-surface pl-10 pr-11 text-sm text-uling placeholder:text-muted outline-none focus:border-tina-ink [&::-webkit-search-cancel-button]:hidden"
           />
           {searchText && (
-            <button type="button" onClick={() => setSearchText('')} aria-label="Clear search" className="absolute right-1 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-puti">
+            <button type="button" onClick={() => setSearchText('')} aria-label="Clear search" className="absolute right-1 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-puti">
               <X size={18} aria-hidden="true" />
             </button>
           )}
@@ -103,7 +103,7 @@ export default function Customers() {
         </div>
       </div>
 
-      <section aria-label="Customer list" className="overflow-hidden rounded-2xl border border-line bg-surface">
+      <section aria-label="Customer list" className="overflow-hidden rounded-card border border-line bg-surface">
         <div className="hidden grid-cols-[minmax(0,2fr)_96px_minmax(0,1fr)_minmax(0,1fr)_24px] gap-x-4 bg-puti px-5 py-2.5 text-xs font-medium text-muted md:grid">
           <span>Customer</span>
           <span className="text-right">Orders</span>
@@ -116,7 +116,7 @@ export default function Customers() {
           <ul role="status" aria-label="Loading customers" className="divide-y divide-line animate-pulse">
             {Array.from({ length: 8 }, (_, index) => (
               <li key={index} className="flex h-[68px] items-center gap-3 px-5">
-                <div className="h-10 w-10 rounded-full bg-puti" />
+                <div className="h-12 w-12 rounded-full bg-puti" />
                 <div className="h-4 w-48 rounded bg-puti" />
               </li>
             ))}
@@ -143,7 +143,7 @@ export default function Customers() {
                   className="grid min-h-[68px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3 hover:bg-puti sm:px-5 md:grid-cols-[minmax(0,2fr)_96px_minmax(0,1fr)_minmax(0,1fr)_24px]"
                 >
                   <span className="flex min-w-0 items-center gap-3">
-                    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tina-50 text-sm font-semibold text-tina-ink">
+                    <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-tina-50 text-sm font-semibold text-tina-ink">
                       {initials(customer.name)}
                     </span>
                     <span className="min-w-0">

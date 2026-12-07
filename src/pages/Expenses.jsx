@@ -108,7 +108,7 @@ export default function Expenses() {
               <select
                 value={branchId}
                 onChange={(event) => setBranchId(event.target.value)}
-                className="h-11 rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling"
+                className="h-12 rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling"
               >
                 <option value="">All branches</option>
                 {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -132,8 +132,8 @@ export default function Expenses() {
 
       {!loaded ? (
         <div role="status" aria-label="Loading" className="space-y-5 animate-pulse">
-          <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-2xl bg-puti" />)}</div>
-          <div className="h-72 rounded-2xl bg-puti" />
+          <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-card bg-puti" />)}</div>
+          <div className="h-72 rounded-card bg-puti" />
         </div>
       ) : loaded.error ? (
         <div role="alert" className="rounded-xl bg-danger-bg p-4 text-base text-danger">
@@ -230,7 +230,7 @@ function Verdict({ collected, spent, profit, length, days }) {
     text = <>You kept <b className="num">₱{kept}</b> of every ₱100 collected{length > 1 ? <>, about <b className="num">{formatPesoShort(Math.round(profit / length))}</b> a day</> : ''}.</>;
   }
   return (
-    <p className="rounded-2xl border border-line bg-surface px-5 py-4 text-sm text-uling">
+    <p className="rounded-card border border-line bg-surface px-5 py-4 text-sm text-uling">
       <span className="font-semibold text-uling">{formatDays(days)}:</span> {text}
     </p>
   );
@@ -238,7 +238,7 @@ function Verdict({ collected, spent, profit, length, days }) {
 
 function SummaryCard({ label, value, note, valueClass = 'text-uling', emphasis = false }) {
   return (
-    <section className={`rounded-2xl border bg-surface p-4 sm:p-5 ${emphasis ? 'border-uling ring-1 ring-uling' : 'border-line'}`}>
+    <section className={`rounded-card border bg-surface p-4 sm:p-5 ${emphasis ? 'border-uling ring-1 ring-uling' : 'border-line'}`}>
       <p className="text-sm font-medium text-muted">{label}</p>
       <p className={`num mt-1 break-words text-[32px] font-semibold leading-tight sm:text-4xl ${valueClass}`}>{value}</p>
       <p className="mt-1 text-sm leading-snug">{note}</p>
@@ -274,7 +274,7 @@ function ProfitChange({ current, previous, label }) {
 function MonthlyTrend({ months }) {
   const max = Math.max(1, ...months.flatMap((month) => [month.collected, month.spent]));
   return (
-    <section aria-labelledby="trend-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="trend-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
         <h2 id="trend-heading" className="text-lg font-semibold text-uling">Last 6 months</h2>
         <p className="flex items-center gap-4 text-sm text-muted">
@@ -334,7 +334,7 @@ function shortPeso(amount) {
 
 function ByCategory({ rows, total, collected }) {
   return (
-    <section aria-labelledby="category-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="category-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <h2 id="category-heading" className="text-lg font-semibold text-uling">Where the money went</h2>
       <p className="mt-0.5 text-sm text-muted">Share of expenses in this period</p>
       {rows.length === 0 ? (
@@ -381,7 +381,7 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
   }
 
   return (
-    <section aria-labelledby="list-heading" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section aria-labelledby="list-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="list-heading" className="text-lg font-semibold text-uling">Expenses</h2>
         <p className="text-sm text-muted">{formatDays(days)} · {rows.length} {rows.length === 1 ? 'entry' : 'entries'}</p>
@@ -555,7 +555,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
       {expense && (
         <div className="mt-6 border-t border-line pt-4">
           {!confirmingDelete ? (
-            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-11 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-12 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
               Delete this expense
             </button>
           ) : (
@@ -563,7 +563,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
               <p className="text-sm text-danger">Delete this {categoryLabel(expense.category).toLowerCase()} expense of <b className="num">{formatPesoShort(expense.amount)}</b>? Profit will go up by the same amount.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmingDelete(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep it</button>
-                <button type="button" onClick={remove} disabled={busy} className="min-h-11 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40">
+                <button type="button" onClick={remove} disabled={busy} className="min-h-12 flex-1 rounded-control bg-danger px-3 text-sm font-semibold text-white disabled:opacity-40">
                   {busy ? 'Deleting…' : 'Delete'}
                 </button>
               </div>

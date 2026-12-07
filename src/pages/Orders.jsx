@@ -271,7 +271,7 @@ export default function Orders() {
               value={search}
               onChange={e => handleSearch(e.target.value)}
               className="
-                w-full h-11
+                w-full h-12
                 pl-10 pr-10
                 rounded-control
                 border border-line
@@ -318,7 +318,7 @@ export default function Orders() {
               hidden md:inline-flex
               items-center gap-1.5
               shrink-0
-              h-11 px-4
+              h-12 px-4
               rounded-control
               text-sm font-semibold
               bg-tina text-white
@@ -352,7 +352,7 @@ export default function Orders() {
                 aria-pressed={isActive}
                 className={`
                   relative shrink-0
-                  h-11 px-1.5 sm:px-3
+                  h-12 px-1.5 sm:px-3
                   text-sm
                   transition-colors
                   after:absolute after:inset-x-1.5 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
@@ -562,7 +562,7 @@ function SkeletonCard() {
       <div className="h-4 w-36 rounded bg-line" />
       <div className="h-3 w-44 rounded bg-puti" />
       <div className="h-6 w-28 rounded bg-line" />
-      <div className="h-11 w-full rounded-control bg-puti" />
+      <div className="h-12 w-full rounded-control bg-puti" />
     </div>
   )
 }

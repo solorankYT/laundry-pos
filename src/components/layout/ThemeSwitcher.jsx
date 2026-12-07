@@ -25,7 +25,7 @@ export default function ThemeSwitcher({ compact = false }) {
             aria-label={compact ? `${label} appearance` : undefined}
             title={value === 'auto' ? 'Follow this device’s setting' : `${label} appearance`}
             onClick={() => setTheme(value)}
-            className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-2 text-sm font-semibold ${
+            className={`flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-[7px] px-2 text-sm font-semibold ${
               selected ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'
             }`}
           >

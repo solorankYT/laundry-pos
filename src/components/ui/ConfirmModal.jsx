@@ -1,55 +1,53 @@
 import { useEffect, useRef } from 'react'
+import { button } from '../orders/buttons'
 
+// A confirmation sheet. Use tone="danger" for voiding or deleting: the confirm button
+// then shows danger text, and Cancel gets the focus so a stray tap does nothing.
 export default function ConfirmModal({
   isOpen,
   message,
+  detail,
   confirmLabel = 'Confirm',
+  tone = 'primary',
   onConfirm,
   onCancel,
 }) {
   const confirmRef = useRef(null)
+  const cancelRef = useRef(null)
+  const danger = tone === 'danger'
 
   useEffect(() => {
     if (!isOpen) return
-    confirmRef.current?.focus()
+    ;(danger ? cancelRef : confirmRef).current?.focus()
     const onKey = (event) => { if (event.key === 'Escape') onCancel() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [isOpen, onCancel])
+  }, [isOpen, onCancel, danger])
 
   if (!isOpen) return null
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-end justify-center bg-black/50 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:items-center sm:pb-4"
+      className="fixed inset-0 z-[80] flex items-end justify-center bg-scrim sm:items-center sm:p-4"
       onClick={onCancel}
     >
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-message"
-        className="w-full max-w-sm rounded-2xl bg-surface p-5 shadow-xl"
+        className="sheet-in w-full rounded-t-sheet bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-raised sm:max-w-sm sm:rounded-sheet"
         onClick={e => e.stopPropagation()}
       >
-        <p id="confirm-message" className="mb-5 text-base font-semibold text-uling">
+        <p id="confirm-message" className="text-section text-uling">
           {message}
         </p>
+        {detail && <p className="mt-1 text-sm text-muted">{detail}</p>}
 
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="min-h-11 flex-1 rounded-control border border-line bg-surface text-sm font-semibold text-uling transition-colors hover:border-line hover:bg-puti"
-          >
+        <div className="mt-6 flex gap-3">
+          <button ref={cancelRef} type="button" onClick={onCancel} className={`flex-1 ${button('secondary')}`}>
             Cancel
           </button>
-
-          <button
-            ref={confirmRef}
-            type="button"
-            onClick={onConfirm}
-            className="min-h-11 flex-1 rounded-control bg-tina text-sm font-semibold text-white transition-colors hover:bg-tina-700 active:bg-tina-800"
-          >
+          <button ref={confirmRef} type="button" onClick={onConfirm} className={`flex-1 ${button(danger ? 'danger' : 'primary')}`}>
             {confirmLabel}
           </button>
         </div>
