@@ -18,6 +18,7 @@ import Customer from './pages/Customer'
 import Tenants from './pages/admin/Tenants'
 import Tenant from './pages/admin/Tenant'
 import Plans from './pages/admin/Plans'
+import { Splash } from './components/brand/Logo'
 
 function ProtectedRoute({ children }) {
   const { user, role, isAppAdmin, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
@@ -25,7 +26,7 @@ function ProtectedRoute({ children }) {
   const [signingOut, setSigningOut] = useState(false)
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center" role="status">Checking staff access…</div>
+    return <Splash label="Checking staff access" />
   }
 
   if (!user) return <Navigate to="/login" replace />
@@ -47,20 +48,20 @@ function ProtectedRoute({ children }) {
 
     return (
       <main className="grid min-h-screen place-items-center p-4">
-        <section className="max-w-md space-y-4 rounded-xl border border-ink-200 bg-surface p-6">
-          <h1 className="text-xl font-semibold">Staff access</h1>
+        <section className="max-w-md space-y-4 rounded-control border border-line bg-surface p-6">
+          <h1 className="text-section">Staff access</h1>
           <p>{error
             ? 'Could not check staff access. Check your connection and retry.'
             : 'This account does not have active staff access. Ask the shop owner to turn it back on.'}</p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="rounded-lg bg-bluing-700 px-4 py-2 text-white" onClick={retryAccess}>
+            <button type="button" className="rounded-control bg-tina-700 px-4 py-2 text-white" onClick={retryAccess}>
               Check again
             </button>
-            <button type="button" className="rounded-lg border px-4 py-2" onClick={leave} disabled={signingOut}>
+            <button type="button" className="rounded-control border px-4 py-2" onClick={leave} disabled={signingOut}>
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>
-          {signOutError && <p role="alert" className="text-red-700">{signOutError}</p>}
+          {signOutError && <p role="alert" className="text-danger">{signOutError}</p>}
         </section>
       </main>
     )

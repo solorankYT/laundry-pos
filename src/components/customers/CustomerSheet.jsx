@@ -32,7 +32,7 @@ export default function CustomerSheet({ customer, onClose, onSaved }) {
   return (
     <Sheet title={customer ? 'Edit customer' : 'Add customer'} onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4">
-        <label className="block text-sm font-medium text-ink-800">
+        <label className="block text-sm font-medium text-uling">
           Name
           <input
             className={INPUT}
@@ -43,8 +43,8 @@ export default function CustomerSheet({ customer, onClose, onSaved }) {
             onChange={event => setName(event.target.value)}
           />
         </label>
-        <label className="block text-sm font-medium text-ink-800">
-          Phone <span className="font-normal text-ink-500">(optional, used to find them and send texts)</span>
+        <label className="block text-sm font-medium text-uling">
+          Phone <span className="font-normal text-muted">(optional, used to find them and send texts)</span>
           <input
             className={INPUT}
             type="tel"
@@ -55,8 +55,8 @@ export default function CustomerSheet({ customer, onClose, onSaved }) {
             onChange={event => setPhone(event.target.value)}
           />
         </label>
-        <label className="block text-sm font-medium text-ink-800">
-          Notes <span className="font-normal text-ink-500">(optional)</span>
+        <label className="block text-sm font-medium text-uling">
+          Notes <span className="font-normal text-muted">(optional)</span>
           <textarea
             className={`${INPUT} h-24 py-2.5`}
             value={notes}
@@ -65,7 +65,7 @@ export default function CustomerSheet({ customer, onClose, onSaved }) {
             onChange={event => setNotes(event.target.value)}
           />
         </label>
-        {error && <p role="alert" className="rounded-[10px] bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
         <div className="flex gap-2 pt-1">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
           <button type="submit" disabled={busy} className={`flex-1 ${button('primary')}`}>

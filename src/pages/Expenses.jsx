@@ -29,6 +29,7 @@ import {
   sumExpenses,
 } from '../lib/expenses';
 import { staffName, useStaffNames } from '../lib/staffNames';
+import EmptyState from '../components/ui/EmptyState';
 
 const monthShort = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'short' });
 const monthLong = new Intl.DateTimeFormat('en-PH', { timeZone: 'UTC', month: 'long', year: 'numeric' });
@@ -98,8 +99,8 @@ export default function Expenses() {
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900 sm:text-3xl">Profit &amp; expenses</h1>
-          <p className="mt-1 text-[15px] text-ink-600">Money collected minus what the shop spent</p>
+          <h1 className="text-title text-uling">Profit &amp; expenses</h1>
+          <p className="mt-1 text-sm text-muted">Money collected minus what the shop spent</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {activeBranches.length > 1 && (
@@ -108,7 +109,7 @@ export default function Expenses() {
               <select
                 value={branchId}
                 onChange={(event) => setBranchId(event.target.value)}
-                className="h-11 rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] font-medium text-ink-900"
+                className="h-12 rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling"
               >
                 <option value="">All branches</option>
                 {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -131,14 +132,14 @@ export default function Expenses() {
       </header>
 
       {!loaded ? (
-        <div role="status" aria-label="Loading" className="space-y-5 animate-pulse">
-          <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-2xl bg-ink-100" />)}</div>
-          <div className="h-72 rounded-2xl bg-ink-100" />
+        <div role="status" aria-label="Loading" className="space-y-5">
+          <div className="grid gap-3 sm:grid-cols-3">{[0, 1, 2].map((index) => <div key={index} className="h-32 rounded-card bg-puti" />)}</div>
+          <div className="h-72 rounded-card bg-puti" />
         </div>
       ) : loaded.error ? (
-        <div role="alert" className="rounded-xl bg-red-50 p-4 text-base text-red-800">
+        <div role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           Expenses could not load. Check the internet connection, then try again.
-          <button type="button" className="ml-2 font-semibold underline" onClick={() => setReload((value) => value + 1)}>Try again</button>
+          <button type="button" className="ml-2 inline-flex min-h-12 items-center font-semibold underline underline-offset-4" onClick={() => setReload((value) => value + 1)}>Try again</button>
         </div>
       ) : (
         <ProfitView
@@ -197,7 +198,7 @@ function ProfitView({ days, previous, months, income, expenses, branchFiltered, 
         <SummaryCard
           label={profit < 0 ? 'Loss' : 'Profit'}
           value={`${profit < 0 ? '−' : ''}${formatPesoShort(Math.abs(profit))}`}
-          valueClass={profit < 0 ? 'text-red-700' : 'text-green-700'}
+          valueClass={profit < 0 ? 'text-danger' : 'text-success'}
           emphasis
           note={<ProfitChange current={profit} previous={before.profit} label={previousLabel} />}
         />
@@ -206,7 +207,7 @@ function ProfitView({ days, previous, months, income, expenses, branchFiltered, 
       <Verdict collected={collected} spent={spent} profit={profit} length={length} days={days} />
 
       {branchFiltered && (
-        <p className="text-sm text-ink-500">Showing this branch’s expenses only. Expenses for the whole shop are left out.</p>
+        <p className="text-sm text-muted">Showing this branch’s expenses only. Expenses for the whole shop are left out.</p>
       )}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -224,23 +225,23 @@ function Verdict({ collected, spent, profit, length, days }) {
   let text;
   if (collected === 0 && spent === 0) text = 'No money collected or spent in this period yet.';
   else if (spent === 0) text = 'No expenses recorded for this period yet. Add rent, salaries and bills to see your real profit.';
-  else if (profit < 0) text = <>You spent <b className="figure">{formatPesoShort(-profit)}</b> more than you collected.</>;
+  else if (profit < 0) text = <>You spent <b className="num">{formatPesoShort(-profit)}</b> more than you collected.</>;
   else {
     const kept = Math.round((profit / collected) * 100);
-    text = <>You kept <b className="figure">₱{kept}</b> of every ₱100 collected{length > 1 ? <>, about <b className="figure">{formatPesoShort(Math.round(profit / length))}</b> a day</> : ''}.</>;
+    text = <>You kept <b className="num">₱{kept}</b> of every ₱100 collected{length > 1 ? <>, about <b className="num">{formatPesoShort(Math.round(profit / length))}</b> a day</> : ''}.</>;
   }
   return (
-    <p className="rounded-2xl border border-ink-200 bg-surface px-5 py-4 text-[15px] text-ink-800">
-      <span className="font-semibold text-ink-900">{formatDays(days)}:</span> {text}
+    <p className="rounded-card border border-line bg-surface px-5 py-4 text-sm text-uling">
+      <span className="font-semibold text-uling">{formatDays(days)}:</span> {text}
     </p>
   );
 }
 
-function SummaryCard({ label, value, note, valueClass = 'text-ink-900', emphasis = false }) {
+function SummaryCard({ label, value, note, valueClass = 'text-uling', emphasis = false }) {
   return (
-    <section className={`rounded-2xl border bg-surface p-4 sm:p-5 ${emphasis ? 'border-ink-900 ring-1 ring-ink-900' : 'border-ink-200'}`}>
-      <p className="text-[15px] font-medium text-ink-600">{label}</p>
-      <p className={`figure mt-1 break-words text-[32px] font-bold leading-tight sm:text-4xl ${valueClass}`}>{value}</p>
+    <section className={`rounded-card border bg-surface p-4 sm:p-5 ${emphasis ? 'border-line shadow-raised' : 'border-line'}`}>
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className={`num mt-1 break-words text-title ${valueClass}`}>{value}</p>
       <p className="mt-1 text-sm leading-snug">{note}</p>
     </section>
   );
@@ -248,13 +249,13 @@ function SummaryCard({ label, value, note, valueClass = 'text-ink-900', emphasis
 
 // "12% more than last month", coloured by whether that is good news.
 function Change({ current, previous, label, goodWhen }) {
-  if (!previous && !current) return <span className="text-ink-500">None yet</span>;
-  if (!previous) return <span className="text-ink-600">None {label}</span>;
+  if (!previous && !current) return <span className="text-muted">None yet</span>;
+  if (!previous) return <span className="text-muted">None {label}</span>;
   const percent = Math.round(((current - previous) / Math.abs(previous)) * 100);
-  if (percent === 0) return <span className="text-ink-600">Same as {label}</span>;
+  if (percent === 0) return <span className="text-muted">Same as {label}</span>;
   const good = goodWhen === 'up' ? percent > 0 : percent < 0;
   return (
-    <span className={good ? 'text-green-700' : 'text-amber-800'}>
+    <span className={good ? 'text-success' : 'text-warning'}>
       {Math.abs(percent)}% {percent > 0 ? 'more' : 'less'} than {label}
     </span>
   );
@@ -263,10 +264,10 @@ function Change({ current, previous, label, goodWhen }) {
 // Profit can go below zero, so say the peso difference instead of a percent.
 function ProfitChange({ current, previous, label }) {
   const difference = Math.round((current - previous) * 100) / 100;
-  if (difference === 0) return <span className="text-ink-600">Same as {label}</span>;
+  if (difference === 0) return <span className="text-muted">Same as {label}</span>;
   return (
-    <span className={difference > 0 ? 'text-green-700' : 'text-amber-800'}>
-      <span className="figure">{formatPesoShort(Math.abs(difference))}</span> {difference > 0 ? 'better' : 'worse'} than {label}
+    <span className={difference > 0 ? 'text-success' : 'text-warning'}>
+      <span className="num">{formatPesoShort(Math.abs(difference))}</span> {difference > 0 ? 'better' : 'worse'} than {label}
     </span>
   );
 }
@@ -274,19 +275,19 @@ function ProfitChange({ current, previous, label }) {
 function MonthlyTrend({ months }) {
   const max = Math.max(1, ...months.flatMap((month) => [month.collected, month.spent]));
   return (
-    <section aria-labelledby="trend-heading" className="rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
+    <section aria-labelledby="trend-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-        <h2 id="trend-heading" className="text-lg font-semibold text-ink-900">Last 6 months</h2>
-        <p className="flex items-center gap-4 text-sm text-ink-600">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-bluing-600" aria-hidden="true" />Collected</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-300" aria-hidden="true" />Expenses</span>
+        <h2 id="trend-heading" className="text-section text-uling">Last 6 months</h2>
+        <p className="flex items-center gap-4 text-sm text-muted">
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-tina" aria-hidden="true" />Collected</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-line" aria-hidden="true" />Expenses</span>
         </p>
       </div>
 
-      <div className="mt-6 grid h-48 grid-cols-6 items-end gap-2 border-b border-ink-200 sm:gap-4" aria-hidden="true">
+      <div className="mt-6 grid h-48 grid-cols-6 items-end gap-2 border-b border-line sm:gap-4" aria-hidden="true">
         {months.map((month) => (
           <div key={month.start} className="flex h-full items-end justify-center gap-0.5 sm:gap-1">
-            {[['collected', 'bg-bluing-600'], ['spent', 'bg-ink-300']].map(([field, color]) => (
+            {[['collected', 'bg-tina'], ['spent', 'bg-line']].map(([field, color]) => (
               <div
                 key={field}
                 title={`${monthLong.format(utcDay(month.start))}: ${field === 'collected' ? 'collected' : 'expenses'} ${formatPesoShort(month[field])}`}
@@ -300,14 +301,14 @@ function MonthlyTrend({ months }) {
       <div className="mt-2 grid grid-cols-6 gap-2 text-center sm:gap-4" aria-hidden="true">
         {months.map((month) => (
           <div key={month.start}>
-            <p className="text-xs font-medium text-ink-500">{monthShort.format(utcDay(month.start))}</p>
-            <p className={`figure mt-0.5 text-xs font-semibold sm:text-sm ${month.profit < 0 ? 'text-red-700' : 'text-ink-900'}`}>
+            <p className="text-xs font-medium text-muted">{monthShort.format(utcDay(month.start))}</p>
+            <p className={`num mt-0.5 text-xs font-semibold sm:text-sm ${month.profit < 0 ? 'text-danger' : 'text-uling'}`}>
               {month.profit < 0 ? '−' : ''}{shortPeso(Math.abs(month.profit))}
             </p>
           </div>
         ))}
       </div>
-      <p className="mt-1 text-center text-xs text-ink-500" aria-hidden="true">Profit each month</p>
+      <p className="mt-1 text-center text-xs text-muted" aria-hidden="true">Profit each month</p>
 
       <table className="sr-only">
         <caption>Money collected, expenses and profit for the last 6 months</caption>
@@ -334,11 +335,11 @@ function shortPeso(amount) {
 
 function ByCategory({ rows, total, collected }) {
   return (
-    <section aria-labelledby="category-heading" className="rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
-      <h2 id="category-heading" className="text-lg font-semibold text-ink-900">Where the money went</h2>
-      <p className="mt-0.5 text-[15px] text-ink-500">Share of expenses in this period</p>
+    <section aria-labelledby="category-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
+      <h2 id="category-heading" className="text-section text-uling">Where the money went</h2>
+      <p className="mt-0.5 text-sm text-muted">Share of expenses in this period</p>
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-[15px] text-ink-500">No expenses in this period yet.</p>
+        <EmptyState message="No expenses in this period yet." />
       ) : (
         <ul className="mt-5 space-y-4">
           {rows.map((row) => {
@@ -347,16 +348,16 @@ function ByCategory({ rows, total, collected }) {
             return (
               <li key={row.category}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate text-[15px] text-ink-900">{row.label}</span>
-                  <span className="shrink-0 text-[15px] text-ink-600">
-                    <span className="figure font-semibold text-ink-900">{formatPesoShort(row.amount)}</span>
-                    <span className="figure ml-2 inline-block w-10 text-right">{share}%</span>
+                  <span className="truncate text-sm text-uling">{row.label}</span>
+                  <span className="shrink-0 text-sm text-muted">
+                    <span className="num font-semibold text-uling">{formatPesoShort(row.amount)}</span>
+                    <span className="num ml-2 inline-block w-10 text-right">{share}%</span>
                   </span>
                 </div>
-                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-                  <div className="h-full rounded-full bg-ink-500" style={{ width: `${Math.max(share, 1)}%` }} />
+                <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-puti" aria-hidden="true">
+                  <div className="h-full rounded-full bg-muted" style={{ width: `${Math.max(share, 1)}%` }} />
                 </div>
-                {ofIncome !== null && <p className="mt-1 text-xs text-ink-500">₱{ofIncome} of every ₱100 collected</p>}
+                {ofIncome !== null && <p className="mt-1 text-xs text-muted">₱{ofIncome} of every ₱100 collected</p>}
               </li>
             );
           })}
@@ -381,41 +382,41 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
   }
 
   return (
-    <section aria-labelledby="list-heading" className="rounded-2xl border border-ink-200 bg-surface p-5 sm:p-6">
+    <section aria-labelledby="list-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="list-heading" className="text-lg font-semibold text-ink-900">Expenses</h2>
-        <p className="text-sm text-ink-500">{formatDays(days)} · {rows.length} {rows.length === 1 ? 'entry' : 'entries'}</p>
+        <h2 id="list-heading" className="text-section text-uling">Expenses</h2>
+        <p className="text-sm text-muted">{formatDays(days)} · {rows.length} {rows.length === 1 ? 'entry' : 'entries'}</p>
       </div>
-      <p className="mt-0.5 text-sm text-ink-500">Cash taken from the drawer on the Cash page is included automatically.</p>
+      <p className="mt-0.5 text-sm text-muted">Cash taken from the drawer on the Cash page is included automatically.</p>
 
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-[15px] text-ink-500">Nothing recorded yet. Tap <b>Add expense</b> for rent, salaries, bills and supplies.</p>
+        <EmptyState message="Nothing recorded yet. Add rent, salaries, bills and supplies." />
       ) : (
         <div className="mt-3">
           {groups.map((group) => (
             <div key={group.day}>
-              <h3 className="sticky top-0 bg-surface py-2 text-xs font-semibold uppercase tracking-wide text-ink-500">{dayLabel.format(utcDay(group.day))}</h3>
-              <ul className="divide-y divide-ink-100 border-y border-ink-100">
+              <h3 className="sticky top-0 bg-surface py-2 text-xs font-semibold text-muted">{dayLabel.format(utcDay(group.day))}</h3>
+              <ul className="divide-y divide-line border-y border-line">
                 {group.rows.map((row) => {
                   const body = (
                     <>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[15px] font-semibold text-ink-900">
+                        <p className="truncate text-sm font-semibold text-uling">
                           {categoryLabel(row.category)}
-                          {row.note && <span className="font-normal text-ink-600"> · {row.note}</span>}
+                          {row.note && <span className="font-normal text-muted"> · {row.note}</span>}
                         </p>
-                        <p className="truncate text-sm text-ink-500">
+                        <p className="truncate text-sm text-muted">
                           {row.source === 'drawer' ? 'Taken from the drawer' : 'Recorded'} by {staffName(names, row.recordedBy)}
                           {branchNames && <> · {row.branchId ? branchNames.get(row.branchId) ?? 'Branch' : 'Whole shop'}</>}
                         </p>
                       </div>
-                      <span className="figure shrink-0 text-[15px] font-semibold text-ink-900">{formatPesoShort(row.amount)}</span>
+                      <span className="num shrink-0 text-sm font-semibold text-uling">{formatPesoShort(row.amount)}</span>
                     </>
                   );
                   return (
                     <li key={row.id}>
                       {row.source === 'expense' ? (
-                        <button type="button" onClick={() => onEdit(row)} className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left hover:bg-ink-50" aria-label={`Edit ${categoryLabel(row.category)} expense of ${formatPesoShort(row.amount)}`}>
+                        <button type="button" onClick={() => onEdit(row)} className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left hover:bg-puti" aria-label={`Edit ${categoryLabel(row.category)} expense of ${formatPesoShort(row.amount)}`}>
                           {body}
                         </button>
                       ) : (
@@ -489,10 +490,10 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
   return (
     <Sheet title={expense ? 'Edit expense' : 'Add expense'} onClose={onClose} busy={busy}>
       <form onSubmit={save} className="space-y-4">
-        <label className="block text-sm font-medium text-ink-800">
+        <label className="block text-sm font-medium text-uling">
           Amount
-          <span className="mt-1.5 flex h-14 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600">
-            <span className="pl-3.5 text-lg text-ink-500" aria-hidden="true">₱</span>
+          <span className="mt-1.5 flex h-14 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink">
+            <span className="pl-3.5 text-base text-muted" aria-hidden="true">₱</span>
             <input
               aria-label="Amount"
               inputMode="decimal"
@@ -500,36 +501,36 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
               value={amountText}
               onChange={(event) => setAmountText(event.target.value)}
               placeholder="0"
-              className="figure h-full w-full bg-transparent px-2 text-2xl font-semibold text-ink-900 outline-none"
+              className="num h-full w-full bg-transparent px-2 text-title text-uling outline-none"
             />
           </span>
         </label>
 
         <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-ink-800">What for</legend>
+          <legend className="mb-1.5 text-sm font-medium text-uling">What for</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {EXPENSE_CATEGORIES.map((item) => (
               <label
                 key={item.key}
-                className={`flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border px-2 text-center text-sm font-semibold
-                  has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
-                  ${category === item.key ? 'border-ink-900 bg-ink-900 text-ink-50' : 'border-ink-200 bg-surface text-ink-800 hover:border-ink-300'}`}
+                className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-2 text-center text-sm font-semibold
+                  has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
+                  ${category === item.key ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
               >
                 <input type="radio" name="category" value={item.key} checked={category === item.key} onChange={() => setCategory(item.key)} className="sr-only" />
                 {item.label}
               </label>
             ))}
           </div>
-          {hint && <p className="mt-1.5 text-xs text-ink-500">{hint}</p>}
+          {hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
         </fieldset>
 
         <div className={`grid gap-3 ${branches.length > 1 ? 'grid-cols-2' : ''}`}>
-          <label className="block text-sm font-medium text-ink-800">
+          <label className="block text-sm font-medium text-uling">
             Date paid
             <input type="date" value={day} max={today} onChange={(event) => setDay(event.target.value)} required className={INPUT} />
           </label>
           {branches.length > 1 && (
-            <label className="block text-sm font-medium text-ink-800">
+            <label className="block text-sm font-medium text-uling">
               Branch
               <select value={branchId} onChange={(event) => setBranchId(event.target.value)} className={INPUT}>
                 <option value="">Whole shop</option>
@@ -539,12 +540,12 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
           )}
         </div>
 
-        <label className="block text-sm font-medium text-ink-800">
-          Note {category !== 'other' && <span className="font-normal text-ink-500">(optional)</span>}
+        <label className="block text-sm font-medium text-uling">
+          Note {category !== 'other' && <span className="font-normal text-muted">(optional)</span>}
           <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} placeholder={category === 'salaries' ? 'e.g. Maricel, Dec 1–15' : 'e.g. Meralco November bill'} className={INPUT} />
         </label>
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
@@ -553,17 +554,17 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
       </form>
 
       {expense && (
-        <div className="mt-6 border-t border-ink-100 pt-4">
+        <div className="mt-6 border-t border-line pt-4">
           {!confirmingDelete ? (
-            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-11 text-sm font-semibold text-red-700 underline decoration-red-200 underline-offset-4">
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-12 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
               Delete this expense
             </button>
           ) : (
-            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm text-red-900">Delete this {categoryLabel(expense.category).toLowerCase()} expense of <b className="figure">{formatPesoShort(expense.amount)}</b>? Profit will go up by the same amount.</p>
+            <div className="space-y-3 rounded-control border border-danger/40 bg-danger-bg p-4">
+              <p className="text-sm text-danger">Delete this {categoryLabel(expense.category).toLowerCase()} expense of <b className="num">{formatPesoShort(expense.amount)}</b>? Profit will go up by the same amount.</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmingDelete(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep it</button>
-                <button type="button" onClick={remove} disabled={busy} className="min-h-11 flex-1 rounded-[10px] bg-red-600 px-3 text-sm font-semibold text-white disabled:opacity-40">
+                <button type="button" onClick={remove} disabled={busy} className="min-h-12 flex-1 rounded-control border border-line bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-40">
                   {busy ? 'Deleting…' : 'Delete'}
                 </button>
               </div>

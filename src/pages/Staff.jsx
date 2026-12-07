@@ -6,6 +6,7 @@ import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
 import { manageStaff, roleLabel } from '../lib/staff'
 import { RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
+import Skeleton from '../components/ui/Skeleton'
 
 const lastSeen = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
 
@@ -33,46 +34,46 @@ export default function Staff() {
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold text-ink-900">Staff</h1>
-          <p className="mt-1 text-base text-ink-600">Everyone who can sign in to your shop.</p>
+          <h1 className="text-title text-uling">Staff</h1>
+          <p className="mt-1 text-base text-muted">Everyone who can sign in to your shop.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')} className={button('primary')}>
-          <UserPlus size={17} aria-hidden="true" />
+          <UserPlus size={20} aria-hidden="true" />
           Add staff
         </button>
       </header>
 
       {loadError ? (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+        <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">
           {loadError}{' '}
-          <button type="button" onClick={reload} className="font-semibold underline">Retry</button>
+          <button type="button" onClick={reload} className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">Try again</button>
         </p>
       ) : !people ? (
-        <p role="status" className="text-sm text-ink-600">Loading staff…</p>
+        <div role="status" aria-label="Loading staff" className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : (
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-ink-200 bg-surface">
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
           {people.map(person => (
             <li key={person.user_id}>
               <button
                 type="button"
                 onClick={() => setEditing(person)}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-ink-50 sm:px-5"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left hover:bg-puti sm:px-5"
               >
                 <span
                   aria-hidden="true"
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold ${person.active ? 'bg-ink-100 text-ink-700' : 'bg-ink-50 text-ink-400'}`}
+                  className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-sm font-semibold ${person.active ? 'bg-puti text-uling' : 'bg-puti text-muted'}`}
                 >
                   {(person.display_name.trim()[0] || '?').toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[15px] font-semibold ${person.active ? 'text-ink-900' : 'text-ink-500'}`}>
-                    {person.display_name}{person.is_me && <span className="font-normal text-ink-500"> (you)</span>}
+                  <span className={`block truncate text-sm font-semibold ${person.active ? 'text-uling' : 'text-muted'}`}>
+                    {person.display_name}{person.is_me && <span className="font-normal text-muted"> (you)</span>}
                   </span>
-                  <span className="block truncate text-sm text-ink-500">{person.email}</span>
+                  <span className="block truncate text-sm text-muted">{person.email}</span>
                   <PersonStatus person={person} />
                 </span>
-                <span className="shrink-0 text-sm font-medium text-ink-700">{roleLabel(person.role)}</span>
-                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-400" />
+                <span className="shrink-0 text-sm font-medium text-uling">{roleLabel(person.role)}</span>
+                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-muted" />
               </button>
             </li>
           ))}
@@ -87,13 +88,13 @@ export default function Staff() {
 
 function PersonStatus({ person }) {
   if (!person.active) {
-    return <span className="mt-1 inline-block rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-500">Turned off</span>
+    return <span className="mt-1 inline-block rounded-full bg-puti px-2 py-0.5 text-xs font-semibold text-muted">Turned off</span>
   }
   if (person.must_change_password) {
-    return <span className="mt-0.5 block text-xs text-amber-800">Still using a temporary password</span>
+    return <span className="mt-0.5 block text-xs text-warning">Still using a temporary password</span>
   }
   if (person.last_sign_in_at) {
-    return <span className="mt-0.5 block text-xs text-ink-500">Last signed in {lastSeen.format(new Date(person.last_sign_in_at))}</span>
+    return <span className="mt-0.5 block text-xs text-muted">Last signed in {lastSeen.format(new Date(person.last_sign_in_at))}</span>
   }
   return null
 }
@@ -130,18 +131,18 @@ function AddStaff({ onClose, onAdded }) {
   return (
     <Sheet title="Add staff" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} autoComplete="off" placeholder="Ate Joy" className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">Shown on orders they take.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">Shown on orders they take.</span>
         </label>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Email
           <input type="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="joy@gmail.com" className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">They sign in with this. Nothing is sent to it.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">They sign in with this. Nothing is sent to it.</span>
         </label>
         <RolePicker value={role} onChange={setRole} />
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>
           {busy ? 'Adding…' : 'Add and get a temporary password'}
         </button>
@@ -196,8 +197,8 @@ function EditStaff({ person, onClose, onSaved }) {
   return (
     <Sheet title={person.is_me ? 'Your details' : person.display_name} onClose={onClose} busy={busy}>
       <form onSubmit={save} className="space-y-4" noValidate>
-        <p className="break-all text-sm text-ink-600">{person.email}</p>
-        <label className="block text-sm font-medium text-ink-700">
+        <p className="break-all text-sm text-muted">{person.email}</p>
+        <label className="block text-sm font-medium text-uling">
           Name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} autoComplete="off" className={INPUT} />
         </label>
@@ -208,33 +209,33 @@ function EditStaff({ person, onClose, onSaved }) {
           aria-checked={active}
           onClick={() => setActive(value => !value)}
           disabled={person.is_me}
-          className="flex w-full items-center justify-between gap-4 rounded-xl border border-ink-200 p-3 text-left disabled:opacity-60"
+          className="flex w-full items-center justify-between gap-4 rounded-control border border-line p-3 text-left disabled:opacity-60"
         >
           <span>
-            <span className="block text-[15px] font-semibold text-ink-900">Can sign in</span>
-            <span className="block text-sm text-ink-600">
+            <span className="block text-sm font-semibold text-uling">Can sign in</span>
+            <span className="block text-sm text-muted">
               {active ? 'Turn off when someone leaves. Their name stays on past orders.' : 'Turned off: they cannot see or change anything.'}
             </span>
           </span>
-          <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${active ? 'bg-bluing-600' : 'bg-ink-300'}`} aria-hidden="true">
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${active ? 'translate-x-[1.375rem]' : 'translate-x-0.5'}`} />
+          <span className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${active ? 'bg-tina' : 'bg-line'}`} aria-hidden="true">
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-surface shadow transition-transform ${active ? 'translate-x-[1.375rem]' : 'translate-x-0.5'}`} />
           </span>
         </button>
         {person.is_me && (
-          <p className="text-sm text-ink-600">You can’t change your own role or access, so the shop always has an owner who can sign in.</p>
+          <p className="text-sm text-muted">You can’t change your own role or access, so the shop always has an owner who can sign in.</p>
         )}
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy || !changed} className={`w-full ${button('primary')}`}>
           {busy && !confirmReset ? 'Saving…' : 'Save'}
         </button>
       </form>
 
       {!person.is_me && person.active && (
-        <div className="mt-5 border-t border-ink-100 pt-4">
-          <h3 className="text-[15px] font-semibold text-ink-900">Forgot their password?</h3>
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-uling">Forgot their password?</h3>
           {confirmReset ? (
             <div className="mt-2 space-y-3">
-              <p className="text-sm text-ink-700">Their current password stops working right away. Continue?</p>
+              <p className="text-sm text-uling">Their current password stops working right away. Continue?</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmReset(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
                 <button type="button" onClick={reset} disabled={busy} className={`flex-1 ${button('primary')}`}>
@@ -244,7 +245,7 @@ function EditStaff({ person, onClose, onSaved }) {
             </div>
           ) : (
             <>
-              <p className="mt-1 text-sm text-ink-600">Give them a new temporary password. They choose their own at next sign-in.</p>
+              <p className="mt-1 text-sm text-muted">Give them a new temporary password. They choose their own at next sign-in.</p>
               <button type="button" onClick={() => setConfirmReset(true)} className={`mt-3 w-full ${button('secondary')}`}>
                 Give a new temporary password
               </button>
@@ -253,7 +254,7 @@ function EditStaff({ person, onClose, onSaved }) {
         </div>
       )}
       {person.is_me && (
-        <p className="mt-5 border-t border-ink-100 pt-4 text-sm text-ink-600">To change your own password, use Change password in the menu.</p>
+        <p className="mt-5 border-t border-line pt-4 text-sm text-muted">To change your own password, use Change password in the menu.</p>
       )}
     </Sheet>
   )

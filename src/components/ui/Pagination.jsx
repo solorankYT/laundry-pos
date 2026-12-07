@@ -12,7 +12,7 @@ function pageList(page, pageCount) {
   return list
 }
 
-const CELL = 'grid h-11 min-w-11 place-items-center rounded-[10px] px-2 text-[15px] font-semibold transition-colors'
+const CELL = 'grid h-12 min-w-11 place-items-center rounded-control px-2 text-sm font-semibold transition-colors'
 
 // Previous / numbered pages / Next, sized for fingers on a tablet. page is zero-based.
 export default function Pagination({ page, pageSize, total, onChange, label = 'Pages', noun = 'items', className = '' }) {
@@ -23,9 +23,9 @@ export default function Pagination({ page, pageSize, total, onChange, label = 'P
 
   return (
     <nav aria-label={label} className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
-      <p className="text-sm text-ink-500">
-        <span className="figure font-semibold text-ink-800">{first.toLocaleString()}–{last.toLocaleString()}</span> of{' '}
-        <span className="figure font-semibold text-ink-800">{total.toLocaleString()}</span> {noun}
+      <p className="text-sm text-muted">
+        <span className="num font-semibold text-uling">{first.toLocaleString()}–{last.toLocaleString()}</span> of{' '}
+        <span className="num font-semibold text-uling">{total.toLocaleString()}</span> {noun}
       </p>
       {pageCount > 1 && (
         <div className="flex items-center gap-1">
@@ -34,12 +34,12 @@ export default function Pagination({ page, pageSize, total, onChange, label = 'P
             onClick={() => onChange(page - 1)}
             disabled={page === 0}
             aria-label="Previous page"
-            className={`${CELL} text-ink-700 hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-transparent`}
+            className={`${CELL} text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent`}
           >
             <ChevronLeft size={20} aria-hidden="true" />
           </button>
           {pageList(page, pageCount).map((value, index) => value === null ? (
-            <span key={`gap-${index}`} className="w-6 text-center text-ink-400" aria-hidden="true">…</span>
+            <span key={`gap-${index}`} className="w-6 text-center text-muted" aria-hidden="true">…</span>
           ) : (
             <button
               key={value}
@@ -47,7 +47,7 @@ export default function Pagination({ page, pageSize, total, onChange, label = 'P
               onClick={() => onChange(value)}
               aria-current={value === page ? 'page' : undefined}
               aria-label={`Page ${value + 1}`}
-              className={`${CELL} figure ${value === page ? 'bg-ink-900 text-ink-50' : 'text-ink-700 hover:bg-ink-100'}`}
+              className={`${CELL} num ${value === page ? 'bg-banlaw font-semibold text-uling' : 'text-uling hover:bg-puti'}`}
             >
               {value + 1}
             </button>
@@ -57,7 +57,7 @@ export default function Pagination({ page, pageSize, total, onChange, label = 'P
             onClick={() => onChange(page + 1)}
             disabled={page >= pageCount - 1}
             aria-label="Next page"
-            className={`${CELL} text-ink-700 hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-transparent`}
+            className={`${CELL} text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent`}
           >
             <ChevronRight size={20} aria-hidden="true" />
           </button>

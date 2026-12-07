@@ -33,10 +33,10 @@ export function billingStatus(tenant) {
 }
 
 export const STATUS = {
-  paid: { label: 'Paid', className: 'bg-green-50 text-green-800' },
-  unpaid: { label: 'Not paid', className: 'bg-red-50 text-red-700' },
-  free: { label: 'No fee', className: 'bg-ink-100 text-ink-600' },
-  suspended: { label: 'Suspended', className: 'bg-amber-50 text-amber-900' },
+  paid: { label: 'Paid', className: 'bg-success-bg text-success' },
+  unpaid: { label: 'Not paid', className: 'bg-danger-bg text-danger' },
+  free: { label: 'No fee', className: 'bg-puti text-muted' },
+  suspended: { label: 'Suspended', className: 'bg-warning-bg text-warning' },
 }
 
 // "Last order 3 days ago", from a timestamp.

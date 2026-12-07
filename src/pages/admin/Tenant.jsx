@@ -10,8 +10,9 @@ import { RolePicker, TemporaryPassword } from '../../components/settings/StaffPa
 import { FormError, LoadError, RecordPaymentSheet, Section, Stat, StatusBadge, Switch } from '../../components/admin/AdminParts'
 import { methodLabel, monthLabel, peso, shortDate, sinceLabel } from '../../lib/admin'
 import { manageStaff, roleLabel } from '../../lib/staff'
+import Skeleton from '../../components/ui/Skeleton'
 
-const ROW = 'flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-ink-50'
+const ROW = 'flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-puti'
 
 // One tenant: billing, the services they get from the app, and their settings, branches and staff.
 export default function Tenant() {
@@ -29,7 +30,7 @@ export default function Tenant() {
       </div>
     )
   }
-  if (!shop) return <p role="status" className="p-8 text-sm text-ink-600">Loading shop…</p>
+  if (!shop) return <div role="status" aria-label="Loading shop" className="space-y-4 p-8"><Skeleton className="h-10 w-64" /><Skeleton className="h-40 rounded-card" /></div>
 
   const fee = Number(shop.monthly_fee)
   const paidThisMonth = shop.payments.some(payment => payment.period === shop.this_month)
@@ -46,16 +47,16 @@ export default function Tenant() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold text-ink-900">{shop.name}</h1>
+            <h1 className="text-title text-uling">{shop.name}</h1>
             <StatusBadge status={shop.active ? 'paid' : 'suspended'}>{shop.active ? 'Active' : 'Suspended'}</StatusBadge>
           </div>
-          <p className="mt-1 text-sm text-ink-600">
+          <p className="mt-1 text-sm text-muted">
             {owners.map(owner => owner.display_name).join(', ') || 'No active owner'}
             {shop.contact_phone ? ` · ${shop.contact_phone}` : ''} · customer since {shortDate(shop.created_at)}
           </p>
         </div>
         <button type="button" onClick={open('details')} className={button('secondary')}>
-          <Pencil size={16} aria-hidden="true" />
+          <Pencil size={20} aria-hidden="true" />
           Edit shop
         </button>
       </header>
@@ -85,20 +86,20 @@ export default function Tenant() {
         }
       >
         {shop.payments.length === 0 ? (
-          <p className="border-t border-ink-100 px-5 py-4 text-sm text-ink-600">No payments recorded yet.</p>
+          <p className="border-t border-line px-5 py-4 text-sm text-muted">No payments recorded yet.</p>
         ) : (
-          <ul className="divide-y divide-ink-100 border-t border-ink-100">
+          <ul className="divide-y divide-line border-t border-line">
             {shop.payments.map(payment => (
               <li key={payment.id} className="flex items-center gap-3 px-5 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold text-ink-900">{monthLabel(payment.period)}</span>
-                  <span className="block truncate text-sm text-ink-500">
+                  <span className="block text-sm font-semibold text-uling">{monthLabel(payment.period)}</span>
+                  <span className="block truncate text-sm text-muted">
                     {methodLabel(payment.method)} on {shortDate(payment.paid_on)}{payment.note ? ` · ${payment.note}` : ''}
                   </span>
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums text-ink-900">{peso(payment.amount)}</span>
-                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-ink-400 hover:bg-red-50 hover:text-red-700">
-                  <Trash2 size={16} aria-hidden="true" />
+                <span className="shrink-0 font-semibold tabular-nums text-uling">{peso(payment.amount)}</span>
+                <button type="button" onClick={open('remove-payment', payment)} aria-label={`Remove payment for ${monthLabel(payment.period)}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger">
+                  <Trash2 size={20} aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -107,7 +108,7 @@ export default function Tenant() {
       </Section>
 
       <Section id="services-heading" title="Services they get" hint="What this shop can use in the app, and what you can change for them.">
-        <ul className="divide-y divide-ink-100 border-t border-ink-100">
+        <ul className="divide-y divide-line border-t border-line">
           <FeatureRow
             title="Point of sale"
             status={shop.active ? 'On' : 'Suspended'}
@@ -160,17 +161,17 @@ export default function Tenant() {
       <Section
         id="branches-heading"
         title="Branches"
-        action={<button type="button" onClick={open('branch')} className={button('secondary')}><Plus size={16} aria-hidden="true" />Add branch</button>}
+        action={<button type="button" onClick={open('branch')} className={button('secondary')}><Plus size={20} aria-hidden="true" />Add branch</button>}
       >
-        <ul className="divide-y divide-ink-100 border-t border-ink-100">
+        <ul className="divide-y divide-line border-t border-line">
           {shop.branches.map(branch => (
             <li key={branch.id}>
               <button type="button" onClick={open('branch', branch)} className={ROW}>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[15px] font-semibold ${branch.active ? 'text-ink-900' : 'text-ink-500'}`}>{branch.name}</span>
-                  <span className="block text-sm text-ink-500">{branch.active ? `${branch.staff} staff assigned` : 'Closed'}</span>
+                  <span className={`block text-sm font-semibold ${branch.active ? 'text-uling' : 'text-muted'}`}>{branch.name}</span>
+                  <span className="block text-sm text-muted">{branch.active ? `${branch.staff} staff assigned` : 'Closed'}</span>
                 </span>
-                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-400" />
+                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-muted" />
               </button>
             </li>
           ))}
@@ -181,25 +182,25 @@ export default function Tenant() {
         id="staff-heading"
         title="Staff"
         hint="Everyone who can sign in to this shop."
-        action={<button type="button" onClick={open('add-staff')} className={button('secondary')}><UserPlus size={16} aria-hidden="true" />Add staff</button>}
+        action={<button type="button" onClick={open('add-staff')} className={button('secondary')}><UserPlus size={20} aria-hidden="true" />Add staff</button>}
       >
-        <ul className="divide-y divide-ink-100 border-t border-ink-100">
-          {shop.staff.length === 0 && <li className="px-5 py-4 text-sm text-ink-600">No one can sign in yet.</li>}
+        <ul className="divide-y divide-line border-t border-line">
+          {shop.staff.length === 0 && <li className="px-5 py-4 text-sm text-muted">No one can sign in yet.</li>}
           {shop.staff.map(person => (
             <li key={person.user_id}>
               <button type="button" onClick={open('staff', person)} className={ROW}>
                 <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[15px] font-semibold ${person.active ? 'text-ink-900' : 'text-ink-500'}`}>{person.display_name}</span>
-                  <span className="block truncate text-sm text-ink-500">{person.email}</span>
-                  <span className="block text-xs text-ink-500">
+                  <span className={`block truncate text-sm font-semibold ${person.active ? 'text-uling' : 'text-muted'}`}>{person.display_name}</span>
+                  <span className="block truncate text-sm text-muted">{person.email}</span>
+                  <span className="block text-xs text-muted">
                     {!person.active ? 'Turned off' : person.must_change_password ? 'Still using a temporary password' : person.last_sign_in_at ? `Last signed in ${shortDate(person.last_sign_in_at)}` : 'Never signed in'}
                   </span>
                 </span>
                 <span className="shrink-0 text-right text-sm">
-                  <span className="block font-medium text-ink-700">{roleLabel(person.role)}</span>
-                  <span className="block text-ink-500">{branchName(person.branch_id) || 'All branches'}</span>
+                  <span className="block font-medium text-uling">{roleLabel(person.role)}</span>
+                  <span className="block text-muted">{branchName(person.branch_id) || 'All branches'}</span>
                 </span>
-                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-ink-400" />
+                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-muted" />
               </button>
             </li>
           ))}
@@ -212,7 +213,7 @@ export default function Tenant() {
 
       {shop.notes && (
         <Section id="notes-heading" title="Your notes" action={<button type="button" onClick={open('details')} className={button('quiet')}>Edit</button>}>
-          <p className="border-t border-ink-100 px-5 py-4 text-[15px] whitespace-pre-wrap text-ink-800">{shop.notes}</p>
+          <p className="border-t border-line px-5 py-4 text-sm whitespace-pre-wrap text-uling">{shop.notes}</p>
         </Section>
       )}
 
@@ -248,8 +249,8 @@ function firstUnpaid(shop) {
 
 function BackLink() {
   return (
-    <Link to="/tenants" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink-600 hover:text-ink-900">
-      <ArrowLeft size={16} aria-hidden="true" />
+    <Link to="/tenants" className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold text-muted hover:text-uling">
+      <ArrowLeft size={20} aria-hidden="true" />
       All tenants
     </Link>
   )
@@ -257,18 +258,18 @@ function BackLink() {
 
 function FeatureRow({ title, status, on, detail, onEdit, href, editLabel }) {
   const action = onEdit
-    ? <button type="button" onClick={onEdit} className="shrink-0 text-sm font-semibold text-bluing-700 hover:underline">{editLabel}</button>
+    ? <button type="button" onClick={onEdit} className="inline-flex min-h-12 shrink-0 items-center text-sm font-semibold text-tina-ink hover:underline">{editLabel}</button>
     : href
-      ? <a href={href} className="shrink-0 text-sm font-semibold text-bluing-700 hover:underline">{editLabel}</a>
+      ? <a href={href} className="inline-flex min-h-12 shrink-0 items-center text-sm font-semibold text-tina-ink hover:underline">{editLabel}</a>
       : null
   return (
     <li className="flex items-center gap-3 px-5 py-3">
-      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${on ? 'bg-green-600' : 'bg-ink-300'}`} aria-hidden="true" />
+      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${on ? 'bg-success' : 'bg-line'}`} aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold text-ink-900">
-          {title} <span className="font-normal text-ink-500">· {status}</span>
+        <span className="block text-sm font-semibold text-uling">
+          {title} <span className="font-normal text-muted">· {status}</span>
         </span>
-        <span className="block text-sm text-ink-500">{detail}</span>
+        <span className="block text-sm text-muted">{detail}</span>
       </span>
       {action}
     </li>
@@ -277,20 +278,20 @@ function FeatureRow({ title, status, on, detail, onEdit, href, editLabel }) {
 
 function PriceList({ services, addons }) {
   if (services.length === 0 && addons.length === 0) {
-    return <p className="border-t border-ink-100 px-5 py-4 text-sm text-ink-600">No prices yet. The owner adds them on their Services page.</p>
+    return <p className="border-t border-line px-5 py-4 text-sm text-muted">No prices yet. The owner adds them on their Services page.</p>
   }
   const rows = [
     ...services.map(item => ({ ...item, kind: 'Service' })),
     ...addons.map(item => ({ ...item, kind: 'Add-on', pricing: 'fixed' })),
   ]
   return (
-    <ul className="divide-y divide-ink-100 border-t border-ink-100">
+    <ul className="divide-y divide-line border-t border-line">
       {rows.map(item => (
         <li key={`${item.kind}-${item.name}`} className="flex items-center gap-3 px-5 py-2.5 text-sm">
-          <span className={`min-w-0 flex-1 truncate ${item.active ? 'text-ink-900' : 'text-ink-400 line-through'}`}>
-            {item.name} <span className="text-ink-500 no-underline">· {item.kind}</span>
+          <span className={`min-w-0 flex-1 truncate ${item.active ? 'text-uling' : 'text-muted line-through'}`}>
+            {item.name} <span className="text-muted no-underline">· {item.kind}</span>
           </span>
-          <span className="shrink-0 tabular-nums text-ink-800">
+          <span className="shrink-0 tabular-nums text-uling">
             {peso(item.price)}{item.pricing === 'per_kg' ? `/kg${item.minimum_kg ? `, min ${Number(item.minimum_kg)} kg` : ''}` : ''}
           </span>
         </li>
@@ -340,10 +341,10 @@ function EditDetails({ shop, onClose, onSaved }) {
   return (
     <Sheet title="Edit shop" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Shop name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={120} className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">Shown in their app and on claim stubs.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">Shown in their app and on claim stubs.</span>
         </label>
         <Switch
           checked={active}
@@ -352,19 +353,19 @@ function EditDetails({ shop, onClose, onSaved }) {
           hint={active ? 'Turn off to suspend the shop, for example when they stop paying. Nothing is deleted.' : 'Suspended: no one in this shop can see or change anything until you turn it back on.'}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Contact person
             <input value={contactName} onChange={e => setContactName(e.target.value)} maxLength={100} className={INPUT} />
           </label>
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Contact number
             <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} maxLength={40} className={INPUT} />
           </label>
         </div>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Notes for you
           <textarea value={notes} onChange={e => setNotes(e.target.value)} maxLength={2000} rows={3} placeholder="Pays every 15th by GCash" className={`${INPUT} h-auto py-2.5`} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">Only you see these. The shop never does.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">Only you see these. The shop never does.</span>
         </label>
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Saving…' : 'Save'}</button>
@@ -411,33 +412,33 @@ function EditSubscription({ shop, onClose, onSaved }) {
     <Sheet title="Plan and fee" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <fieldset className="space-y-2">
-          <legend className="mb-1.5 text-sm font-medium text-ink-700">Plan</legend>
+          <legend className="mb-1.5 text-sm font-medium text-uling">Plan</legend>
           {[{ id: '', name: 'Custom price', description: 'Set any fee for this shop.' }, ...choices].map(plan => (
-            <label key={plan.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${planId === String(plan.id) ? 'border-bluing-500 bg-bluing-50' : 'border-ink-200'}`}>
-              <input type="radio" name="plan" checked={planId === String(plan.id)} onChange={() => choosePlan(String(plan.id))} className="mt-0.5 h-5 w-5 shrink-0 accent-bluing-600" />
+            <label key={plan.id} className={`flex cursor-pointer items-start gap-3 rounded-control border p-3 ${planId === String(plan.id) ? 'border-tina-ink bg-tina-50' : 'border-line'}`}>
+              <input type="radio" name="plan" checked={planId === String(plan.id)} onChange={() => choosePlan(String(plan.id))} className="mt-0.5 h-5 w-5 shrink-0 accent-tina-ink" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-ink-900">
-                  {plan.name}{plan.monthly_price !== undefined && <span className="font-normal text-ink-600"> · {peso(plan.monthly_price)}/mo · {plan.sms_monthly_limit} texts</span>}
+                <span className="block text-sm font-semibold text-uling">
+                  {plan.name}{plan.monthly_price !== undefined && <span className="font-normal text-muted"> · {peso(plan.monthly_price)}/mo · {plan.sms_monthly_limit} texts</span>}
                 </span>
-                {plan.description && <span className="block text-sm text-ink-600">{plan.description}</span>}
+                {plan.description && <span className="block text-sm text-muted">{plan.description}</span>}
               </span>
             </label>
           ))}
         </fieldset>
         <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Monthly fee (₱)
             <input type="number" inputMode="decimal" min="0" step="0.01" value={fee} onChange={e => setFee(e.target.value)} className={INPUT} />
           </label>
-          <label className="block text-sm font-medium text-ink-700">
+          <label className="block text-sm font-medium text-uling">
             Bill from
             <input type="month" value={start} onChange={e => setStart(e.target.value)} className={INPUT} />
           </label>
         </div>
-        <p className="text-xs text-ink-500">You can give this shop a different fee from the plan’s price. Months before “Bill from” never count as unpaid.</p>
+        <p className="text-xs text-muted">You can give this shop a different fee from the plan’s price. Months before “Bill from” never count as unpaid.</p>
         {smsChanges && (
-          <label className="flex items-start gap-3 text-sm text-ink-700">
-            <input type="checkbox" checked={applySms} onChange={e => setApplySms(e.target.checked)} className="mt-0.5 h-5 w-5 accent-bluing-600" />
+          <label className="flex items-start gap-3 text-sm text-uling">
+            <input type="checkbox" checked={applySms} onChange={e => setApplySms(e.target.checked)} className="mt-0.5 h-5 w-5 accent-tina-ink" />
             Also change their text limit from {shop.sms.monthly_limit} to {chosen.sms_monthly_limit} texts a month
           </label>
         )}
@@ -452,7 +453,7 @@ function RemovePayment({ payment, onClose, onSaved }) {
   const { busy, error, save } = useSave(onSaved, onClose)
   return (
     <Sheet title="Remove payment?" onClose={onClose} busy={busy}>
-      <p className="text-[15px] text-ink-800">
+      <p className="text-sm text-uling">
         {monthLabel(payment.period)} · {peso(payment.amount)} by {methodLabel(payment.method)}. The month shows as not paid again.
       </p>
       <div className="mt-4 space-y-3">
@@ -490,15 +491,15 @@ function EditSms({ shop, onClose, onSaved }) {
           title="Send texts"
           hint="Texts customers when their laundry is ready. The owner can also turn this on or off and edit the message on their SMS page."
         />
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Texts per month
           <input type="number" inputMode="numeric" min="0" max="100000" step="1" value={limit} onChange={e => setLimit(e.target.value)} className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">{shop.sms.used_this_month} used this month. 0 stops all texts. Long messages count as more than one.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">{shop.sms.used_this_month} used this month. 0 stops all texts. Long messages count as more than one.</span>
         </label>
-        <label className="block text-sm font-medium text-ink-700">
-          Sender name <span className="font-normal text-ink-500">(optional)</span>
+        <label className="block text-sm font-medium text-uling">
+          Sender name <span className="font-normal text-muted">(optional)</span>
           <input value={sender} onChange={e => setSender(e.target.value.toUpperCase())} maxLength={11} placeholder="SUNSHINE" className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">Only a name your SMS provider has approved. Leave empty for the default sender.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">Only a name your SMS provider has approved. Leave empty for the default sender.</span>
         </label>
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Saving…' : 'Save'}</button>
@@ -521,7 +522,7 @@ function EditBranch({ shopId, branch, onClose, onSaved }) {
   return (
     <Sheet title={branch ? 'Edit branch' : 'Add branch'} onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Branch name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={120} placeholder="Sta. Mesa" className={INPUT} />
         </label>
@@ -542,7 +543,7 @@ function EditBranch({ shopId, branch, onClose, onSaved }) {
 
 function BranchPicker({ value, onChange, branches }) {
   return (
-    <label className="block text-sm font-medium text-ink-700">
+    <label className="block text-sm font-medium text-uling">
       Branch
       <select value={value} onChange={e => onChange(e.target.value)} className={INPUT}>
         <option value="">All branches</option>
@@ -550,7 +551,7 @@ function BranchPicker({ value, onChange, branches }) {
           <option key={branch.id} value={branch.id} disabled={!branch.active}>{branch.name}{branch.active ? '' : ' (closed)'}</option>
         ))}
       </select>
-      <span className="mt-1 block text-xs font-normal text-ink-500">Staff with one branch only see that branch’s orders.</span>
+      <span className="mt-1 block text-xs font-normal text-muted">Staff with one branch only see that branch’s orders.</span>
     </label>
   )
 }
@@ -595,8 +596,8 @@ function EditStaff({ person, branches, onClose, onSaved }) {
   return (
     <Sheet title={person.display_name} onClose={onClose} busy={busy || resetting}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <p className="break-all text-sm text-ink-600">{person.email}</p>
-        <label className="block text-sm font-medium text-ink-700">
+        <p className="break-all text-sm text-muted">{person.email}</p>
+        <label className="block text-sm font-medium text-uling">
           Name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} className={INPUT} />
         </label>
@@ -613,11 +614,11 @@ function EditStaff({ person, branches, onClose, onSaved }) {
       </form>
 
       {person.active && (
-        <div className="mt-5 border-t border-ink-100 pt-4">
-          <h3 className="text-[15px] font-semibold text-ink-900">Forgot their password?</h3>
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-uling">Forgot their password?</h3>
           {confirmReset ? (
             <div className="mt-2 space-y-3">
-              <p className="text-sm text-ink-700">Their current password stops working right away. Continue?</p>
+              <p className="text-sm text-uling">Their current password stops working right away. Continue?</p>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setConfirmReset(false)} disabled={resetting} className={`flex-1 ${button('secondary')}`}>Cancel</button>
                 <button type="button" onClick={reset} disabled={resetting} className={`flex-1 ${button('primary')}`}>{resetting ? 'Resetting…' : 'Yes, reset'}</button>
@@ -625,7 +626,7 @@ function EditStaff({ person, branches, onClose, onSaved }) {
             </div>
           ) : (
             <>
-              <p className="mt-1 text-sm text-ink-600">Give them a new temporary password. They choose their own at next sign-in.</p>
+              <p className="mt-1 text-sm text-muted">Give them a new temporary password. They choose their own at next sign-in.</p>
               <button type="button" onClick={() => setConfirmReset(true)} className={`mt-3 w-full ${button('secondary')}`}>Give a new temporary password</button>
             </>
           )}
@@ -667,14 +668,14 @@ function AddStaff({ shopId, onClose, onSaved }) {
   return (
     <Sheet title="Add staff" onClose={onClose} busy={busy}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} autoComplete="off" placeholder="Ate Joy" className={INPUT} />
         </label>
-        <label className="block text-sm font-medium text-ink-700">
+        <label className="block text-sm font-medium text-uling">
           Email
           <input type="email" inputMode="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} placeholder="joy@gmail.com" className={INPUT} />
-          <span className="mt-1 block text-xs font-normal text-ink-500">They sign in with this. Nothing is sent to it.</span>
+          <span className="mt-1 block text-xs font-normal text-muted">They sign in with this. Nothing is sent to it.</span>
         </label>
         <RolePicker value={role} onChange={setRole} />
         <FormError>{error}</FormError>

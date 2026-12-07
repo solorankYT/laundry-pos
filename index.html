@@ -2,9 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <!-- brand/web/head-snippet.html (the manifest link is added by vite-plugin-pwa) -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2D3FE0" />
     <script>
       // Apply the saved appearance before the app draws, so dark mode never flashes white.
       try {
@@ -12,10 +16,19 @@
         if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {}
     </script>
-    <title>Laundry POS</title>
+    <!-- Launch screen until the app draws: Tina with the white mark. Colours are inline
+         because the stylesheet has not loaded yet; they match the tina and white tokens. -->
+    <style>
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #2D3FE0; }
+    </style>
+    <title>Labada</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" role="status" aria-label="Loading Labada">
+        <svg viewBox="0 0 100 100" width="88" height="88" fill="#FFFFFF" aria-hidden="true"><path fill-rule="evenodd" d="M0.00,50.00 A50.00,50.00 0 1 1 100.00,50.00 A50.00,50.00 0 1 1 0.00,50.00 Z M12.50,50.00 A37.50,37.50 0 1 0 87.50,50.00 A37.50,37.50 0 1 0 12.50,50.00 Z"/><path d="M19.87,42.68 H80.12 A31.00,31.00 0 1 1 19.87,42.68 Z"/></svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

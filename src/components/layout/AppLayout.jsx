@@ -1,9 +1,11 @@
 import { createElement, useState, useSyncExternalStore } from 'react'
-import { FiHome, FiList, FiUsers, FiLogOut, FiKey, FiSettings, FiTag, FiMessageSquare, FiBriefcase, FiLayers } from 'react-icons/fi'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Banknote, UsersRound, Wallet } from 'lucide-react'
+import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet, WifiOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
+import { Logo, Mark } from '../brand/Logo'
+import Pill from '../ui/Pill'
+import Notice from '../ui/Notice'
 import UpdateBanner from './UpdateBanner'
 
 function subscribeToConnection(onChange) {
@@ -39,14 +41,14 @@ export default function AppLayout() {
       label: 'Dashboard',
       section: 'Overview',
       path: '/dashboard',
-      icon: FiHome,
+      icon: House,
       admin: true,
     },
     {
       label: 'Orders',
       section: 'Counter',
       path: '/orders',
-      icon: FiList,
+      icon: List,
       staff: true,
     },
     {
@@ -78,7 +80,7 @@ export default function AppLayout() {
       label: 'Services',
       section: 'Shop setup',
       path: '/services',
-      icon: FiTag,
+      icon: Tag,
       admin: true,
       more: true,
     },
@@ -86,7 +88,7 @@ export default function AppLayout() {
       label: 'SMS',
       section: 'Shop setup',
       path: '/sms',
-      icon: FiMessageSquare,
+      icon: MessageSquare,
       admin: true,
       more: true,
     },
@@ -94,7 +96,7 @@ export default function AppLayout() {
       label: 'Staff',
       section: 'Shop setup',
       path: '/staff',
-      icon: FiUsers,
+      icon: Users,
       admin: true,
       more: true,
     },
@@ -102,14 +104,14 @@ export default function AppLayout() {
       label: 'Tenants',
       section: 'App admin',
       path: '/tenants',
-      icon: FiBriefcase,
+      icon: Briefcase,
       appAdmin: true,
     },
     {
       label: 'Plans',
       section: 'App admin',
       path: '/plans',
-      icon: FiLayers,
+      icon: Layers,
       appAdmin: true,
       more: true,
     },
@@ -117,7 +119,7 @@ export default function AppLayout() {
       label: 'Settings',
       section: 'Shop setup',
       path: '/settings',
-      icon: FiSettings,
+      icon: Settings,
       more: true,
     },
   ]
@@ -128,42 +130,40 @@ export default function AppLayout() {
     if (item.staff) return Boolean(role)
     return true
   })
-  const title = shop?.name || (isAppAdmin ? 'App admin' : 'Laundry POS')
+  const title = shop?.name || (isAppAdmin ? 'App admin' : 'Labada')
   // The sidebar groups pages under short headings so each is easy to find.
   const sections = ['Overview', 'Counter', 'Shop setup', 'App admin']
     .map(name => ({ name, items: visibleNavItems.filter(item => item.section === name) }))
     .filter(section => section.items.length > 0)
   const sideLink = ({ isActive }) =>
-    `flex flex-col items-center justify-center gap-1 rounded-[10px] px-1 py-2 text-[11px] leading-tight transition-colors lg:h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm ${
+    `flex min-h-12 flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-xs leading-tight transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm ${
       isActive
-        ? 'bg-ink-100 font-semibold text-ink-900'
-        : 'font-medium text-ink-500 hover:bg-ink-50 hover:text-ink-900'
+        ? 'bg-tina-50 font-semibold text-tina-ink'
+        : 'font-medium text-muted hover:bg-puti hover:text-uling'
     }`
 
   return (
-    <div className="h-dvh overflow-hidden bg-linen flex">
+    <div className="h-dvh overflow-hidden bg-puti flex">
 
       {/* SIDEBAR */}
-      <aside className="hidden md:flex flex-col shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-ink-200 px-2 py-4 lg:px-3">
+      <aside className="hidden md:flex flex-col *:shrink-0 shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
 
-        <div className="mb-4 flex h-10 items-center justify-center gap-2.5 px-1.5 lg:justify-start">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-sm font-bold text-ink-50" aria-hidden="true">
-            {(title.trim()[0] || 'L').toUpperCase()}
-          </span>
-
-          <span className="hidden lg:block truncate text-[15px] font-semibold text-ink-900">
+        <div className="mb-4 flex min-h-12 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
+          <Mark size={32} className="text-tina-ink lg:hidden" title="Labada" />
+          <Logo height={28} className="hidden lg:block" />
+          <span className="hidden max-w-full truncate text-xs font-medium text-muted lg:block">
             {title}
           </span>
         </div>
 
         <nav className="flex flex-col" aria-label="Main">
           {sections.map(({ name, items }, index) => (
-            <div key={name} className={index > 0 ? 'mt-2 border-t border-ink-100 pt-2 lg:mt-4 lg:border-0 lg:pt-0' : ''}>
-              <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-400 lg:block">{name}</p>
+            <div key={name} className={index > 0 ? 'mt-2 border-t border-line pt-2 lg:mt-4 lg:border-0 lg:pt-0' : ''}>
+              <p className="hidden px-3 pb-1 text-xs font-semibold text-muted lg:block">{name}</p>
               <div className="flex flex-col gap-0.5">
                 {items.map(({ label, path, icon }) => (
                   <NavLink key={path} to={path} className={sideLink}>
-                    {createElement(icon, { size: 18, className: 'shrink-0', 'aria-hidden': true })}
+                    {createElement(icon, { size: 20, className: 'shrink-0', 'aria-hidden': true })}
                     <span className="max-w-full truncate">{label}</span>
                   </NavLink>
                 ))}
@@ -172,14 +172,14 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <div className="mt-auto border-t border-ink-100 pt-3">
-          <p className="hidden lg:block truncate px-3 pb-1 text-xs text-ink-500">
+        <div className="mt-auto border-t border-line pt-3">
+          <p className="hidden lg:block truncate px-3 pb-1 text-xs text-muted">
             {user?.email}
           </p>
 
           <div className="flex flex-col gap-0.5">
             <NavLink to="/change-password" className={sideLink}>
-              <FiKey size={18} className="shrink-0" aria-hidden="true" />
+              <KeyRound size={20} className="shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate"><span className="lg:hidden">Password</span><span className="hidden lg:inline">Change password</span></span>
             </NavLink>
 
@@ -187,9 +187,9 @@ export default function AppLayout() {
               type="button"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="flex w-full flex-col items-center justify-center gap-1 rounded-[10px] px-1 py-2 text-[11px] font-medium leading-tight text-ink-500 transition-colors hover:bg-red-50 hover:text-red-700 disabled:opacity-50 lg:h-10 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm"
+              className="flex w-full flex-col items-center justify-center gap-1 min-h-12 rounded-control px-1 py-2 text-xs font-medium leading-tight text-muted transition-colors hover:bg-danger-bg hover:text-danger disabled:opacity-50 lg:flex-row lg:justify-start lg:gap-3 lg:px-3 lg:py-0 lg:text-sm"
             >
-              <FiLogOut size={18} className="shrink-0" aria-hidden="true" />
+              <LogOut size={20} className="shrink-0" aria-hidden="true" />
               <span className="max-w-full truncate">{signingOut ? 'Signing out…' : 'Sign out'}</span>
             </button>
           </div>
@@ -200,15 +200,19 @@ export default function AppLayout() {
       <div className="flex-1 flex flex-col min-w-0 h-dvh overflow-hidden">
         <UpdateBanner />
         {!online && (
-          <p className="shrink-0 bg-amber-100 px-4 py-2 text-sm text-amber-900" role="status">
-            You’re offline. Use the paper log until the connection returns.
-          </p>
+          // A small, calm pill that never blocks the screen. Orders are not saved while
+          // offline, so it points staff to the paper log.
+          <div className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-[85] flex justify-center px-4" role="status">
+            <Pill tone="warning" icon={WifiOff} size="md" className="shadow-raised">
+              Offline · use the paper log
+            </Pill>
+          </div>
         )}
         {/* PAGE CONTENT */}
         {/* relative: hidden screen-reader tables (position: absolute) stay inside the scroll area
             instead of stretching the whole page below the last card. */}
         <main className="relative flex-1 overflow-y-auto flex flex-col">
-          {signOutError && <p className="bg-red-50 px-4 py-2 text-sm text-red-800" role="alert">{signOutError}</p>}
+          {signOutError && <Notice className="m-3">{signOutError}</Notice>}
           <div className="flex-1">
             <Outlet />
           </div>

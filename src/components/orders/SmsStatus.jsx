@@ -64,11 +64,11 @@ export default function SmsStatus({ order }) {
 
   const testMode = message?.provider_message_id?.startsWith('test-')
   let text
-  let tone = 'text-ink-700'
+  let tone = 'text-uling'
   let canResend = false
   if (!message) {
     text = 'No text was sent. Texts may be turned off for this shop.'
-    tone = 'text-ink-500'
+    tone = 'text-muted'
   } else if (message.status === 'sent') {
     text = `Texted ${localNumber(message.phone)} on ${time.format(new Date(message.sent_at))}${testMode ? ' (test mode, not really sent)' : ''}`
     canResend = order.status === 'done'
@@ -76,27 +76,27 @@ export default function SmsStatus({ order }) {
     text = `Sending a text to ${localNumber(message.phone)}…`
   } else if (message.status === 'failed') {
     text = `Text failed: ${message.error}`
-    tone = 'text-red-700'
+    tone = 'text-danger'
     canResend = order.status === 'done'
   } else {
     text = `Not texted: ${message.error}`
-    tone = 'text-ink-600'
+    tone = 'text-muted'
     canResend = order.status === 'done' && !/limit/.test(message.error ?? '')
   }
 
   return (
-    <section aria-label="Text message" className="flex items-start gap-3 rounded-xl border border-ink-200 px-3.5 py-3">
-      <MessageSquare size={17} className="mt-0.5 shrink-0 text-ink-500" aria-hidden="true" />
+    <section aria-label="Text message" className="flex items-center gap-3 rounded-control border border-line px-3.5 py-2">
+      <MessageSquare size={20} className="shrink-0 text-muted" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className={`text-sm ${tone}`} role="status">{text}</p>
-        {error && <p role="alert" className="mt-1 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="mt-1 text-sm text-danger">{error}</p>}
       </div>
       {canResend && (
         <button
           type="button"
           onClick={resend}
           disabled={busy}
-          className="min-h-9 shrink-0 rounded-[8px] px-2.5 text-sm font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4 hover:decoration-ink-900 disabled:opacity-50"
+          className="min-h-12 shrink-0 rounded-control px-2.5 text-sm font-semibold text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink disabled:opacity-50"
         >
           {busy ? 'Sending…' : message?.status === 'sent' ? 'Send again' : 'Resend'}
         </button>

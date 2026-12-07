@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiDownload, FiRefreshCw } from 'react-icons/fi';
+import { Download, RefreshCw } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { button } from '../components/orders/buttons';
+import { peso } from '../components/orders/orderData';
+import Notice from '../components/ui/Notice';
+import Skeleton from '../components/ui/Skeleton';
+import EmptyState from '../components/ui/EmptyState';
+import ShiftBalance from '../components/cash/ShiftBalance';
 
 import ExportDialog from '../components/dashboard/ExportDialog';
 import PeriodPicker from '../components/dashboard/PeriodPicker';
@@ -102,7 +109,7 @@ export default function Dashboard() {
       <select
         value={branchId}
         onChange={(event) => setBranchId(event.target.value)}
-        className={`h-11 max-w-full rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] font-medium text-ink-900 ${className}`}
+        className={`h-12 max-w-full rounded-control border border-line bg-surface px-3 text-sm font-medium text-uling ${className}`}
       >
         <option value="">All branches</option>
         {activeBranches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name}</option>)}
@@ -110,23 +117,23 @@ export default function Dashboard() {
     </label>
   );
 
-  const iconButton = 'grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 hover:border-ink-300 hover:bg-ink-50';
+  const iconButton = 'grid h-12 w-12 shrink-0 place-items-center rounded-control border border-line bg-surface text-uling hover:bg-puti';
 
   return (
     <div>
       {/* PHONE HEADER: stays on top while scrolling, with the dates and export within thumb reach. */}
-      <header className="sticky top-0 z-30 space-y-2.5 border-b border-ink-200 bg-linen px-4 pb-3 pt-3 md:hidden">
+      <header className="sticky top-0 z-30 space-y-2.5 border-b border-line bg-puti px-4 pb-3 pt-3 md:hidden">
         <div className="flex items-center gap-2">
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-bold leading-tight text-ink-900">Dashboard</h1>
-            <p className="truncate text-xs text-ink-500">{subtitle}</p>
+            <h1 className="text-section text-uling">{preset === 'today' ? 'Today' : 'Dashboard'}</h1>
+            <p className="truncate text-xs text-muted">{subtitle}</p>
           </div>
           {branchSelect('w-32 text-sm')}
           <button type="button" aria-label="Refresh" onClick={refresh} className={iconButton}>
-            <FiRefreshCw size={16} aria-hidden="true" />
+            <RefreshCw size={20} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Export to Excel" onClick={() => setExportOpen(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-ink-900 text-white hover:bg-ink-800">
-            <FiDownload size={17} aria-hidden="true" />
+          <button type="button" aria-label="Export to Excel" onClick={() => setExportOpen(true)} className={iconButton}>
+            <Download size={20} aria-hidden="true" />
           </button>
         </div>
         <PeriodPicker days={days} onChange={choose} branchId={branchId} compact />
@@ -136,32 +143,32 @@ export default function Dashboard() {
         {/* TABLET + DESKTOP HEADER */}
         <header className="hidden flex-wrap items-end justify-between gap-4 md:flex">
           <div>
-            <h1 className="text-3xl font-bold text-ink-900">Dashboard</h1>
-            <p className="mt-1 text-base text-ink-600">{subtitle}</p>
+            <h1 className="text-title text-uling">{preset === 'today' ? 'Today' : 'Dashboard'}</h1>
+            <p className="mt-1 text-base text-muted">{subtitle}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {branchSelect('')}
             <PeriodPicker days={days} onChange={choose} branchId={branchId} />
             <button type="button" aria-label="Refresh" title="Refresh" onClick={refresh} className={iconButton}>
-              <FiRefreshCw size={16} aria-hidden="true" />
+              <RefreshCw size={20} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => setExportOpen(true)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] bg-ink-900 px-4 text-sm font-semibold text-white hover:bg-ink-800"
+              className={button('secondary')}
             >
-              <FiDownload size={15} aria-hidden="true" />
+              <Download size={20} aria-hidden="true" />
               Export
             </button>
           </div>
         </header>
 
         {!result ? <DashboardSkeleton /> : result.error ? (
-          <div role="alert" className="rounded-xl bg-red-50 p-4 text-base text-red-800">
-            The dashboard could not load. Check the internet connection, then try again.
-            <button type="button" className="ml-2 font-semibold underline" onClick={refresh}>Try again</button>
-          </div>
+          <Notice>
+            The dashboard could not load. Check the internet connection, then{' '}
+            <button type="button" className="min-h-12 font-semibold underline underline-offset-4" onClick={refresh}>try again</button>.
+          </Notice>
         ) : (
           <DashboardResults
             key={reportKey}
@@ -169,6 +176,7 @@ export default function Dashboard() {
             range={range}
             days={days}
             previousLabel={previousLabel}
+            preset={preset}
             branchId={branchId}
             branches={activeBranches}
             staffNames={staffNames}
@@ -188,7 +196,7 @@ export default function Dashboard() {
   );
 }
 
-function DashboardResults({ result, range, days, previousLabel, branchId, branches, staffNames }) {
+function DashboardResults({ result, range, days, previousLabel, preset, branchId, branches, staffNames }) {
   const [activity, setActivity] = useState(null);
 
   useEffect(() => {
@@ -244,13 +252,19 @@ function DashboardResults({ result, range, days, previousLabel, branchId, branch
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-        <StatCard
-          label="Money collected"
-          value={formatPesoShort(money.paidAmount)}
-          note={<Change current={money.paidAmount} previous={previousMoney.paidAmount} previousLabel={previousLabel} />}
-          wide
-        />
+      {/* The one big number, then how each shift's cash count came out. */}
+      <section aria-labelledby="sales-heading" className="rounded-card border border-line bg-surface p-5 shadow-raised sm:p-6">
+        <h2 id="sales-heading" className="text-base font-medium text-muted">{preset === 'today' ? 'Sales today' : 'Money collected'}</h2>
+        <p className="num mt-1 break-words text-money text-uling md:text-money-lg">{formatPesoShort(money.paidAmount)}</p>
+        <p className="mt-2 text-sm text-muted">
+          <Change current={money.paidAmount} previous={previousMoney.paidAmount} previousLabel={previousLabel} />
+          {methods.length > 0 && <> · {methods.map(({ label, amount }, index) => <span key={label}>{index > 0 && ', '}{label} <span className="num">{formatPesoShort(amount)}</span></span>)}</>}
+        </p>
+      </section>
+
+      <ShiftCards range={range} today={preset === 'today'} />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
           label="Orders received"
           value={orderCount}
@@ -264,7 +278,7 @@ function DashboardResults({ result, range, days, previousLabel, branchId, branch
         <StatCard
           label="Still unpaid"
           value={formatPesoShort(money.unpaidAmount)}
-          valueClass={money.unpaidAmount > 0 ? 'text-red-700' : undefined}
+          valueClass={money.unpaidAmount > 0 ? 'text-danger' : undefined}
           note={money.unpaidCount === 0 ? 'Everyone has paid' : `${money.unpaidCount} ${money.unpaidCount === 1 ? 'order' : 'orders'} to collect`}
           to={money.unpaidCount > 0 ? '/orders?status=all' : undefined}
         />
@@ -309,9 +323,9 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
     ...(profit === null ? [] : [{
       label: profit < 0 ? 'Loss' : 'Profit',
       value: `${profit < 0 ? '−' : ''}${formatPesoShort(Math.abs(profit))}`,
-      valueClass: profit < 0 ? 'text-red-700' : 'text-green-700',
+      valueClass: profit < 0 ? 'text-danger' : undefined,
       note: expenses > 0
-        ? <>after <span className="figure">{formatPesoShort(expenses)}</span> expenses</>
+        ? <>after <span className="num">{formatPesoShort(expenses)}</span> expenses</>
         : 'No expenses added yet',
       to: '/expenses',
       wide: true,
@@ -326,13 +340,13 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
       ? { label: 'Daily average', value: formatPesoShort(Math.round(collected / dayCount)), note: `collected over ${dayCount} days` }
       : { label: 'Customers served', value: customers.total, note: customers.repeat > 0 ? `${customers.repeat} with more than one order` : 'unique customers' },
     series.byHour
-      ? { label: 'Busiest hour', value: best ? `${hourLabel(best.key)}–${hourLabel(best.key + 1)}` : '—', note: best ? <><span className="figure">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' }
-      : { label: 'Best day', value: best ? dayDate.format(new Date(`${best.key}T00:00:00Z`)) : '—', note: best ? <><span className="figure">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' },
+      ? { label: 'Busiest hour', value: best ? `${hourLabel(best.key)}–${hourLabel(best.key + 1)}` : '—', note: best ? <><span className="num">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' }
+      : { label: 'Best day', value: best ? dayDate.format(new Date(`${best.key}T00:00:00Z`)) : '—', note: best ? <><span className="num">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' },
     {
       label: 'Voided orders',
       value: voids.count,
-      valueClass: voids.count > 0 ? 'text-red-700' : undefined,
-      note: voids.count > 0 ? <>worth <span className="figure">{formatPesoShort(voids.amount)}</span>, check the reasons</> : 'Nothing voided',
+      valueClass: voids.count > 0 ? 'text-danger' : undefined,
+      note: voids.count > 0 ? <>worth <span className="num">{formatPesoShort(voids.amount)}</span>, check the reasons</> : 'Nothing voided',
       to: voids.count > 0 ? '/orders?status=all' : undefined,
     },
   ];
@@ -342,19 +356,19 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
       {tiles.map((tile) => {
         const body = (
           <>
-            <p className="text-sm font-medium text-ink-600">{tile.label}</p>
-            <p className={`figure mt-0.5 truncate text-2xl font-bold ${tile.valueClass ?? 'text-ink-900'}`}>{tile.value}</p>
+            <p className="text-sm font-medium text-muted">{tile.label}</p>
+            <p className={`num mt-0.5 truncate text-section ${tile.valueClass ?? 'text-uling'}`}>{tile.value}</p>
             {tile.meter != null && (
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100" aria-hidden="true">
-                <div className="h-full rounded-full bg-green-600" style={{ width: `${tile.meter}%` }} />
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-puti" aria-hidden="true">
+                <div className="h-full rounded-full bg-success" style={{ width: `${tile.meter}%` }} />
               </div>
             )}
-            <p className="mt-1 text-[13px] leading-snug text-ink-500">{tile.note}</p>
+            <p className="mt-1 text-xs leading-snug text-muted">{tile.note}</p>
           </>
         );
-        const className = `rounded-2xl border border-ink-200 bg-surface px-4 py-3.5 ${tile.wide ? 'col-span-2 lg:col-span-1' : ''}`;
+        const className = `rounded-card border border-line bg-surface px-4 py-3.5 ${tile.wide ? 'col-span-2 lg:col-span-1' : ''}`;
         return tile.to
-          ? <Link key={tile.label} to={tile.to} className={`${className} block hover:border-ink-300`}>{body}</Link>
+          ? <Link key={tile.label} to={tile.to} className={`${className} block hover:border-muted`}>{body}</Link>
           : <section key={tile.label} className={className}>{body}</section>;
       })}
     </div>
@@ -363,29 +377,29 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
 
 // "12% more than yesterday", in words so nobody has to read arrows or colours.
 function Change({ current, previous, previousLabel }) {
-  if (!previous && !current) return <span className="text-ink-500">None yet</span>;
-  if (!previous) return <span className="text-ink-600">None {previousLabel}</span>;
+  if (!previous && !current) return <span className="text-muted">None yet</span>;
+  if (!previous) return <span className="text-muted">None {previousLabel}</span>;
   const percent = Math.round(((current - previous) / previous) * 100);
-  if (percent === 0) return <span className="text-ink-600">Same as {previousLabel}</span>;
+  if (percent === 0) return <span className="text-muted">Same as {previousLabel}</span>;
   return (
-    <span className={percent > 0 ? 'text-green-700' : 'text-amber-800'}>
+    <span>
       {Math.abs(percent)}% {percent > 0 ? 'more' : 'less'} than {previousLabel}
     </span>
   );
 }
 
-function StatCard({ label, value, note, valueClass = 'text-ink-900', to, wide = false }) {
+function StatCard({ label, value, note, valueClass = 'text-uling', to, wide = false }) {
   const body = (
     <>
-      <p className="text-[15px] font-medium text-ink-600">{label}</p>
-      <p className={`figure mt-1 break-words text-[32px] font-bold leading-tight sm:text-4xl ${valueClass}`}>{value}</p>
+      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className={`num mt-1 break-words text-title ${valueClass}`}>{value}</p>
       <p className="mt-1 text-sm leading-snug">{note}</p>
-      {to && <p className="mt-2 text-sm font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4">See orders</p>}
+      {to && <p className="mt-2 text-sm font-semibold text-tina-ink underline decoration-tina-200 underline-offset-4">See orders</p>}
     </>
   );
-  const className = `rounded-2xl border border-ink-200 bg-surface p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
+  const className = `rounded-card border border-line bg-surface p-4 sm:p-5 ${wide ? 'col-span-2 lg:col-span-1' : ''}`;
   return to
-    ? <Link to={to} className={`${className} block hover:border-ink-300`}>{body}</Link>
+    ? <Link to={to} className={`${className} block hover:border-muted`}>{body}</Link>
     : <section className={className}>{body}</section>;
 }
 
@@ -411,20 +425,89 @@ function ReadyCard({ branchId }) {
   );
 }
 
+// Shifts closed in this period: who counted, and whether the drawer was Balanced, Short or Over.
+const shiftTime = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' });
+const shiftDay = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric' });
+
+function ShiftCards({ range, today }) {
+  const [state, setState] = useState({ shifts: null, error: false });
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    supabase.rpc('cash_history', { p_limit: 30 }).then(({ data, error }) => {
+      if (!active) return;
+      setState(error ? { shifts: [], error: true } : { shifts: data ?? [], error: false });
+    });
+    return () => { active = false; };
+  }, [version]);
+
+  const shifts = state.shifts?.filter((shift) => {
+    const closed = new Date(shift.closed_at);
+    return closed >= range.start && closed < range.end;
+  });
+
+  return (
+    <section aria-labelledby="shifts-heading">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="shifts-heading" className="text-section text-uling">{today ? 'Shifts today' : 'Shifts'}</h2>
+        <Link to="/cash" className="inline-flex min-h-12 items-center text-sm font-semibold text-tina-ink underline decoration-tina-200 underline-offset-4">Cash</Link>
+      </div>
+      {state.error ? (
+        <Notice>
+          Shifts could not be loaded. Check the connection, then{' '}
+          <button type="button" className="min-h-12 font-semibold underline underline-offset-4" onClick={() => setVersion((value) => value + 1)}>try again</button>.
+        </Notice>
+      ) : shifts === undefined ? (
+        <div role="status" aria-label="Loading shifts" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-28 rounded-card" />
+          <Skeleton className="h-28 rounded-card" />
+        </div>
+      ) : shifts.length === 0 ? (
+        <div className="rounded-card border border-line bg-surface">
+          <EmptyState
+            message={today ? 'No shifts closed yet today.' : 'No shifts closed in this period.'}
+            action={<Link to="/cash" className={button('secondary')}>Go to Cash</Link>}
+          />
+        </div>
+      ) : (
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {shifts.map((shift) => (
+            <li key={shift.id}>
+              <Link to="/cash" className="block rounded-card border border-line bg-surface p-4 hover:border-muted sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-semibold text-uling">{shift.closed_by}</p>
+                    <p className="num text-xs text-muted">
+                      {!today && <>{shiftDay.format(new Date(shift.closed_at))}, </>}
+                      {shift.opened_at && <>{shiftTime.format(new Date(shift.opened_at))}–</>}{shiftTime.format(new Date(shift.closed_at))}
+                    </p>
+                  </div>
+                  <ShiftBalance amount={shift.difference} size="md" />
+                </div>
+                <p className="mt-3 text-sm text-muted">
+                  Envelope <span className="num font-semibold text-uling">{peso(shift.to_remit)}</span>
+                  {' · '}{shift.received_at ? 'received' : 'not received yet'}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function DashboardSkeleton() {
   return (
-    <div role="status" aria-label="Loading dashboard" className="space-y-5 animate-pulse">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, index) => (
-          <div key={index} className={`h-32 rounded-2xl bg-ink-100 ${index === 0 ? 'col-span-2 lg:col-span-1' : ''}`} />
-        ))}
+    <div role="status" aria-label="Loading dashboard" className="space-y-5">
+      <Skeleton className="h-40 rounded-card" />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton className="h-28 rounded-card" />
+        <Skeleton className="h-28 rounded-card" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-24 rounded-2xl bg-ink-100" />)}
-      </div>
-      <div className="grid gap-5 lg:grid-cols-[5fr_3fr]">
-        <div className="h-80 rounded-2xl bg-ink-100" />
-        <div className="h-80 rounded-2xl bg-ink-100" />
+        {Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-32 rounded-card" />)}
       </div>
     </div>
   );

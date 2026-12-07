@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { createElement, useEffect, useState, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
@@ -12,7 +12,16 @@ import {
   NotebookPen,
   BadgePercent,
   UserRound,
+  Check,
+  Droplet,
+  Flower2,
+  Shirt,
+  WashingMachine,
+  Wind,
 } from 'lucide-react'
+import { BUTTON, button } from './buttons'
+import Notice from '../ui/Notice'
+import Skeleton from '../ui/Skeleton'
 
 function orderLines(rows, type) {
   const items = {}
@@ -492,7 +501,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     <ul
       role="listbox"
       aria-label="Saved customers"
-      className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-[12px] border border-ink-200 bg-surface shadow-lg"
+      className="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-control border border-line bg-surface shadow-raised"
     >
       {shownSuggestions.map(row => (
         <li key={row.id} role="option" aria-selected="false">
@@ -500,14 +509,14 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
             type="button"
             onMouseDown={event => event.preventDefault()}
             onClick={() => chooseCustomer(row)}
-            className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-ink-50 active:bg-ink-100"
+            className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left hover:bg-puti active:bg-puti"
           >
-            <UserRound size={18} aria-hidden="true" className="shrink-0 text-ink-400" />
+            <UserRound size={18} aria-hidden="true" className="shrink-0 text-muted" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold text-ink-900">{row.name}</span>
-              <span className="block truncate text-sm text-ink-500">{row.phone || 'No phone number'}</span>
+              <span className="block truncate text-sm font-semibold text-uling">{row.name}</span>
+              <span className="block truncate text-sm text-muted">{row.phone || 'No phone number'}</span>
             </span>
-            <span className="figure shrink-0 text-xs font-medium text-ink-500">
+            <span className="num shrink-0 text-xs font-medium text-muted">
               {row.order_count} {row.order_count === 1 ? 'order' : 'orders'}
             </span>
           </button>
@@ -523,27 +532,27 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   }
 
   return (
-   <div className="fixed inset-0 z-[60] flex flex-col bg-linen">
+   <div className="fixed inset-0 z-[60] flex flex-col bg-puti">
 
       {/* HEADER */}
-      <header className="shrink-0 bg-surface border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
+      <header className="shrink-0 bg-surface border-b border-line px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={handleClose}
             disabled={submitting}
             aria-label={isEditing ? 'Close edit order' : 'Close new order'}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-ink-600 hover:bg-ink-100 active:bg-ink-200 disabled:opacity-50"
+            className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line disabled:opacity-50"
           >
             <X size={20} strokeWidth={2} />
           </button>
 
-          <h2 className="flex-1 text-lg font-semibold text-ink-900">
+          <h2 className="flex-1 text-section text-uling">
             {isEditing ? 'Edit order' : 'New order'}
           </h2>
 
           {itemCount > 0 && (
-            <span className="figure shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-700">
+            <span className="num shrink-0 rounded-full bg-puti px-2.5 py-1 text-xs font-semibold text-uling">
               {itemCount} item{itemCount > 1 ? 's' : ''}
             </span>
           )}
@@ -554,14 +563,14 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
 
       {/* CUSTOMER AND PICKUP */}
-      <section className="bg-surface border-b border-ink-200 px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
+      <section className="bg-surface border-b border-line px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-4">
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
 
           {branchChoices.length > 0 && (
             <div>
               <label
                 htmlFor="order-branch"
-                className="block mb-1.5 text-sm font-medium text-ink-800"
+                className="block mb-1.5 text-sm font-medium text-uling"
               >
                 Branch
               </label>
@@ -573,7 +582,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                   setErrors(p => ({ ...p, branch: null }))
                 }}
                 aria-invalid={errors.branch ? true : undefined}
-                className={`block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.branch ? 'border-red-500' : 'border-ink-200'}`}
+                className={`block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink ${errors.branch ? 'border-danger' : 'border-line'}`}
               >
                 <option value="">Choose a branch</option>
                 {branchChoices.map(branch => (
@@ -581,7 +590,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 ))}
               </select>
               {errors.branch && (
-                <p className="mt-1.5 text-sm text-red-700">
+                <p className="mt-1.5 text-sm text-danger">
                   {errors.branch}
                 </p>
               )}
@@ -592,7 +601,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           <div className="relative">
             <label
               htmlFor="customer-name"
-              className="block mb-1.5 text-sm font-medium text-ink-800"
+              className="block mb-1.5 text-sm font-medium text-uling"
             >
               Customer name
             </label>
@@ -615,33 +624,33 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               aria-expanded={suggestFor === 'name' && shownSuggestions.length > 0}
               aria-autocomplete="list"
               aria-invalid={errors.name ? true : undefined}
-              className={`block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 ${errors.name ? 'border-red-500' : 'border-ink-200'}`}
+              className={`block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink ${errors.name ? 'border-danger' : 'border-line'}`}
             />
 
             {suggestionList('name')}
 
             {errors.name && (
-              <p className="mt-1.5 text-sm text-red-700">
+              <p className="mt-1.5 text-sm text-danger">
                 {errors.name}
               </p>
             )}
 
             {customer && (
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-ink-600">
-                <span className="inline-flex items-center gap-1 rounded-full bg-bluing-50 px-2 py-0.5 text-xs font-semibold text-bluing-700">
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+                <span className="inline-flex items-center gap-1 rounded-full bg-tina-50 px-2 py-0.5 text-xs font-semibold text-tina-ink">
                   <UserRound size={12} aria-hidden="true" />
                   {customer.order_count > 0 ? `Regular · ${customer.order_count} ${customer.order_count === 1 ? 'order' : 'orders'}` : 'Saved customer'}
                 </span>
-                {customer.notes && <span className="min-w-0 truncate text-amber-800">{customer.notes}</span>}
+                {customer.notes && <span className="min-w-0 truncate text-warning">{customer.notes}</span>}
               </p>
             )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="relative text-sm font-medium text-ink-800">
-              Phone <span className="font-normal text-ink-500">(optional)</span>
+            <label className="relative text-sm font-medium text-uling">
+              Phone <span className="font-normal text-muted">(optional)</span>
               <input
-                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
+                className="mt-1.5 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink border-line"
                 type="tel"
                 maxLength={40}
                 value={customerPhone}
@@ -652,10 +661,10 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               />
               {suggestionList('phone')}
             </label>
-            <label className="text-sm font-medium text-ink-800">
-              Pickup <span className="font-normal text-ink-500">(Manila time)</span>
+            <label className="text-sm font-medium text-uling">
+              Pickup <span className="font-normal text-muted">(Manila time)</span>
               <input
-                className="mt-1.5 block w-full h-12 rounded-[10px] border bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500 border-ink-200"
+                className="mt-1.5 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink border-line"
                 type="datetime-local"
                 value={pickupTime}
                 onChange={event => setPickupTime(event.target.value)}
@@ -679,18 +688,25 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           inert={submitting || retryLocked ? true : undefined}
           className="min-w-0 space-y-5"
         >
-        {catalogState === 'loading' && <p role="status">Loading services…</p>}
+        {catalogState === 'loading' && (
+          <div role="status" aria-label="Loading services" className="space-y-3">
+            <Skeleton className="h-6 w-24" />
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[112px] rounded-card" />)}
+            </div>
+          </div>
+        )}
         {catalogState === 'failed' && (
-          <p role="alert" className="text-sm text-red-700">
-            Services could not be loaded.{' '}
-            <button type="button" className="underline" onClick={() => {
+          <Notice>
+            Services could not be loaded. Check the connection, then{' '}
+            <button type="button" className="min-h-12 font-semibold underline underline-offset-4" onClick={() => {
               setCatalogState('loading')
               setCatalogVersion(version => version + 1)
-            }}>Retry</button>
-          </p>
+            }}>try again</button>.
+          </Notice>
         )}
         {catalogState === 'ready' && services.length === 0 && (
-          <p role="status" className="text-sm text-ink-600">Add at least one active service in the shop catalog to take orders.</p>
+          <p role="status" className="text-sm text-muted">Add at least one active service in the shop catalog to take orders.</p>
         )}
 
       {/* SERVICES */}
@@ -705,11 +721,11 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               <button
                 type="button"
                 onClick={applyPreset}
-                className="flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-ink-300 px-3 py-3 text-center text-ink-700 transition-colors hover:border-ink-500 hover:text-ink-900 active:bg-ink-100"
+                className="flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-line px-3 py-3 text-center text-uling transition-colors hover:border-muted active:bg-tina-50"
               >
-                <Zap size={20} aria-hidden="true" />
+                <Zap size={24} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
                 <span className="text-sm font-semibold leading-tight">Wash, dry, fold</span>
-                <span className="text-xs text-ink-500">Add all three</span>
+                <span className="text-xs text-muted">Add all three</span>
               </button>
 
               {services.map(s => (
@@ -751,7 +767,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         {/* ORDER SUMMARY: quantities and weights, right below what was tapped */}
         {itemCount > 0 && (
           <Section title="Order summary" error={errors.weight}>
-            <div className="space-y-1 rounded-xl border border-ink-200 bg-surface px-3 py-2">
+            <div className="space-y-1 rounded-card border border-line bg-surface px-4 py-2">
               {Object.values(selectedServices).map(item => (
                 isPerKg(item) ? (
                   <WeightRow
@@ -772,7 +788,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               ))}
 
               {addonCount > 0 && serviceCount > 0 && (
-                <p className="pt-1 text-xs font-medium text-ink-500">
+                <p className="pt-1 text-xs font-medium text-muted">
                   Add-ons
                 </p>
               )}
@@ -796,7 +812,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               type="button"
               onClick={() => setShowNotes(p => !p)}
               aria-expanded={showNotes}
-              className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-ink-700 hover:text-ink-900"
+              className="flex min-h-12 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
             >
               <NotebookPen size={16} aria-hidden="true" />
               <span>{showNotes ? 'Hide note' : 'Add note'}</span>
@@ -811,7 +827,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 }}
                 aria-expanded={priceOpen}
                 aria-controls="price-options"
-                className="flex min-h-11 items-center gap-2 rounded-md px-1 text-sm font-semibold text-ink-700 hover:text-ink-900"
+                className="flex min-h-12 items-center gap-2 rounded-md px-1 text-sm font-semibold text-uling hover:text-uling"
               >
                 <BadgePercent size={16} aria-hidden="true" />
                 <span>{priceOpen ? 'Use regular price' : 'Adjust price'}</span>
@@ -827,21 +843,21 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               maxLength={2000}
               onChange={e => setNotes(e.target.value)}
               rows={3}
-              className="mt-2 block min-h-[96px] w-full resize-none rounded-[10px] border border-ink-200 bg-surface px-3.5 py-3 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none transition-colors focus:border-bluing-500"
+              className="mt-2 block min-h-[96px] w-full resize-none rounded-control border border-line bg-surface px-3.5 py-3 text-sm text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
             />
           )}
         </div>
 
         {priceOpen && serviceCount > 0 && (
-          <div id="price-options" className="space-y-3 rounded-xl border border-ink-200 bg-surface p-4">
+          <div id="price-options" className="space-y-3 rounded-card border border-line bg-surface p-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-ink-800">
+              <label className="block text-sm font-medium text-uling">
                 Price
                 <select
                   id="order-price"
                   value={priceMode}
                   onChange={e => changePriceMode(e.target.value)}
-                  className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3 text-[15px] text-ink-900 outline-none focus:border-bluing-500"
+                  className="mt-1.5 block h-12 w-full rounded-control border border-line bg-surface px-3 text-base text-uling outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
                 >
                   <option value="regular">Regular price ({peso(total)})</option>
                   {discountSettings.percents.map(percent => (
@@ -855,13 +871,13 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               </label>
 
               {customOn && (
-                <label className="block text-sm font-medium text-ink-800">
+                <label className="block text-sm font-medium text-uling">
                   Reason
                   <select
                     id="discount-reason"
                     value={reason}
                     onChange={e => { setReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
-                    className={`mt-1.5 block h-12 w-full rounded-[10px] border bg-surface px-3 text-[15px] outline-none focus:border-bluing-500 ${reason ? 'text-ink-900' : 'text-ink-500'} ${errors.custom && !discountReason ? 'border-red-500' : 'border-ink-200'}`}
+                    className={`mt-1.5 block h-12 w-full rounded-control border bg-surface px-3 text-base outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink ${reason ? 'text-uling' : 'text-muted'} ${errors.custom && !discountReason ? 'border-danger' : 'border-line'}`}
                   >
                     <option value="" disabled>Choose a reason</option>
                     {shopReasons.map(option => <option key={option} value={option}>{option}</option>)}
@@ -874,52 +890,52 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
             {(priceMode === 'custom' || reason === 'Other') && (
               <div className="grid gap-3 sm:grid-cols-2">
                 {priceMode === 'custom' ? (
-                  <label className="block text-sm font-medium text-ink-800">
+                  <label className="block text-sm font-medium text-uling">
                     Amount to charge
-                    <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
-                      <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
+                    <span className="mt-1.5 flex h-12 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink [&_input]:outline-none">
+                      <span className="pl-3.5 text-sm text-muted" aria-hidden="true">₱</span>
                       <input
                         inputMode="decimal"
                         value={customText}
                         onChange={e => { setCustomText(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
                         placeholder="0"
-                        className="figure h-full w-full bg-transparent px-2 text-[17px] font-semibold text-ink-900 outline-none"
+                        className="num h-full w-full bg-transparent px-2 text-base font-semibold text-uling outline-none"
                       />
                     </span>
                   </label>
                 ) : <span className="hidden sm:block" />}
                 {reason === 'Other' && (
-                  <label className="block text-sm font-medium text-ink-800">
+                  <label className="block text-sm font-medium text-uling">
                     Other reason
                     <input
                       value={otherReason}
                       onChange={e => { setOtherReason(e.target.value); setErrors(p => ({ ...p, custom: null })) }}
                       maxLength={200}
                       placeholder="Type the reason"
-                      className="mt-1.5 block h-12 w-full rounded-[10px] border border-ink-200 bg-surface px-3.5 text-[15px] text-ink-900 placeholder:text-ink-400 outline-none focus:border-bluing-500"
+                      className="mt-1.5 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
                     />
                   </label>
                 )}
               </div>
             )}
 
-            {errors.custom && <p role="alert" className="text-sm text-red-700">{errors.custom}</p>}
+            {errors.custom && <p role="alert" className="text-sm text-danger">{errors.custom}</p>}
           </div>
         )}
 
         {!isEditing && !isFree && (
           <fieldset>
-            <legend className="mb-2 text-[15px] font-semibold text-ink-900">Payment</legend>
+            <legend className="mb-3 text-section text-uling">Payment</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {[{ value: '', label: 'Pay at pickup' }, ...PAYMENT_METHODS].map(method => (
                 <label
                   key={method.value || 'later'}
                   className={`
-                    flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border px-2 text-sm font-semibold
-                    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
+                    flex min-h-12 cursor-pointer items-center justify-center rounded-control border px-2 text-sm font-semibold
+                    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
                     ${paymentMethod === method.value
-                      ? 'border-ink-900 bg-ink-900 text-ink-50'
-                      : 'border-ink-200 bg-surface text-ink-800 hover:border-ink-300'}
+                      ? 'border-tina-ink bg-banlaw text-uling'
+                      : 'border-line bg-surface text-uling hover:bg-puti'}
                   `}
                 >
                   <input
@@ -944,7 +960,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       <footer className="
         shrink-0
         bg-surface
-        border-t border-ink-200
+        border-t border-line
         px-4
         md:px-[max(1.5rem,calc((100%-56rem)/2))]
         pt-3
@@ -952,9 +968,9 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       ">
 
         {(errors.submit || errors.weight || errors.custom) && (
-          <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <Notice className="mb-3">
             {errors.submit || errors.weight || errors.custom}
-          </p>
+          </Notice>
         )}
 
         <div className="flex items-center gap-4">
@@ -962,19 +978,19 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           <div className="min-w-0 flex-1">
             {customOn && customAmount !== null && customAmount < total ? (
               <>
-                <p className="text-sm text-ink-500">
-                  To pay <s className="figure ml-1">{peso(total)}</s>
+                <p className="text-sm text-muted">
+                  To pay <s className="num ml-1">{peso(total)}</s>
                 </p>
-                <p className="figure text-[28px] font-bold leading-none text-ink-900">
+                <p className="num text-money-sm text-uling md:text-money">
                   {isFree ? 'Free' : peso(charged)}
                 </p>
               </>
             ) : (
               <>
-                <p className="text-sm text-ink-500">
+                <p className="text-sm text-muted">
                   Total
                 </p>
-                <p className="figure text-[28px] font-bold leading-none text-ink-900">
+                <p className="num text-money-sm text-uling md:text-money">
                   {peso(total)}
                 </p>
               </>
@@ -990,7 +1006,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               !customerName.trim() ||
               catalogState !== 'ready'
             }
-            className="flex min-h-[52px] items-center justify-center whitespace-nowrap rounded-[10px] bg-bluing-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-bluing-700 active:bg-bluing-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className={`${button('primary')} ${BUTTON.counter} md:min-w-56`}
           >
             {submitting
               ? (isEditing ? 'Saving…' : 'Creating…')
@@ -999,7 +1015,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         </div>
 
         {!itemCount && (
-          <p className="mt-2 text-sm text-ink-500">
+          <p className="mt-2 text-sm text-muted">
             Tap a service to add it.
           </p>
         )}
@@ -1014,12 +1030,12 @@ function Section({ title, error, children }) {
   return (
     <section>
       <div className="flex items-center gap-2 mb-3">
-        <h3 className="text-[15px] font-semibold text-ink-900">
+        <h3 className="text-section text-uling">
           {title}
         </h3>
 
         {error && (
-          <p className="text-sm font-medium text-red-700" role="alert">
+          <p className="text-sm font-medium text-danger" role="alert">
             {error}
           </p>
         )}
@@ -1031,32 +1047,23 @@ function Section({ title, error, children }) {
 }
 //
 
-/* ── SERVICE LOGOS ───────────────────────────────────── */
+/* ── SERVICE ICONS: one Lucide line icon per kind of service ── */
 
-const SERVICE_LOGOS = {
-  'fabric softener': '/logo/fabric.png',
-  'spin dry': '/logo/spindry.png',
-  detergent: '/logo/detergent.png',
-  fabric: '/logo/fabric.png',
-  spindry: '/logo/spindry.png',
-  dry: '/logo/spindry.png',
-  fold: '/logo/fold.png',
-  wash: '/logo/wash.png',
-}
+const SERVICE_ICONS = [
+  ['fabric softener', Flower2],
+  ['softener', Flower2],
+  ['detergent', Droplet],
+  ['bleach', Droplet],
+  ['spin', Wind],
+  ['dry', Wind],
+  ['fold', Shirt],
+  ['iron', Shirt],
+  ['wash', WashingMachine],
+]
 
-function getServiceLogo(name) {
+function getServiceIcon(name) {
   const normalized = name.toLowerCase().trim()
-
-  // Exact match first
-  const exactMatch = SERVICE_LOGOS[normalized]
-  if (exactMatch) return exactMatch
-
-  // Otherwise, match the most specific/longest name first
-  const match = Object.keys(SERVICE_LOGOS)
-    .sort((a, b) => b.length - a.length)
-    .find(key => normalized.includes(key))
-
-  return match ? SERVICE_LOGOS[match] : null
+  return SERVICE_ICONS.find(([key]) => normalized.includes(key))?.[1] ?? WashingMachine
 }
 
 function priceLabel(service) {
@@ -1075,10 +1082,10 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
   }, [autoFocus])
 
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
       <div className="min-w-[6rem] flex-1">
-        <span className="block truncate text-[15px] text-ink-900">{item.name}</span>
-        <span className="block text-xs text-ink-500">
+        <span className="block truncate text-sm text-uling">{item.name}</span>
+        <span className="block text-xs text-muted">
           {peso(item.price)} per kg{minimumApplied ? `, charged as ${formatKg(charged)} minimum` : ''}
         </span>
       </div>
@@ -1088,11 +1095,11 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${item.name}`}
-          className="grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 hover:border-ink-400"
+          className="grid h-12 w-12 place-items-center rounded-control border border-line bg-surface text-uling hover:border-muted"
         >
-          <X size={15} aria-hidden="true" />
+          <X size={20} aria-hidden="true" />
         </button>
-        <label className="flex h-10 items-center rounded-[10px] border border-ink-300 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
+        <label className="flex h-12 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink [&_input]:outline-none">
           <span className="sr-only">Weight of {item.name} in kilos</span>
           <input
             ref={inputRef}
@@ -1100,11 +1107,11 @@ function WeightRow({ item, autoFocus, onChange, onRemove }) {
             value={item.weightText}
             onChange={e => onChange(e.target.value)}
             placeholder="0.0"
-            className="figure h-full w-14 bg-transparent pl-2 text-right text-[15px] font-semibold text-ink-900 outline-none placeholder:font-normal placeholder:text-ink-400"
+            className="num h-full w-14 bg-transparent pl-2 text-right text-base font-semibold text-uling outline-none placeholder:font-normal placeholder:text-muted"
           />
-          <span className="px-2 text-sm text-ink-500" aria-hidden="true">kg</span>
+          <span className="px-2 text-sm text-muted" aria-hidden="true">kg</span>
         </label>
-        <span className="figure w-20 text-right text-[15px] font-medium text-ink-700">
+        <span className="num w-20 text-right text-sm font-medium text-uling">
           {peso(lineTotal(item))}
         </span>
       </div>
@@ -1118,7 +1125,6 @@ function ServiceTile({
   onTap,
 }) {
   const isSelected = qty > 0
-  const logo = getServiceLogo(service.name)
 
   return (
     <button
@@ -1127,50 +1133,46 @@ function ServiceTile({
       aria-pressed={isSelected}
       aria-label={`${service.name}, ${priceLabel(service)}${isSelected ? (isPerKg(service) ? ', added' : `, ${qty} added`) : ''}`}
       className={`
-        relative flex min-h-[104px] flex-col items-center justify-center gap-1.5 rounded-xl border bg-surface px-3 py-3
+        relative flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-card border px-3 py-3
         text-center select-none transition-colors
         ${isSelected
-          ? 'border-ink-900 ring-1 ring-ink-900'
-          : 'border-ink-200 hover:border-ink-400 active:bg-ink-50'}
+          ? 'border-tina-ink bg-tina-50 ring-1 ring-tina-ink'
+          : 'border-line bg-surface hover:border-muted active:bg-tina-50'}
       `}
     >
       {isSelected && (
-        <span className="figure absolute top-2 right-2 grid h-6 min-w-6 place-items-center rounded-full bg-ink-900 px-1.5 text-xs font-bold text-ink-50" aria-hidden="true">
-          {isPerKg(service) ? '✓' : qty}
+        <span className="num absolute top-2 right-2 grid h-7 min-w-7 place-items-center rounded-full bg-tina px-1.5 text-xs font-semibold text-white" aria-hidden="true">
+          {isPerKg(service) ? <Check size={16} strokeWidth={2} /> : qty}
         </span>
       )}
 
-      {logo ? (
-        <img src={logo} alt="" className="h-10 w-10 object-contain" />
-      ) : (
-        <span className="h-10 w-10" aria-hidden="true" />
-      )}
+      {createElement(getServiceIcon(service.name), { size: 28, strokeWidth: 1.75, 'aria-hidden': true, className: isSelected ? 'text-tina-ink' : 'text-muted' })}
 
-      <span className="text-sm font-semibold leading-tight text-ink-900">{service.name}</span>
-      <span className="figure text-[13px] text-ink-500">{priceLabel(service)}</span>
+      <span className="text-base font-semibold leading-tight text-uling">{service.name}</span>
+      <span className="num text-xs text-muted">{priceLabel(service)}</span>
     </button>
   )
 }
 
 function CartRow({ item, onMinus, onPlus }) {
-  const stepper = 'grid h-10 w-10 place-items-center rounded-[10px] border border-ink-200 bg-surface text-ink-700 transition-colors hover:border-ink-400 active:bg-ink-100 disabled:opacity-40'
+  const stepper = 'grid h-12 w-12 place-items-center rounded-control border border-line bg-surface text-uling transition-colors hover:border-muted active:bg-puti disabled:opacity-40'
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
-      <span className="min-w-[6rem] flex-1 truncate text-[15px] text-ink-900">
+    <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1">
+      <span className="min-w-[6rem] flex-1 truncate text-sm text-uling">
         {item.name}
       </span>
 
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <button type="button" onClick={onMinus} aria-label={`Remove one ${item.name}`} className={stepper}>
-          <Minus size={15} strokeWidth={2.3} aria-hidden="true" />
+          <Minus size={20} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="figure w-6 text-center text-[15px] font-semibold text-ink-900" aria-label={`${item.quantity} ${item.name}`}>
+        <span className="num w-6 text-center text-sm font-semibold text-uling" aria-label={`${item.quantity} ${item.name}`}>
           {item.quantity}
         </span>
         <button type="button" onClick={onPlus} disabled={item.quantity >= 8} aria-label={`Add one ${item.name}`} className={stepper}>
-          <Plus size={15} strokeWidth={2.3} aria-hidden="true" />
+          <Plus size={20} strokeWidth={2} aria-hidden="true" />
         </button>
-        <span className="figure w-20 text-right text-[15px] font-medium text-ink-700">
+        <span className="num w-20 text-right text-sm font-medium text-uling">
           {peso(item.price * item.quantity)}
         </span>
       </div>

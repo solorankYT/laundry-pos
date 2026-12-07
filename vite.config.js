@@ -11,21 +11,25 @@ export default defineConfig({
       // The app shows a Reload button when a new version is ready (UpdateBanner), so an order
       // being typed is never lost to an automatic reload.
       registerType: 'prompt',
-      includeAssets: ['icon-192.png'],
+      // Icons and colours from brand/web/site.webmanifest. The Tina background is also
+      // the colour of Android's launch screen.
+      includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Laundry POS',
-        short_name: 'LaundryPOS',
-        description: 'Laundry order management',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        name: 'Labada',
+        short_name: 'Labada',
+        description: 'Laundry shop counter and owner app',
+        theme_color: '#2D3FE0',
+        background_color: '#2D3FE0',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' }
-        ]
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
       }
     })
   ]

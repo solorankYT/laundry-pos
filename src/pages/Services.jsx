@@ -9,6 +9,8 @@ import { formatKg } from '../components/orders/pricing'
 import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
+import Skeleton from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
 
 function priceLabel(item, kind) {
   if (kind === 'addon' || item.pricing !== 'per_kg') return `${peso(item.price)}${kind === 'service' ? ' per load' : ''}`
@@ -47,20 +49,20 @@ export default function Services() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header>
-        <h1 className="text-3xl font-bold text-ink-900">Services</h1>
-        <p className="mt-1 text-base text-ink-600">
+        <h1 className="text-title text-uling">Services</h1>
+        <p className="mt-1 text-base text-muted">
           Prices, add-ons and discounts. Price changes apply to new orders only.
         </p>
       </header>
 
       {loadError && (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-base text-red-800">
+        <p role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           {loadError}{' '}
-          <button type="button" className="font-semibold underline" onClick={reload}>Try again</button>
+          <button type="button" className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4" onClick={reload}>Try again</button>
         </p>
       )}
 
-      {!data && !loadError && <p role="status" className="text-base text-ink-500">Loading prices…</p>}
+      {!data && !loadError && <div role="status" aria-label="Loading prices" className="space-y-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
 
       {data && (
         <>
@@ -141,26 +143,26 @@ function CatalogCard({ kind, title, addLabel, emptyText, items, onEdit, onAdd, o
   }
 
   return (
-    <section aria-labelledby={`${kind}-heading`} className="rounded-2xl border border-ink-200 bg-surface">
+    <section aria-labelledby={`${kind}-heading`} className="rounded-card border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2">
-        <h2 id={`${kind}-heading`} className="text-lg font-semibold text-ink-900">{title}</h2>
+        <h2 id={`${kind}-heading`} className="text-section text-uling">{title}</h2>
         <button type="button" onClick={onAdd} className={button('secondary')}>
-          <Plus size={16} aria-hidden="true" />
+          <Plus size={20} aria-hidden="true" />
           {addLabel}
         </button>
       </div>
 
       {list.length > 1 && (
-        <p className="flex items-center gap-1.5 px-5 pb-1 text-sm text-ink-600">
-          <GripVertical size={15} aria-hidden="true" className="shrink-0" />
+        <p className="flex items-center gap-1.5 px-5 pb-1 text-sm text-muted">
+          <GripVertical size={20} aria-hidden="true" className="shrink-0" />
           <span>Drag to set the order cashiers see on new orders.</span>
-          <span role="status" className="ml-auto font-semibold text-green-700">{saved ? 'Saved' : ''}</span>
+          <span role="status" className="ml-auto font-semibold text-success">{saved ? 'Saved' : ''}</span>
         </p>
       )}
-      {error && <p role="alert" className="mx-5 mb-2 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mx-5 mb-2 rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
       {list.length === 0 ? (
-        <p className="px-5 pb-5 pt-1 text-[15px] text-ink-500">{emptyText}</p>
+        <EmptyState message={emptyText} />
       ) : (
         <DndContext
           sensors={sensors}
@@ -198,8 +200,8 @@ function SortableRow({ item, kind, sortable, onEdit }) {
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`relative flex min-h-14 items-center rounded-xl bg-surface ${
-        isDragging ? 'z-10 shadow-lg ring-1 ring-ink-200' : ''
+      className={`relative flex min-h-14 items-center rounded-control bg-surface ${
+        isDragging ? 'z-10 shadow-raised ring-1 ring-line' : ''
       }`}
     >
       {sortable && (
@@ -209,7 +211,7 @@ function SortableRow({ item, kind, sortable, onEdit }) {
           aria-label={`Drag to reorder ${item.name}`}
           {...attributes}
           {...listeners}
-          className={`grid h-14 w-11 shrink-0 touch-none place-items-center rounded-xl text-ink-500 hover:bg-ink-50 hover:text-ink-900 ${
+          className={`grid h-14 w-12 shrink-0 touch-none place-items-center rounded-control text-muted hover:bg-puti hover:text-uling ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
@@ -219,10 +221,10 @@ function SortableRow({ item, kind, sortable, onEdit }) {
       <button
         type="button"
         onClick={onEdit}
-        className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl pr-3 text-left hover:bg-ink-50 ${sortable ? 'pl-1' : 'pl-3'}`}
+        className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control pr-3 text-left hover:bg-puti ${sortable ? 'pl-1' : 'pl-3'}`}
       >
         <ItemText item={item} kind={kind} />
-        <ChevronRight size={18} className="shrink-0 text-ink-500" aria-hidden="true" />
+        <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
       </button>
     </li>
   )
@@ -231,11 +233,11 @@ function SortableRow({ item, kind, sortable, onEdit }) {
 function ItemText({ item, kind }) {
   return (
     <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
-      <span className={`truncate text-[15px] font-medium ${item.is_active ? 'text-ink-900' : 'text-ink-500'}`}>{item.name}</span>
-      <span className="text-sm text-ink-600">
+      <span className={`truncate text-sm font-medium ${item.is_active ? 'text-uling' : 'text-muted'}`}>{item.name}</span>
+      <span className="text-sm text-muted">
         {item.is_active
-          ? <span className="figure">{priceLabel(item, kind)}</span>
-          : <span className="rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-600">Hidden</span>}
+          ? <span className="num">{priceLabel(item, kind)}</span>
+          : <span className="rounded-full bg-puti px-2 py-0.5 text-xs font-semibold text-muted">Hidden</span>}
       </span>
     </span>
   )
@@ -250,18 +252,18 @@ function DiscountsCard({ settings, onEdit }) {
     ['Who can give them', settings?.discounts_managers_only ? 'Owners only' : 'Everyone'],
   ]
   return (
-    <section aria-labelledby="discounts-heading" className="rounded-2xl border border-ink-200 bg-surface">
+    <section aria-labelledby="discounts-heading" className="rounded-card border border-line bg-surface">
       <div className="px-5 pt-4 pb-1">
-        <h2 id="discounts-heading" className="text-lg font-semibold text-ink-900">Discounts</h2>
-        <p className="text-sm text-ink-600">What cashiers see under “Adjust price”. Free and Other amount are always there.</p>
+        <h2 id="discounts-heading" className="text-section text-uling">Discounts</h2>
+        <p className="text-sm text-muted">What cashiers see under “Adjust price”. Free and Other amount are always there.</p>
       </div>
       <button type="button" onClick={onEdit} className="block w-full px-2 pb-2 text-left">
-        <dl className="divide-y divide-ink-100">
+        <dl className="divide-y divide-line">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex min-h-14 items-center gap-3 rounded-xl px-3 hover:bg-ink-50">
-              <dt className="w-36 shrink-0 text-[15px] font-medium text-ink-900">{label}</dt>
-              <dd className="min-w-0 flex-1 text-sm text-ink-600">{value}</dd>
-              <ChevronRight size={18} className="shrink-0 text-ink-500" aria-hidden="true" />
+            <div key={label} className="flex min-h-14 items-center gap-3 rounded-control px-3 hover:bg-puti">
+              <dt className="w-36 shrink-0 text-sm font-medium text-uling">{label}</dt>
+              <dd className="min-w-0 flex-1 text-sm text-muted">{value}</dd>
+              <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
             </div>
           ))}
         </dl>
@@ -326,21 +328,21 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
   return (
     <Sheet title={item ? `Edit ${noun}` : `Add ${noun}`} onClose={onClose} busy={busy}>
       <form onSubmit={save} className="space-y-4">
-        <label className="block text-sm font-medium text-ink-800">
+        <label className="block text-sm font-medium text-uling">
           Name
           <input aria-label="Name" value={name} onChange={e => setName(e.target.value)} maxLength={120} autoComplete="off" className={INPUT} />
         </label>
 
         {isService && (
           <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-ink-800">Charged</legend>
+            <legend className="mb-1.5 text-sm font-medium text-uling">Charged</legend>
             <div className="grid grid-cols-2 gap-2">
               {[['fixed', 'Per load'], ['per_kg', 'Per kg']].map(([value, label]) => (
                 <label
                   key={value}
-                  className={`flex min-h-12 cursor-pointer items-center justify-center rounded-[10px] border text-sm font-semibold
-                    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-bluing-600 has-[:focus-visible]:outline-offset-2
-                    ${pricing === value ? 'border-ink-900 bg-ink-900 text-ink-50' : 'border-ink-200 bg-surface text-ink-800 hover:border-ink-300'}`}
+                  className={`flex min-h-12 cursor-pointer items-center justify-center rounded-control border text-sm font-semibold
+                    has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
+                    ${pricing === value ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
                 >
                   <input type="radio" name="pricing" value={value} checked={pricing === value} onChange={() => setPricing(value)} className="sr-only" />
                   {label}
@@ -351,36 +353,36 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
         )}
 
         <div className={isService && pricing === 'per_kg' ? 'grid grid-cols-2 gap-3' : ''}>
-          <label className="block text-sm font-medium text-ink-800">
+          <label className="block text-sm font-medium text-uling">
             Price{unit}
-            <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
-              <span className="pl-3.5 text-[15px] text-ink-500" aria-hidden="true">₱</span>
-              <input aria-label={`Price${unit}`} inputMode="decimal" value={priceText} onChange={e => setPriceText(e.target.value)} placeholder="0" className="figure h-full w-full bg-transparent px-2 text-[17px] font-semibold text-ink-900 outline-none" />
+            <span className="mt-1.5 flex h-12 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink [&_input]:outline-none">
+              <span className="pl-3.5 text-sm text-muted" aria-hidden="true">₱</span>
+              <input aria-label={`Price${unit}`} inputMode="decimal" value={priceText} onChange={e => setPriceText(e.target.value)} placeholder="0" className="num h-full w-full bg-transparent px-2 text-base font-semibold text-uling outline-none" />
             </span>
           </label>
           {isService && pricing === 'per_kg' && (
-            <label className="block text-sm font-medium text-ink-800">
-              Minimum <span className="font-normal text-ink-500">(optional)</span>
-              <span className="mt-1.5 flex h-12 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
-                <input aria-label="Minimum weight in kg (optional)" inputMode="decimal" value={minimumText} onChange={e => setMinimumText(e.target.value)} placeholder="None" className="figure h-full w-full bg-transparent pl-3.5 text-[17px] font-semibold text-ink-900 outline-none placeholder:font-normal" />
-                <span className="pr-3.5 text-sm text-ink-500" aria-hidden="true">kg</span>
+            <label className="block text-sm font-medium text-uling">
+              Minimum <span className="font-normal text-muted">(optional)</span>
+              <span className="mt-1.5 flex h-12 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink [&_input]:outline-none">
+                <input aria-label="Minimum weight in kg (optional)" inputMode="decimal" value={minimumText} onChange={e => setMinimumText(e.target.value)} placeholder="None" className="num h-full w-full bg-transparent pl-3.5 text-base font-semibold text-uling outline-none placeholder:font-normal" />
+                <span className="pr-3.5 text-sm text-muted" aria-hidden="true">kg</span>
               </span>
             </label>
           )}
         </div>
 
         {priceChanged && (
-          <p className="rounded-lg bg-ink-50 px-3 py-2 text-sm text-ink-700">
-            New orders will cost <b className="figure">{peso(price)}{unit}</b> instead of <span className="figure">{peso(item.price)}</span>. Orders already taken keep their price.
+          <p className="rounded-control bg-puti px-3 py-2 text-sm text-uling">
+            New orders will cost <b className="num">{peso(price)}{unit}</b> instead of <span className="num">{peso(item.price)}</span>. Orders already taken keep their price.
           </p>
         )}
 
-        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-ink-900">
-          <input type="checkbox" checked={hidden} onChange={e => setHidden(e.target.checked)} className="h-5 w-5 accent-bluing-600" />
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-uling">
+          <input type="checkbox" checked={hidden} onChange={e => setHidden(e.target.checked)} className="h-5 w-5 accent-tina-ink" />
           Hide from new orders
         </label>
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
@@ -389,18 +391,18 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
       </form>
 
       {item && (
-        <div className="mt-6 border-t border-ink-100 pt-4">
+        <div className="mt-6 border-t border-line pt-4">
           {!confirmingDelete ? (
-            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-11 text-sm font-semibold text-red-700 underline decoration-red-200 underline-offset-4">
+            <button type="button" onClick={() => setConfirmingDelete(true)} className="min-h-12 text-sm font-semibold text-danger underline decoration-danger/40 underline-offset-4">
               Delete this {noun}
             </button>
           ) : (
-            <div className="space-y-3 rounded-xl border border-red-200 bg-red-50 p-4">
-              <p className="text-sm text-red-900">
+            <div className="space-y-3 rounded-control border border-danger/40 bg-danger-bg p-4">
+              <p className="text-sm text-danger">
                 Deleting removes <b>{item.name}</b> from this list and from new orders. Past orders and reports keep it.
                 {' '}If you might offer it again, tick <b>Hide from new orders</b> instead.
               </p>
-              <label className="block text-sm font-medium text-red-900">
+              <label className="block text-sm font-medium text-danger">
                 To confirm, type <b>{item.name}</b>
                 <input aria-label={`Type ${item.name} to confirm`} value={confirmName} onChange={e => setConfirmName(e.target.value)} autoComplete="off" className={INPUT} />
               </label>
@@ -412,7 +414,7 @@ function ItemEditor({ kind, item, onClose, onSaved }) {
                   type="button"
                   onClick={remove}
                   disabled={busy || confirmName.trim() !== item.name.trim()}
-                  className="min-h-11 flex-1 rounded-[10px] bg-red-600 px-3 text-sm font-semibold text-white disabled:opacity-40"
+                  className="min-h-12 flex-1 rounded-control border border-line bg-surface px-3 text-sm font-semibold text-danger hover:bg-danger-bg disabled:opacity-40"
                 >
                   {busy ? 'Deleting…' : `Delete ${noun}`}
                 </button>
@@ -463,31 +465,31 @@ function DiscountEditor({ settings, onClose, onSaved }) {
     else onSaved()
   }
 
-  const chip = 'inline-flex min-h-11 items-center gap-1 rounded-full border border-ink-200 bg-surface pl-3.5 pr-1 text-sm font-semibold text-ink-800'
-  const removeChip = 'grid h-9 w-9 place-items-center rounded-full text-ink-600 hover:bg-ink-100'
+  const chip = 'inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface pl-3.5 pr-1 text-sm font-semibold text-uling'
+  const removeChip = 'grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-puti'
 
   return (
     <Sheet title="Discounts" onClose={onClose} busy={busy}>
       <div className="space-y-6">
         <section>
-          <h3 className="text-[15px] font-semibold text-ink-900">Quick options</h3>
-          <p className="mb-2 text-sm text-ink-600">Up to 4. Free and Other amount are always offered.</p>
+          <h3 className="text-sm font-semibold text-uling">Quick options</h3>
+          <p className="mb-2 text-sm text-muted">Up to 4. Free and Other amount are always offered.</p>
           <div className="flex flex-wrap gap-2">
             {percents.map(percent => (
               <span key={percent} className={chip}>
                 {percent}% off
                 <button type="button" aria-label={`Remove ${percent}% off`} onClick={() => setPercents(percents.filter(p => p !== percent))} className={removeChip}>
-                  <X size={15} aria-hidden="true" />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </span>
             ))}
           </div>
           {percents.length < 4 && (
             <div className="mt-2 flex gap-2">
-              <label className="flex h-12 flex-1 items-center rounded-[10px] border border-ink-200 bg-surface focus-within:border-bluing-500 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bluing-600 [&_input]:outline-none">
+              <label className="flex h-12 flex-1 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink [&_input]:outline-none">
                 <span className="sr-only">New quick discount, in percent</span>
-                <input inputMode="numeric" value={newPercent} onChange={e => setNewPercent(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPercent()} placeholder="15" className="figure h-full w-full bg-transparent pl-3.5 text-[15px] text-ink-900 outline-none" />
-                <span className="whitespace-nowrap pr-3.5 text-sm text-ink-500" aria-hidden="true">% off</span>
+                <input inputMode="numeric" value={newPercent} onChange={e => setNewPercent(e.target.value)} onKeyDown={e => e.key === 'Enter' && addPercent()} placeholder="15" className="num h-full w-full bg-transparent pl-3.5 text-sm text-uling outline-none" />
+                <span className="whitespace-nowrap pr-3.5 text-sm text-muted" aria-hidden="true">% off</span>
               </label>
               <button type="button" onClick={addPercent} className={button('secondary')}>Add</button>
             </div>
@@ -495,14 +497,14 @@ function DiscountEditor({ settings, onClose, onSaved }) {
         </section>
 
         <section>
-          <h3 className="text-[15px] font-semibold text-ink-900">Reasons</h3>
-          <p className="mb-2 text-sm text-ink-600">Up to 10. Cashiers can also choose Other and type a reason.</p>
+          <h3 className="text-sm font-semibold text-uling">Reasons</h3>
+          <p className="mb-2 text-sm text-muted">Up to 10. Cashiers can also choose Other and type a reason.</p>
           <div className="flex flex-wrap gap-2">
             {reasons.map(reason => (
               <span key={reason} className={chip}>
                 {reason}
                 <button type="button" aria-label={`Remove ${reason}`} onClick={() => setReasons(reasons.filter(r => r !== reason))} className={removeChip}>
-                  <X size={15} aria-hidden="true" />
+                  <X size={20} aria-hidden="true" />
                 </button>
               </span>
             ))}
@@ -516,21 +518,21 @@ function DiscountEditor({ settings, onClose, onSaved }) {
         </section>
 
         <fieldset>
-          <legend className="mb-2 text-[15px] font-semibold text-ink-900">Who can give discounts and free orders</legend>
+          <legend className="mb-2 text-sm font-semibold text-uling">Who can give discounts and free orders</legend>
           <div className="space-y-1">
             {[[false, 'Everyone', 'Staff and owners'], [true, 'Owners only', 'Staff do not see “Adjust price”']].map(([value, label, hint]) => (
-              <label key={label} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl px-1">
-                <input type="radio" name="who" checked={managersOnly === value} onChange={() => setManagersOnly(value)} className="h-5 w-5 accent-bluing-600" />
+              <label key={label} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control px-1">
+                <input type="radio" name="who" checked={managersOnly === value} onChange={() => setManagersOnly(value)} className="h-5 w-5 accent-tina-ink" />
                 <span>
-                  <span className="block text-[15px] font-medium text-ink-900">{label}</span>
-                  <span className="block text-sm text-ink-600">{hint}</span>
+                  <span className="block text-sm font-medium text-uling">{label}</span>
+                  <span className="block text-sm text-muted">{hint}</span>
                 </span>
               </label>
             ))}
           </div>
         </fieldset>
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
 
         <div className="flex gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>

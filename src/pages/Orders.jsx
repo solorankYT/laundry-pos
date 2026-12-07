@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 
@@ -6,8 +6,12 @@ import OrderRow from '../components/orders/OrderRow'
 import OrderCard from '../components/orders/OrderCard'
 import OrderDrawer from '../components/orders/OrderDrawer'
 import NewOrderForm from '../components/orders/NewOrderForm'
-import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
-import { button } from '../components/orders/buttons'
+import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, orderCode, searchPattern } from '../components/orders/orderData'
+import Toast from '../components/ui/Toast'
+import { BUTTON, button } from '../components/orders/buttons'
+import Notice from '../components/ui/Notice'
+import Skeleton from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
 import { sendQueuedTexts } from '../lib/sms'
 import { WAITING_DAYS, useOrderCounts, waitingCutoff } from '../components/orders/orderCounts'
 import { useSearchParams } from 'react-router-dom'
@@ -15,8 +19,7 @@ import {
   Search,
   X,
   Plus,
-  ClipboardList,
-  SearchX,
+  PackageOpen,
 } from 'lucide-react'
 
 const TABS = [
@@ -53,6 +56,8 @@ export default function Orders() {
   const [editingOrder, setEditingOrder] = useState(null)
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [openPayment, setOpenPayment] = useState(false)
+  const [saved, setSaved] = useState(null)
+  const clearSaved = useCallback(() => setSaved(null), [])
   const paramOpensForm = searchParams.get('action') === 'new'
 
   const counts = useOrderCounts(refresh)
@@ -230,6 +235,7 @@ export default function Orders() {
   }
 
   async function handleFormCreated(orderId) {
+    const wasEditing = Boolean(editingOrder)
     closeForm()
     setActionError('')
     reloadOrders()
@@ -238,12 +244,13 @@ export default function Orders() {
     if (error) {
       setActionError('The order was saved, but its details could not be loaded. Use the order list to reopen it.')
     } else {
+      setSaved({ message: wasEditing ? 'Changes saved' : 'Order saved', detail: `#${orderCode(data)}` })
       openOrder(data)
     }
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] bg-linen md:h-dvh">
+    <div className="flex h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] bg-puti md:h-dvh">
 
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
         <h1 className="sr-only">Orders</h1>
@@ -254,10 +261,10 @@ export default function Orders() {
           <div className="flex-1 relative">
 
             <Search
-              size={17}
+              size={20}
               className="
                 absolute left-3.5 top-1/2 -translate-y-1/2
-                text-ink-500
+                text-muted
                 pointer-events-none
               "
             />
@@ -271,16 +278,16 @@ export default function Orders() {
               value={search}
               onChange={e => handleSearch(e.target.value)}
               className="
-                w-full h-11
+                w-full h-12
                 pl-10 pr-10
-                rounded-[10px]
-                border border-ink-200
-                bg-ink-50
-                text-[15px] text-ink-900
-                placeholder:text-ink-400
+                rounded-control
+                border border-line
+                bg-surface
+                text-base text-uling
+                placeholder:text-muted
                 focus:outline-none
-                focus:bg-surface
-                focus:border-bluing-500
+                focus:border-tina-ink
+                focus:ring-1 focus:ring-tina-ink
                 [&::-webkit-search-cancel-button]:hidden
                 transition-colors
               "
@@ -296,16 +303,16 @@ export default function Orders() {
                 aria-label="Clear search"
                 className="
                   absolute right-2.5 top-1/2 -translate-y-1/2
-                  w-7 h-7
+                  w-12 h-12
                   flex items-center justify-center
-                  rounded-full
-                  text-ink-500
-                  hover:bg-ink-200
-                  hover:text-ink-800
+                  rounded-control
+                  text-muted
+                  hover:bg-line
+                  hover:text-uling
                   transition-colors
                 "
               >
-                <X size={15} />
+                <X size={20} aria-hidden="true" />
               </button>
             )}
 
@@ -314,20 +321,9 @@ export default function Orders() {
           <button
             type="button"
             onClick={handleNewOrder}
-            className="
-              hidden md:inline-flex
-              items-center gap-1.5
-              shrink-0
-              h-11 px-4
-              rounded-[10px]
-              text-sm font-semibold
-              bg-bluing-600 text-white
-              hover:bg-bluing-700
-              active:bg-bluing-800
-              transition-colors
-            "
+            className={`max-md:hidden shrink-0 ${button('primary')} ${BUTTON.counter}`}
           >
-            <Plus size={17} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
             New order
           </button>
 
@@ -336,7 +332,7 @@ export default function Orders() {
         {/* FILTER TABS */}
         <div className="
           bg-surface
-          border-b border-ink-200
+          border-b border-line
           px-2 md:px-4
           flex
           overflow-x-auto
@@ -352,21 +348,21 @@ export default function Orders() {
                 aria-pressed={isActive}
                 className={`
                   relative shrink-0
-                  h-11 px-1.5 sm:px-3
+                  h-12 px-1.5 sm:px-3
                   text-sm
                   transition-colors
                   after:absolute after:inset-x-1.5 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
 
                   ${
                     isActive
-                      ? 'font-semibold text-ink-900 after:bg-ink-900'
-                      : 'font-medium text-ink-500 hover:text-ink-800 after:bg-transparent'
+                      ? 'font-semibold text-tina-ink after:bg-tina-ink'
+                      : 'font-medium text-muted hover:text-uling after:bg-transparent'
                   }
                 `}
               >
                 {tab.label}
                 {counts?.[tab.key] > 0 && (
-                  <span className="figure ml-1 rounded-full bg-ink-100 px-1 py-0.5 sm:px-1.5 text-xs font-semibold text-ink-700">
+                  <span className="num ml-1.5 rounded-full bg-puti px-1.5 py-0.5 text-xs font-semibold text-uling ring-1 ring-inset ring-line">
                     {counts[tab.key]}
                   </span>
                 )}
@@ -376,45 +372,48 @@ export default function Orders() {
         </div>
 
         {search.trim() ? (
-          <p className="px-4 py-2 text-xs text-ink-600 md:px-6">Searching every status</p>
+          <p className="px-4 py-2 text-xs text-muted md:px-6">Searching every status</p>
         ) : filter !== 'waiting' && counts?.waiting > 0 ? (
-          <p className="mx-3 mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 md:mx-6" role="status">
-            <span>
+          <p className="mx-3 mt-3 flex items-center justify-between gap-3 rounded-control bg-warning-bg py-1 pl-3.5 pr-2 text-sm text-warning md:mx-6" role="status">
+            <span className="flex items-center gap-2">
+              <PackageOpen size={20} aria-hidden="true" className="shrink-0" />
+              <span>
               <strong className="font-semibold">{counts.waiting} {counts.waiting === 1 ? 'order' : 'orders'}</strong> not picked up for {WAITING_DAYS}+ days
+              </span>
             </span>
-            <button type="button" onClick={() => showView('waiting')} className="min-h-9 shrink-0 font-semibold underline decoration-amber-400 underline-offset-4">
+            <button type="button" onClick={() => showView('waiting')} className="min-h-12 shrink-0 px-2 font-semibold underline decoration-warning underline-offset-4">
               View
             </button>
           </p>
         ) : VIEWS[filter] && (
-          <p className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-ink-700 md:px-6" role="status">
+          <p className="flex items-center justify-between gap-3 px-4 py-2 text-sm text-uling md:px-6" role="status">
             <span>{VIEWS[filter]}</span>
-            <button type="button" onClick={() => showView('pending')} className="shrink-0 font-semibold text-ink-900 underline decoration-ink-300 underline-offset-4">
+            <button type="button" onClick={() => showView('pending')} className="min-h-12 shrink-0 font-semibold text-tina-ink underline decoration-tina-200 underline-offset-4">
               Show pending
             </button>
           </p>
         )}
 
         {actionError && !selectedOrder && (
-          <p role="alert" className="mx-4 my-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 md:mx-6">{actionError}</p>
+          <Notice className="mx-4 my-2 md:mx-6">{actionError}</Notice>
         )}
 
         {/* ORDER LIST */}
         <div className="min-h-0 flex-1 overflow-y-auto">
 
           {loadError ? (
-            <div role="alert" className="mx-4 mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <Notice className="mx-4 mt-4 md:mx-6">
               {loadError}{' '}
-              <button type="button" className="font-semibold underline" onClick={reloadOrders}>Retry</button>
-            </div>
+              <button type="button" className="min-h-12 font-semibold underline underline-offset-4" onClick={reloadOrders}>Try again</button>
+            </Notice>
           ) : loading ? (
-            <>
+            <div role="status" aria-label="Loading orders">
               {/* Desktop skeleton */}
               <div className="
                 hidden xl:block
                 bg-surface
-                rounded-xl
-                border border-ink-200
+                rounded-card
+                border border-line
                 mx-6 my-5
                 overflow-hidden
               ">
@@ -429,7 +428,7 @@ export default function Orders() {
                   <SkeletonCard key={i} />
                 ))}
               </div>
-            </>
+            </div>
           ) : orders.length === 0 ? (
 
             search.trim() ? (
@@ -438,7 +437,7 @@ export default function Orders() {
                 onClear={() => handleSearch('')}
               />
             ) : (
-              <EmptyState
+              <NoOrders
                 filter={filter}
                 onNewOrder={handleNewOrder}
               />
@@ -450,8 +449,8 @@ export default function Orders() {
               <div className="
                 hidden xl:block
                 bg-surface
-                rounded-xl
-                border border-ink-200
+                rounded-card
+                border border-line
                 mx-6 my-5
                 overflow-hidden
               ">
@@ -461,9 +460,9 @@ export default function Orders() {
                   gap-x-4
                   text-xs
                   font-medium
-                  text-ink-500
+                  text-muted
                   px-5 py-2.5
-                  bg-ink-50
+                  bg-puti
                 `}>
                   <span>Claim and customer</span>
                   <span>Services</span>
@@ -514,10 +513,10 @@ export default function Orders() {
         </div>
 
         {!loading && !loadError && (page > 0 || hasMore) && (
-          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-bluing-100 bg-surface px-4 py-3 text-sm">
-            <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className="rounded border px-3 py-2 disabled:opacity-40">Previous</button>
-            <span>Page {page + 1}</span>
-            <button type="button" disabled={!hasMore} onClick={() => setPage(value => value + 1)} className="rounded border px-3 py-2 disabled:opacity-40">Next</button>
+          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-line bg-surface px-4 py-2 text-sm">
+            <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className={button('secondary')}>Previous</button>
+            <span className="num text-muted">Page {page + 1}</span>
+            <button type="button" disabled={!hasMore} onClick={() => setPage(value => value + 1)} className={button('secondary')}>Next</button>
           </nav>
         )}
 
@@ -547,6 +546,7 @@ export default function Orders() {
           />
         )}
 
+        <Toast message={saved?.message} detail={saved?.detail} onDone={clearSaved} />
       </main>
     </div>
   )
@@ -554,72 +554,63 @@ export default function Orders() {
 
 function SkeletonCard() {
   return (
-    <div className="rounded-xl border border-ink-200 bg-surface p-4 animate-pulse space-y-3" aria-hidden="true">
+    <div className="space-y-3 rounded-card border border-line bg-surface p-4" aria-hidden="true">
       <div className="flex items-center justify-between">
-        <div className="h-6 w-16 rounded-md bg-tag/40" />
-        <div className="h-5 w-16 rounded-full bg-ink-100" />
+        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-6 w-20 rounded-full" />
       </div>
-      <div className="h-4 w-36 rounded bg-ink-200" />
-      <div className="h-3 w-44 rounded bg-ink-100" />
-      <div className="h-6 w-28 rounded bg-ink-200" />
-      <div className="h-11 w-full rounded-[10px] bg-ink-100" />
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-4 w-48" />
+      <Skeleton className="h-8 w-32" />
+      <Skeleton className="h-12 w-full" />
     </div>
   )
 }
 
 function SkeletonRow() {
   return (
-    <div className={`grid ${ORDER_ROW_GRID} items-center gap-x-4 border-t border-ink-100 px-5 py-4 animate-pulse`} aria-hidden="true">
+    <div className={`grid ${ORDER_ROW_GRID} items-center gap-x-4 border-t border-line px-5 py-4`} aria-hidden="true">
       <div className="flex items-center gap-3">
-        <div className="h-6 w-14 rounded-md bg-tag/40" />
-        <div className="h-3.5 w-28 rounded bg-ink-200" />
+        <Skeleton className="h-7 w-14" />
+        <Skeleton className="h-4 w-28" />
       </div>
-      <div className="h-3 w-32 rounded bg-ink-100" />
-      <div className="h-4 w-20 rounded bg-ink-200" />
-      <div className="h-5 w-16 rounded-full bg-ink-100" />
-      <div className="ml-auto h-10 w-28 rounded-[10px] bg-ink-100" />
+      <Skeleton className="h-4 w-32" />
+      <Skeleton className="h-5 w-20" />
+      <Skeleton className="h-6 w-20 rounded-full" />
+      <Skeleton className="ml-auto h-12 w-28" />
     </div>
   )
 }
 
 function NoResults({ query, onClear }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
-      <SearchX size={28} className="mb-3 text-ink-500" aria-hidden="true" />
-      <p className="text-base font-semibold text-ink-900">
-        Nothing matches “{query}”
-      </p>
-      <p className="mt-1 mb-5 text-sm text-ink-500">
-        Check the claim number on the customer’s tag, or search their name or phone.
-      </p>
-      <button type="button" onClick={onClear} className={button('secondary')}>
-        Clear search
-      </button>
-    </div>
+    <EmptyState
+      className="py-24"
+      message={`Nothing matches “${query}”. Check the claim number, name or phone.`}
+      action={<button type="button" onClick={onClear} className={button('secondary')}>Clear search</button>}
+    />
   )
 }
 
 const EMPTY_COPY = {
-  pending: ['No laundry in progress', 'New orders show up here until they are ready.'],
-  done: ['Nothing waiting for pickup', 'Orders you mark ready show up here.'],
-  released: ['No released orders yet', 'Orders show up here after the customer picks them up.'],
-  all: ['No orders yet', 'Create the first order to get started.'],
-  waiting: ['No old laundry on the shelf', `Ready orders show up here when they are not picked up after ${WAITING_DAYS} days.`],
+  pending: 'No laundry in progress.',
+  done: 'Nothing waiting for pickup.',
+  released: 'No released orders yet.',
+  all: 'No orders yet.',
+  waiting: `No laundry left on the shelf for ${WAITING_DAYS}+ days.`,
 }
 
-function EmptyState({ filter, onNewOrder }) {
-  const [title, hint] = EMPTY_COPY[filter] ?? EMPTY_COPY.all
+function NoOrders({ filter, onNewOrder }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center px-8 py-24 text-center">
-      <ClipboardList size={28} className="mb-3 text-ink-500" aria-hidden="true" />
-      <p className="text-base font-semibold text-ink-900">{title}</p>
-      <p className="mt-1 mb-5 text-sm text-ink-500">{hint}</p>
-      {(filter === 'pending' || filter === 'all') && (
-        <button type="button" onClick={onNewOrder} className={button('primary')}>
-          <Plus size={17} aria-hidden="true" />
+    <EmptyState
+      className="py-24"
+      message={EMPTY_COPY[filter] ?? EMPTY_COPY.all}
+      action={(filter === 'pending' || filter === 'all') && (
+        <button type="button" onClick={onNewOrder} className={`${button('primary')} ${BUTTON.counter}`}>
+          <Plus size={20} aria-hidden="true" />
           New order
         </button>
       )}
-    </div>
+    />
   )
 }

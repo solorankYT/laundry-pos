@@ -45,24 +45,24 @@ export default function OrderRow({
         aria-label={`Open order for ${order.customer_name}`}
         className={`
           grid ${ORDER_ROW_GRID}
-          items-center gap-x-4 border-t border-ink-100 px-5 py-3.5
+          items-center gap-x-4 border-t border-line px-5 py-3.5
           text-left text-sm cursor-pointer transition-colors
-          ${isActive ? 'bg-bluing-50' : 'hover:bg-ink-50'}
+          ${isActive ? 'bg-tina-50' : 'hover:bg-puti'}
         `}
       >
         {/* CLAIM + CUSTOMER */}
         <div className="flex min-w-0 items-center gap-3">
           <ClaimTag code={orderCode(order)} size="sm" />
           <div className="min-w-0">
-            <p className="truncate font-semibold text-ink-900">{order.customer_name}</p>
-            <time dateTime={order.created_at} className="text-xs text-ink-500">
+            <p className="truncate font-semibold text-uling">{order.customer_name}</p>
+            <time dateTime={order.created_at} className="text-xs text-muted">
               {dayjs(order.created_at).fromNow()}
             </time>
           </div>
         </div>
 
         {/* SERVICES */}
-        <p className="truncate text-[13px] text-ink-600" title={servicesSummary}>
+        <p className="truncate text-xs text-muted" title={servicesSummary}>
           {servicesSummary}
         </p>
 
@@ -87,9 +87,9 @@ export default function OrderRow({
                   type="button"
                   onClick={onOpenPayment}
                   disabled={updating}
-                  className={`min-h-10 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
+                  className={`min-h-12 ${button('secondary')}`}
                 >
-                  <Banknote size={15} aria-hidden="true" />
+                  <Banknote size={20} aria-hidden="true" />
                   {updating ? 'Saving…' : 'Take payment'}
                 </button>
               )}
@@ -99,7 +99,7 @@ export default function OrderRow({
                   type="button"
                   onClick={askAdvance}
                   disabled={updating}
-                  className={`min-h-10 ${button('primary')}`}
+                  className={`min-h-12 ${button('secondary')}`}
                 >
                   {updating ? 'Saving…' : advance.label}
                 </button>
