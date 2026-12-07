@@ -84,7 +84,7 @@ begin
     raise exception 'tenant overview is wrong: %', row;
   end if;
 
-  plan_id := public.admin_save_plan(null, ' Test plan ', 750, 300, 'For tests', true);
+  plan_id := public.admin_save_plan(null, ' Test plan ', 750, 300, 'For tests', true, true, null);
   -- Billed for the last three months, nothing paid yet.
   perform public.admin_save_subscription('aaaaaaaa-0000-4000-8000-00000000000a', plan_id, 750,
     (this_month - interval '2 months')::date + 14);

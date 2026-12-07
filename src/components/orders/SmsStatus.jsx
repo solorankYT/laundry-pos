@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { sendQueuedTexts } from '../../lib/sms'
+import { useAuth } from '../../hooks/useAuth'
 
 const time = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
@@ -14,6 +15,7 @@ function localNumber(phone) {
 
 // The "ready for pickup" text for an order: what happened to it, and a way to send it again.
 export default function SmsStatus({ order }) {
+  const { hasPremium } = useAuth()
   const [message, setMessage] = useState(undefined) // undefined: loading, null: no text
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -60,7 +62,8 @@ export default function SmsStatus({ order }) {
     reload()
   }
 
-  if (message === undefined || (message === null && order.status !== 'done')) return null
+  // Texts are a Premium feature: shops without it see nothing about them on orders.
+  if (!hasPremium || message === undefined || (message === null && order.status !== 'done')) return null
 
   const testMode = message?.provider_message_id?.startsWith('test-')
   let text

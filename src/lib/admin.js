@@ -48,3 +48,20 @@ export function sinceLabel(value) {
   if (days < 30) return `${days} days ago`
   return shortDate(value)
 }
+
+// "Trial · 5 days left", "Trial ended", or '' for a shop not on a free trial.
+export function trialLabel(trialEndsOn) {
+  if (!trialEndsOn) return ''
+  const days = Math.round((Date.parse(`${trialEndsOn}T00:00:00Z`) - Date.parse(`${today()}T00:00:00Z`)) / 86400000) + 1
+  if (days <= 0) return 'Trial ended'
+  return `Trial · ${days} day${days === 1 ? '' : 's'} left`
+}
+
+// "Premium · 500 texts a month", "Free trial 14 days · Premium", for a plan from admin_plans().
+export function planFeatures(plan) {
+  const parts = []
+  if (plan.trial_days) parts.push(`${plan.trial_days}-day free trial`)
+  parts.push(plan.premium ? 'Premium' : 'No Premium features')
+  parts.push(plan.sms_monthly_limit > 0 ? `${plan.sms_monthly_limit} texts a month` : 'No texts')
+  return parts.join(' · ')
+}

@@ -7,7 +7,7 @@ import Sheet from '../../components/settings/Sheet'
 import { INPUT } from '../../components/settings/forms'
 import { TemporaryPassword } from '../../components/settings/StaffParts'
 import { FormError, LoadError, RecordPaymentSheet, Stat, StatusBadge } from '../../components/admin/AdminParts'
-import { billingStatus, monthLabel, peso, sinceLabel, thisMonth } from '../../lib/admin'
+import { billingStatus, monthLabel, peso, sinceLabel, thisMonth, trialLabel } from '../../lib/admin'
 import { manageStaff } from '../../lib/staff'
 import Skeleton from '../../components/ui/Skeleton'
 
@@ -203,6 +203,7 @@ function TenantList({ tenants, onPay }) {
                 </td>
                 <td className="px-4 py-3">
                   <p className="font-medium text-uling">{tenant.plan_name || 'Custom'}</p>
+                  {tenant.trial_ends_on && <p className="text-muted">{trialLabel(tenant.trial_ends_on)}</p>}
                   <p className="text-muted tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</p>
                 </td>
                 <td className="px-4 py-3"><PaymentCell tenant={tenant} onPay={onPay} /></td>
@@ -232,6 +233,7 @@ function TenantList({ tenants, onPay }) {
               </span>
               <span className="shrink-0 text-right text-sm">
                 <span className="block font-medium text-uling">{tenant.plan_name || 'Custom'}</span>
+                {tenant.trial_ends_on && <span className="block text-muted">{trialLabel(tenant.trial_ends_on)}</span>}
                 <span className="block text-muted tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</span>
               </span>
               <ChevronRight size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
@@ -329,7 +331,7 @@ function AddTenant({ onClose, onAdded }) {
             Plan
             <select value={form.planId} onChange={choosePlan} className={INPUT}>
               <option value="">Custom price</option>
-              {activePlans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · {peso(plan.monthly_price)}</option>)}
+              {activePlans.map(plan => <option key={plan.id} value={plan.id}>{plan.name} · {plan.trial_days ? `${plan.trial_days}-day free trial` : peso(plan.monthly_price)}</option>)}
             </select>
           </label>
           <label className="block text-sm font-medium text-uling">

@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
+import { PremiumLock } from '../plan/Premium'
 
 const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0.5'
 
@@ -105,7 +106,7 @@ function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, on
         </div>
 
         <nav aria-label="More pages" className="space-y-1">
-          {items.map(({ path, label, icon }) => {
+          {items.map(({ path, label, icon, locked }) => {
             const active = pathname.startsWith(path)
             return (
               <Link
@@ -117,6 +118,7 @@ function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, on
               >
                 {createElement(icon, { size: 18, 'aria-hidden': true, className: 'shrink-0 text-muted' })}
                 <span className="flex-1">{label}</span>
+                {locked && <PremiumLock />}
                 <ChevronRight size={16} aria-hidden="true" className="text-muted" />
               </Link>
             )
