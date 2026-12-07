@@ -1,6 +1,6 @@
 -- Run with psql as the database owner on a disposable database after all migrations.
--- Checks the free trial and Premium features: a shop on a plan without Premium cannot turn on
--- texts or save expenses, a trial gives Expenses (not texts) until its last day, and a shop with
+-- Checks the free trial and plan features: Basic has texts but not Expenses, Standard has both
+-- and is highlighted, a trial gives Expenses (not texts) until its last day, and a shop with
 -- no plan keeps every feature. Rolls back its fixture rows.
 begin;
 
@@ -27,9 +27,11 @@ begin
       or trial.sms_monthly_limit <> 0 then
     raise exception 'the Free trial plan is missing or wrong: %', trial;
   end if;
-  if (select premium from laundry_private.plans where id = basic)
-      or not (select premium from laundry_private.plans where name = 'Standard') then
-    raise exception 'Basic should be normal and Standard Premium';
+  if (select premium or expenses or monthly_price <> 299 or sms_monthly_limit <> 50 from laundry_private.plans where id = basic)
+      or not (select premium and expenses and featured and monthly_price = 499 and sms_monthly_limit = 250
+              from laundry_private.plans where name = 'Standard')
+      or (select count(*) from laundry_private.plans where featured) <> 1 then
+    raise exception 'Basic should be 299 with 50 texts and no Expenses, Standard 499 with 250 texts, Expenses, highlighted';
   end if;
   perform set_config('test.basic', basic::text, true);
   perform set_config('test.trial', trial.id::text, true);
@@ -62,23 +64,24 @@ begin
   end if;
 end $$;
 
--- On Basic: no Premium, texts cannot be turned on, expenses cannot be saved.
+-- On Basic: texts, but no Expenses.
 select set_config('request.jwt.claims', '{"sub":"c2000000-0000-4000-8000-0000000000c2"}', true);
 do $$
 declare
   plan jsonb := public.shop_plan();
 begin
-  if (plan->>'premium')::boolean or plan->>'plan_name' <> 'Basic' or (plan->>'trial')::boolean then
+  if (plan->>'premium')::boolean or plan->>'plan_name' <> 'Basic' or (plan->>'trial')::boolean
+      or not (plan->'features'->>'sms')::boolean or (plan->'features'->>'expenses')::boolean then
     raise exception 'shop_plan is wrong on Basic: %', plan;
   end if;
-  if exists (select 1 from jsonb_array_elements(plan->'upgrade_plans') u where u->>'name' in ('Basic', 'Free trial')) then
-    raise exception 'upgrade choices include a normal plan or the trial: %', plan->'upgrade_plans';
+  if exists (select 1 from jsonb_array_elements(plan->'upgrade_plans') u where u->>'name' = 'Free trial')
+      or not exists (select 1 from jsonb_array_elements(plan->'upgrade_plans') u
+                     where u->>'name' = 'Basic' and (u->>'current')::boolean)
+      or not exists (select 1 from jsonb_array_elements(plan->'upgrade_plans') u
+                     where u->>'name' = 'Standard' and (u->>'featured')::boolean and (u->>'expenses')::boolean) then
+    raise exception 'upgrade choices are wrong: %', plan->'upgrade_plans';
   end if;
-  begin
-    perform public.save_sms_settings(true, 'Laundry {claim} is ready.');
-    raise exception 'a Basic shop turned texts on';
-  exception when insufficient_privilege then null;
-  end;
+  perform public.save_sms_settings(true, 'Laundry {claim} is ready.');
   perform public.save_sms_settings(false, 'Laundry {claim} is ready.');
   begin
     perform public.save_expense(null, (now() at time zone 'Asia/Manila')::date, 'rent', 100, null, null);
@@ -168,10 +171,16 @@ begin
     raise exception 'upgrading did not clear the trial';
   end if;
   begin
-    perform public.admin_save_plan(null, 'Bad trial', 0, 0, null, true, true, 0);
+    perform public.admin_save_plan(null, 'Bad trial', 0, 0, null, true, true, 0, false);
     raise exception 'a 0-day trial was accepted';
   exception when invalid_parameter_value then null;
   end;
+  -- Highlighting another plan takes the highlight off Standard.
+  perform public.admin_save_plan((select id from public.admin_plans() where name = 'Pro'), 'Pro', 1999, 2000,
+    null, true, true, null, true);
+  if (select string_agg(name, ',') from public.admin_plans() where featured) <> 'Pro' then
+    raise exception 'two plans are highlighted';
+  end if;
 end $$;
 
 -- Only staff and app admins read plans.

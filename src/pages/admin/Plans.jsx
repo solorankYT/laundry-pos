@@ -9,8 +9,8 @@ import { FormError, LoadError, Switch } from '../../components/admin/AdminParts'
 import { peso, planFeatures } from '../../lib/admin'
 import Skeleton from '../../components/ui/Skeleton'
 
-// The plans you offer shops: a monthly price, how many texts it includes, whether it has the
-// Premium features (SMS, Expenses) and whether it is a free trial.
+// The plans you offer shops: a monthly price, how many texts it includes (0 locks SMS), whether
+// it includes Expenses, whether it is a free trial, and the one plan highlighted for shops.
 export default function Plans() {
   const { data: plans, error, reload } = useRpc('admin_plans')
   const [editing, setEditing] = useState(null) // a plan, or 'new'
@@ -21,7 +21,7 @@ export default function Plans() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-title text-uling">Plans</h1>
-          <p className="mt-1 text-base text-muted">Your prices. Choosing a plan for a shop fills in its fee and text limit. Shops on a plan without Premium see SMS and Expenses locked, with a way to upgrade.</p>
+          <p className="mt-1 text-base text-muted">Your prices. Choosing a plan for a shop fills in its fee and text limit. Shops see what their plan leaves out locked, with the plans to upgrade to.</p>
         </div>
         <button type="button" onClick={() => setEditing('new')} className={button('primary')}>
           <Plus size={20} aria-hidden="true" />
@@ -39,7 +39,7 @@ export default function Plans() {
               <button type="button" onClick={() => setEditing(plan)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-puti">
                 <span className="min-w-0 flex-1">
                   <span className={`block text-sm font-semibold ${plan.active ? 'text-uling' : 'text-muted'}`}>
-                    {plan.name}{!plan.active && <span className="font-normal"> · hidden</span>}
+                    {plan.name}{plan.featured && <span className="ml-2 rounded-full bg-tina-50 px-2 py-0.5 text-xs font-semibold text-tina-ink">Highlighted</span>}{!plan.active && <span className="font-normal"> · hidden</span>}
                   </span>
                   <span className="block text-sm text-muted">
                     {planFeatures(plan)}
@@ -66,7 +66,8 @@ function EditPlan({ plan, onClose, onSaved }) {
   const [texts, setTexts] = useState(plan ? String(plan.sms_monthly_limit) : '0')
   const [description, setDescription] = useState(plan?.description ?? '')
   const [active, setActive] = useState(plan?.active ?? true)
-  const [premium, setPremium] = useState(plan?.premium ?? false)
+  const [expenses, setExpenses] = useState(plan?.expenses ?? false)
+  const [featured, setFeatured] = useState(plan?.featured ?? false)
   const [trial, setTrial] = useState(Boolean(plan?.trial_days))
   const [trialDays, setTrialDays] = useState(plan?.trial_days ? String(plan.trial_days) : '14')
   const [busy, setBusy] = useState(false)
@@ -85,7 +86,8 @@ function EditPlan({ plan, onClose, onSaved }) {
     setError('')
     const { error: failure } = await supabase.rpc('admin_save_plan', {
       p_id: plan?.id ?? null, p_name: name.trim(), p_monthly_price: amount, p_sms_monthly_limit: limit,
-      p_description: description, p_active: active, p_premium: premium, p_trial_days: trial ? days : null,
+      p_description: description, p_active: active, p_expenses: expenses, p_trial_days: trial ? days : null,
+      p_featured: featured && !trial,
     })
     setBusy(false)
     if (failure) return setError(saveError(failure))
@@ -115,22 +117,31 @@ function EditPlan({ plan, onClose, onSaved }) {
           <input value={description} onChange={e => setDescription(e.target.value)} maxLength={300} placeholder="POS for one branch with ready-for-pickup texts" className={INPUT} />
         </label>
         <Switch
-          checked={premium}
-          onChange={setPremium}
-          title="Premium features"
-          hint={premium ? 'Shops on this plan can use SMS and Expenses.' : 'SMS and Expenses are locked for shops on this plan. They see how to upgrade.'}
+          checked={expenses}
+          onChange={setExpenses}
+          title="Expenses"
+          hint={expenses ? 'Shops on this plan can track expenses and see their profit.' : 'Expenses is locked for shops on this plan. They see how to upgrade.'}
         />
+        <p className="-mt-2 text-sm text-muted">{Number(texts) > 0 ? 'Includes SMS, up to the texts a month above.' : 'No texts: SMS is locked for shops on this plan.'}</p>
         <Switch
           checked={trial}
           onChange={setTrial}
           title="Free trial"
-          hint={trial ? 'Starts the day you put a shop on this plan and includes Expenses even without Premium (texts need Premium). When it ends the shop keeps the POS but loses Expenses until you change its plan.' : 'A regular plan that does not end.'}
+          hint={trial ? 'Starts the day you put a shop on this plan. When it ends the shop keeps the POS but loses SMS and Expenses until you change its plan.' : 'A regular plan that does not end.'}
         />
         {trial && (
           <label className="block text-sm font-medium text-uling">
             Trial length (days)
             <input type="number" inputMode="numeric" min="1" max="365" step="1" value={trialDays} onChange={e => setTrialDays(e.target.value)} className={INPUT} />
           </label>
+        )}
+        {!trial && (
+          <Switch
+            checked={featured}
+            onChange={setFeatured}
+            title="Highlight this plan"
+            hint={featured ? 'Shown as “Most popular” on the upgrade page. Highlighting it takes the highlight off any other plan.' : 'Shown like the other plans.'}
+          />
         )}
         <Switch
           checked={active}
