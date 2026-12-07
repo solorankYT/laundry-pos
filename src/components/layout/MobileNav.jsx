@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
 
-const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1'
+const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0.5'
 
 // Phone menu: the main pages, a More button for everything else (and the account), and + for a new order.
 export default function MobileNav({ items, moreItems, email, shopName, onSignOut, signingOut, canAddOrder = true }) {
@@ -18,7 +18,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
       >
-        <div className="flex min-w-0 flex-1 items-center gap-1 rounded-full border border-line bg-surface p-1.5 shadow-raised">
+        <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-raised">
           {items.map(({ path, label, icon }) => (
             <NavLink
               key={path}
@@ -28,7 +28,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
               }
             >
               {createElement(icon, { size: 20, 'aria-hidden': true })}
-              <span className="max-w-full truncate text-xs font-semibold leading-none">{label}</span>
+              <span className="max-w-full truncate text-xs font-medium leading-none tracking-tight">{label}</span>
             </NavLink>
           ))}
           <button
@@ -40,7 +40,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
             className={`${ITEM_CLASS} ${moreOpen || onMorePage ? 'bg-tina-50 text-tina-ink' : 'text-muted'}`}
           >
             <Ellipsis size={20} aria-hidden="true" />
-            <span className="max-w-full truncate text-xs font-semibold leading-none">More</span>
+            <span className="max-w-full truncate text-xs font-medium leading-none tracking-tight">More</span>
           </button>
         </div>
         {canAddOrder && (

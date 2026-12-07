@@ -85,8 +85,8 @@ export default function SmsStatus({ order }) {
   }
 
   return (
-    <section aria-label="Text message" className="flex items-start gap-3 rounded-xl border border-line px-3.5 py-3">
-      <MessageSquare size={17} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+    <section aria-label="Text message" className="flex items-center gap-3 rounded-control border border-line px-3.5 py-2">
+      <MessageSquare size={20} className="shrink-0 text-muted" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className={`text-sm ${tone}`} role="status">{text}</p>
         {error && <p role="alert" className="mt-1 text-sm text-danger">{error}</p>}
@@ -96,7 +96,7 @@ export default function SmsStatus({ order }) {
           type="button"
           onClick={resend}
           disabled={busy}
-          className="min-h-9 shrink-0 rounded-[8px] px-2.5 text-sm font-semibold text-uling underline decoration-line underline-offset-4 hover:decoration-uling disabled:opacity-50"
+          className="min-h-12 shrink-0 rounded-control px-2.5 text-sm font-semibold text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink disabled:opacity-50"
         >
           {busy ? 'Sending…' : message?.status === 'sent' ? 'Send again' : 'Resend'}
         </button>

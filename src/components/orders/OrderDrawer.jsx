@@ -1,13 +1,14 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import dayjs from 'dayjs'
-import { X, Pencil, Ban, Banknote, Printer } from 'lucide-react'
+import { X, Pencil, Ban, Banknote, NotebookPen, Printer } from 'lucide-react'
 import {
   ClaimTag,
   MoneyLine,
   OrderConfirm,
   StageProgress,
 } from './orderUi'
-import { BUTTON, button } from './buttons'
+import { button } from './buttons'
+import Notice from '../ui/Notice'
 import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 import { formatKg } from './pricing'
@@ -232,10 +233,10 @@ export default function OrderDrawer({
               aria-label="Close order"
               className="grid h-12 w-12 shrink-0 place-items-center rounded-control text-muted hover:bg-puti active:bg-line"
             >
-              <X size={20} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
-          <h2 className="mt-4 text-xl font-semibold leading-tight text-uling">
+          <h2 className="mt-4 text-title text-uling">
             {order.customer_name}
           </h2>
           <p className="mt-1 text-sm text-muted">
@@ -245,7 +246,7 @@ export default function OrderDrawer({
         </header>
 
         {/* TOTAL AND PROGRESS */}
-        <div className="mx-5 mt-4 rounded-xl bg-puti px-4 py-3.5">
+        <div className="mx-5 mt-4 rounded-card bg-puti px-4 py-4">
           <MoneyLine total={order.total} paid={isPaid} regular={order.subtotal} size="lg" />
           <div className="mt-3">
             <StageProgress status={order.status} />
@@ -263,7 +264,7 @@ export default function OrderDrawer({
               aria-selected={tab === key}
               aria-controls={`order-panel-${key}`}
               onClick={() => setTab(key)}
-              className={`min-h-12 flex-1 rounded-control text-sm font-semibold ${tab === key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
+              className={`min-h-12 flex-1 rounded-control text-sm font-semibold ${tab === key ? 'bg-surface text-tina-ink ring-1 ring-line' : 'text-muted hover:text-uling'}`}
             >
               {label}
             </button>
@@ -279,7 +280,7 @@ export default function OrderDrawer({
         {/* DETAILS */}
         <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details'} className="mt-3 flex-1 space-y-5 overflow-y-auto border-t border-line px-5 py-4">
           <section aria-labelledby="order-items-heading">
-            <h3 id="order-items-heading" className="mb-1 text-sm font-semibold text-uling">
+            <h3 id="order-items-heading" className="num mb-1 text-base font-semibold text-uling">
               {items.length} {items.length === 1 ? 'item' : 'items'}
             </h3>
             {items.length > 0 ? (
@@ -287,12 +288,12 @@ export default function OrderDrawer({
                 {items.map(item => (
                   <li key={item.id} className="flex items-baseline justify-between gap-4 py-2.5">
                     <div className="min-w-0">
-                      <p className="truncate text-sm text-uling">{item.name}</p>
+                      <p className="truncate text-base text-uling">{item.name}</p>
                       <p className="num text-xs text-muted">
                         {item.detail}
                       </p>
                     </div>
-                    <p className="num shrink-0 text-sm font-semibold text-uling">
+                    <p className="num shrink-0 text-base font-semibold text-uling">
                       {peso(item.subtotal)}
                     </p>
                   </li>
@@ -325,7 +326,7 @@ export default function OrderDrawer({
                 <>
                   <dt className="text-muted">Phone</dt>
                   <dd className="text-uling">
-                    <a href={`tel:${order.customer_phone.replace(/\s/g, '')}`} className="underline decoration-line underline-offset-2">
+                    <a href={`tel:${order.customer_phone.replace(/\s/g, '')}`} className="inline-flex min-h-12 items-center font-medium text-tina-ink underline decoration-tina-200 underline-offset-4">
                       {order.customer_phone}
                     </a>
                   </dd>
@@ -343,9 +344,12 @@ export default function OrderDrawer({
           {['done', 'released'].includes(order.status) && <SmsStatus order={order} />}
 
           {order.notes && (
-            <section className="rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-3">
-              <h3 className="mb-0.5 text-xs font-semibold text-warning">Note</h3>
-              <p className="text-sm leading-snug text-warning">{order.notes}</p>
+            <section className="flex gap-2.5 rounded-control bg-tina-50 px-3.5 py-3 text-uling">
+              <NotebookPen size={20} aria-hidden="true" className="mt-px shrink-0 text-muted" />
+              <div>
+                <h3 className="text-xs font-semibold text-muted">Note</h3>
+                <p className="text-base leading-snug">{order.notes}</p>
+              </div>
             </section>
           )}
         </div>
@@ -353,12 +357,12 @@ export default function OrderDrawer({
         {/* ACTIONS */}
         <div className="border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {(panelError || actionError) && (
-            <p role="alert" className="mb-2 rounded-lg bg-danger-bg p-2.5 text-sm text-danger">{panelError || actionError}</p>
+            <Notice className="mb-2">{panelError || actionError}</Notice>
           )}
           {panel === 'payment' && (
             <form className="space-y-3" onSubmit={submitPayment}>
               <fieldset disabled={updating || paymentUnconfirmed}>
-                <legend className="mb-2 text-sm font-semibold text-uling">
+                <legend className="mb-2 text-base font-semibold text-uling">
                   Collect <span className="num">{peso(paymentUnconfirmed ? pendingPaymentAmount : order.total)}</span> by
                 </legend>
                 <div className="grid grid-cols-3 gap-2">
@@ -369,8 +373,8 @@ export default function OrderDrawer({
                         flex min-h-12 cursor-pointer items-center justify-center rounded-control border text-sm font-semibold
                         has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-tina-ink has-[:focus-visible]:outline-offset-2
                         ${paymentMethod === method.value
-                          ? 'border-uling bg-uling text-puti'
-                          : 'border-line bg-surface text-uling hover:border-line'}
+                          ? 'border-tina-ink bg-banlaw text-uling'
+                          : 'border-line bg-surface text-uling hover:bg-puti'}
                       `}
                     >
                       <input
@@ -401,7 +405,7 @@ export default function OrderDrawer({
               <label className="block text-sm font-semibold text-uling">
                 Why are you voiding this order?
                 <textarea
-                  className="mt-1.5 block w-full rounded-control border border-line p-3 font-normal focus:border-tina-ink focus:outline-none"
+                  className="mt-1.5 block w-full rounded-control border border-line bg-surface p-3 text-base font-normal text-uling focus:border-tina-ink focus:outline-none focus:ring-1 focus:ring-tina-ink"
                   disabled={updating}
                   required
                   maxLength={500}
@@ -428,7 +432,7 @@ export default function OrderDrawer({
                   disabled={updating}
                   className={`w-full ${button(releaseBlocked || !advance ? 'primary' : 'secondary')}`}
                 >
-                  <Banknote size={17} aria-hidden="true" />
+                  <Banknote size={20} aria-hidden="true" />
                   Take payment
                 </button>
               )}
@@ -448,19 +452,19 @@ export default function OrderDrawer({
               <div className="flex gap-1 pt-1">
                 {order.status !== 'cancelled' && (
                   <button type="button" onClick={printClaimStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
-                    <Printer size={16} aria-hidden="true" />
+                    <Printer size={20} aria-hidden="true" />
                     Print claim stub
                   </button>
                 )}
                 {canEditOrder && onEdit && (
                   <button type="button" onClick={() => onEdit(order)} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
-                    <Pencil size={16} aria-hidden="true" />
+                    <Pencil size={20} aria-hidden="true" />
                     Edit
                   </button>
                 )}
                 {canEditOrder && onVoid && (
-                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('danger')} bg-transparent`}>
-                    <Ban size={16} aria-hidden="true" />
+                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
+                    <Ban size={20} aria-hidden="true" />
                     Void
                   </button>
                 )}
@@ -485,7 +489,7 @@ function PanelActions({ label, tone = 'primary', updating, submitDisabled, cance
       <button
         type="submit"
         disabled={updating || submitDisabled}
-        className={`flex-1 ${tone === 'danger' ? `${BUTTON.base} bg-danger text-white hover:bg-danger` : button('primary')}`}
+        className={`flex-1 ${button(tone === 'danger' ? 'danger' : 'primary')}`}
       >
         {updating ? 'Saving…' : label}
       </button>

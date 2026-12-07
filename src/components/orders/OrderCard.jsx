@@ -40,8 +40,8 @@ export default function OrderCard({
         onKeyDown={activateOnEnter(onClick)}
         aria-label={`Open order for ${order.customer_name}`}
         className={`
-          flex flex-col rounded-xl border bg-surface text-left cursor-pointer transition-colors
-          ${isActive ? 'border-tina-ink ring-1 ring-tina-ink' : 'border-line hover:border-line'}
+          flex flex-col rounded-card border bg-surface text-left cursor-pointer transition-colors
+          ${isActive ? 'border-tina-ink ring-1 ring-tina-ink' : 'border-line hover:border-muted'}
         `}
       >
         <div className="px-4 pt-4 pb-3">
@@ -76,9 +76,9 @@ export default function OrderCard({
                 type="button"
                 onClick={onOpenPayment}
                 disabled={updating}
-                className={`flex-1 ${button(releaseBlocked ? 'primary' : 'secondary')}`}
+                className={`flex-1 ${button('secondary')}`}
               >
-                <Banknote size={16} aria-hidden="true" />
+                <Banknote size={20} aria-hidden="true" />
                 {updating ? 'Saving…' : 'Take payment'}
               </button>
             )}
@@ -88,7 +88,7 @@ export default function OrderCard({
                 type="button"
                 onClick={askAdvance}
                 disabled={updating}
-                className={`flex-1 ${button('primary')}`}
+                className={`flex-1 ${button('secondary')}`}
               >
                 {updating ? 'Saving…' : advance.label}
               </button>

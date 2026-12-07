@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import dayjs from 'dayjs'
 import { Ban, Banknote, Check, PackageCheck, Pencil, Plus } from 'lucide-react'
+import Notice from '../ui/Notice'
+import Skeleton from '../ui/Skeleton'
+import EmptyState from '../ui/EmptyState'
 import { supabase } from '../../lib/supabase'
 import { fetchStaffNames, staffName } from '../../lib/staffNames'
 import { peso, PAYMENT_METHODS } from './orderData'
 
 const STEPS = {
-  created: { icon: Plus, dot: 'bg-uling text-white', verb: 'Took the order' },
-  edited: { icon: Pencil, dot: 'bg-warning-bg text-warning', verb: 'Changed the order' },
+  created: { icon: Plus, dot: 'bg-puti text-uling ring-1 ring-line', verb: 'Took the order' },
+  edited: { icon: Pencil, dot: 'bg-puti text-muted ring-1 ring-line', verb: 'Changed the order' },
   paid: { icon: Banknote, dot: 'bg-success-bg text-success', verb: 'Took payment' },
-  done: { icon: Check, dot: 'bg-tina-50 text-tina-ink', verb: 'Marked it ready' },
-  released: { icon: PackageCheck, dot: 'bg-success text-white', verb: 'Gave it to the customer' },
+  done: { icon: Check, dot: 'bg-success-bg text-success', verb: 'Marked it ready' },
+  released: { icon: PackageCheck, dot: 'bg-puti text-uling ring-1 ring-line', verb: 'Gave it to the customer' },
   cancelled: { icon: Ban, dot: 'bg-danger-bg text-danger', verb: 'Voided the order' },
 }
 
@@ -61,18 +64,18 @@ export default function OrderHistory({ order }) {
 
   if (events === null) {
     return (
-      <div role="status" aria-label="Loading history" className="space-y-4 animate-pulse">
-        {[0, 1, 2].map(index => <div key={index} className="h-12 rounded-lg bg-puti" />)}
+      <div role="status" aria-label="Loading history" className="space-y-4">
+        {[0, 1, 2].map(index => <Skeleton key={index} className="h-12" />)}
       </div>
     )
   }
 
   if (error) {
-    return <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">Could not load the history. Check the connection and try again.</p>
+    return <Notice>Could not load the history. Check the connection, then close and reopen this order.</Notice>
   }
 
   if (events.length === 0) {
-    return <p className="py-6 text-center text-sm text-muted">No history recorded for this order.</p>
+    return <EmptyState message="No history recorded for this order." />
   }
 
   return (
@@ -85,7 +88,7 @@ export default function OrderHistory({ order }) {
           <li key={event.id} className="relative flex gap-3 pb-5 last:pb-0">
             {!last && <span className="absolute left-[15px] top-8 bottom-0 w-px bg-line" aria-hidden="true" />}
             <span className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full ${step.dot}`} aria-hidden="true">
-              <Icon size={15} />
+              <Icon size={16} />
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
               <p className="text-sm font-semibold leading-snug text-uling">
@@ -102,7 +105,7 @@ export default function OrderHistory({ order }) {
               </p>
               <p className="text-xs text-muted">{dayjs(event.recorded_at).format('MMM D, YYYY · h:mm A')}</p>
               {event.reason && (
-                <p className="mt-1 rounded-lg bg-puti px-2.5 py-1.5 text-sm text-uling">“{event.reason}”</p>
+                <p className="mt-1 rounded-control bg-puti px-2.5 py-1.5 text-sm text-uling">“{event.reason}”</p>
               )}
             </div>
           </li>
