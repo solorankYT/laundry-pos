@@ -1,6 +1,6 @@
-// Premium features: shops on a plan without Premium (or whose free trial has ended) see an
-// upgrade message instead of these pages. The database checks the same thing
-// (laundry_private.has_feature). A free trial includes Expenses but not SMS.
+// Plan features: shops whose plan leaves one out (or whose free trial has ended) see an upgrade
+// message instead of its page. A plan includes SMS when it has texts, and Expenses when its
+// Expenses switch is on. The database checks the same thing (laundry_private.has_feature).
 // Add a page here, and to has_feature, to make it Premium.
 export const PREMIUM_FEATURES = [
   { key: 'sms', path: '/sms', name: 'SMS', detail: 'Text customers automatically when their laundry is ready.' },

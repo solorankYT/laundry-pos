@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Clock, Lock, Sparkles } from 'lucide-react'
+import { Check, Clock, Lock, Sparkles, X } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { button } from '../orders/buttons'
 import { peso } from '../../lib/admin'
@@ -38,12 +38,12 @@ export function Upgrade({ feature }) {
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-tina-50 text-tina-ink">
           <Lock size={22} aria-hidden="true" />
         </span>
-        <h1 className="mt-3 text-title text-uling">{info ? `${info.name} is a Premium feature` : 'Upgrade your plan'}</h1>
+        <h1 className="mt-3 text-title text-uling">{info ? `Upgrade to use ${info.name}` : 'Upgrade your plan'}</h1>
         <p className="mt-2 text-base text-muted">
           {onTrial && info
-            ? `Your free trial does not include ${info.name}. Upgrade to a Premium plan to use it.`
+            ? `Your free trial does not include ${info.name}. Upgrade your plan to use it.`
             : onTrial
-              ? `You are on a free trial, ${daysLeft}${included.length ? `, with ${included.join(' and ')}` : ''}. Upgrade to a Premium plan to get every feature and keep them after the trial.`
+              ? `You are on a free trial, ${daysLeft}${included.length ? `, with ${included.join(' and ')}` : ''}. Upgrade to get every feature and keep them after the trial.`
               : trialEnded
                 ? 'Your free trial has ended. Upgrade to keep using the Premium features.'
                 : hasAll
@@ -56,7 +56,7 @@ export function Upgrade({ feature }) {
       <section aria-labelledby="premium-heading" className="rounded-card border border-line bg-surface p-5">
         <h2 id="premium-heading" className="flex items-center gap-2 text-section text-uling">
           <Sparkles size={18} aria-hidden="true" className="text-tina-ink" />
-          Premium includes
+          Plans
         </h2>
         <ul className="mt-3 space-y-2">
           {PREMIUM_FEATURES.map(item => (
@@ -67,21 +67,8 @@ export function Upgrade({ feature }) {
         </ul>
 
         {choices.length > 0 && (
-          <ul className="mt-4 divide-y divide-line overflow-hidden rounded-control border border-line">
-            {choices.map(choice => (
-              <li key={choice.name} className="flex items-start justify-between gap-3 px-4 py-3">
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-uling">{choice.name}</span>
-                  <span className="block text-sm text-muted">
-                    {choice.sms_monthly_limit > 0 ? `${choice.sms_monthly_limit} texts a month` : 'No texts'}
-                    {choice.description ? ` · ${choice.description}` : ''}
-                  </span>
-                </span>
-                <span className="shrink-0 font-semibold tabular-nums text-uling">
-                  {peso(choice.monthly_price)}<span className="font-normal text-muted">/mo</span>
-                </span>
-              </li>
-            ))}
+          <ul className="mt-5 space-y-4">
+            {choices.map(choice => <PlanCard key={choice.name} choice={choice} />)}
           </ul>
         )}
 
@@ -97,6 +84,45 @@ export function Upgrade({ feature }) {
         </div>
       </section>
     </div>
+  )
+}
+
+// One plan on the upgrade page. The highlighted plan (set on the admin Plans page) stands out.
+function PlanCard({ choice }) {
+  const featured = choice.featured
+  const perks = [
+    { label: choice.sms_monthly_limit > 0 ? `${choice.sms_monthly_limit.toLocaleString()} texts a month` : 'No texts', on: choice.sms_monthly_limit > 0 },
+    { label: 'Expenses and profit', on: Boolean(choice.expenses) },
+  ]
+  return (
+    <li className={`relative flex flex-col rounded-card border p-4 ${featured ? 'border-tina-ink bg-tina-50 py-5 shadow-raised ring-2 ring-tina-ink' : 'border-line bg-surface'}`}>
+      {featured && (
+        <span className="absolute -top-3 left-4 inline-flex items-center gap-1 rounded-full bg-tina px-2.5 py-0.5 text-xs font-semibold text-white">
+          <Sparkles size={12} aria-hidden="true" />
+          Most popular · best value
+        </span>
+      )}
+      <div className="flex items-start justify-between gap-3">
+        <span className="text-base font-semibold text-uling">
+          {choice.name}
+          {choice.current && <span className="ml-2 rounded-full bg-puti px-2 py-0.5 text-xs font-medium text-muted">Your plan</span>}
+        </span>
+        <span className={`shrink-0 font-semibold tabular-nums text-uling ${featured ? 'text-2xl' : 'text-lg'}`}>
+          {peso(choice.monthly_price)}<span className="text-sm font-normal text-muted">/mo</span>
+        </span>
+      </div>
+      <ul className="mt-2 space-y-1">
+        {perks.map(perk => (
+          <li key={perk.label} className={`flex items-center gap-2 text-sm ${perk.on ? 'text-uling' : 'text-muted line-through'}`}>
+            {perk.on
+              ? <Check size={16} aria-hidden="true" className="shrink-0 text-tina-ink" />
+              : <X size={16} aria-hidden="true" className="shrink-0" />}
+            <span>{perk.label}{!perk.on && <span className="sr-only"> (not included)</span>}</span>
+          </li>
+        ))}
+      </ul>
+      {choice.description && <p className="mt-2 text-sm text-muted">{choice.description}</p>}
+    </li>
   )
 }
 
