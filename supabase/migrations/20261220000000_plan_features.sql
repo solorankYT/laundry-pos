@@ -1,20 +1,15 @@
--- Plans choose SMS and Expenses separately, limit staff, and one plan can be highlighted.
+-- Plans choose SMS and Expenses separately, and one plan can be highlighted.
 --
 --   * SMS: a plan includes texts when its texts a month is above 0.
 --   * Expenses: a plan includes Expenses when its new "expenses" switch is on.
 --   * featured: the plan shops see highlighted ("Most popular") on the upgrade page. At most one.
---   * staff_limit: how many people besides one owner may sign in (null: no limit). Extra owners
---     count as staff, so the limit cannot be worked around. A shop already over it keeps everyone;
---     it just cannot add or turn on anyone more until it upgrades or turns someone off.
 --
 -- A free trial gives what its plan includes until its last day, then neither. A shop with no
 -- plan (a custom price) keeps every feature. "Premium" now means a plan with both.
 --
 -- The new prices:
---   * Basic      ₱299 · 50 texts a month · no Expenses · owner + 2 staff
---   * Standard   ₱499 · 250 texts a month · Expenses · owner + 5 staff · highlighted
---   * Pro        no staff limit
---   * Free trial owner + 5 staff, like Standard
+--   * Basic    ₱299 · 50 texts a month · no Expenses
+--   * Standard ₱499 · 250 texts a month · Expenses · highlighted
 
 begin;
 
@@ -24,8 +19,7 @@ begin;
 
 alter table laundry_private.plans
   add column expenses boolean not null default false,
-  add column featured boolean not null default false,
-  add column staff_limit integer check (staff_limit between 0 and 1000);
+  add column featured boolean not null default false;
 
 -- Plans that had Premium, and the free trial, already gave Expenses.
 update laundry_private.plans set expenses = premium or trial_days is not null;
@@ -33,16 +27,14 @@ update laundry_private.plans set expenses = premium or trial_days is not null;
 create unique index plans_one_featured on laundry_private.plans (featured) where featured;
 
 update laundry_private.plans
-set monthly_price = 299, sms_monthly_limit = 50, expenses = false, staff_limit = 2,
+set monthly_price = 299, sms_monthly_limit = 50, expenses = false,
     description = 'POS for one branch with 50 ready-for-pickup texts a month.'
 where name = 'Basic';
 
 update laundry_private.plans
-set monthly_price = 499, sms_monthly_limit = 250, expenses = true, featured = true, active = true, staff_limit = 5,
+set monthly_price = 499, sms_monthly_limit = 250, expenses = true, featured = true, active = true,
     description = '250 texts a month plus Expenses, to track bills and see your profit.'
 where name = 'Standard';
-
-update laundry_private.plans set staff_limit = 5 where trial_days is not null;
 
 update laundry_private.plans set premium = expenses and sms_monthly_limit > 0;
 
@@ -213,63 +205,7 @@ end;
 $$;
 
 -------------------------------------------------------------------------------
--- 3. Staff limit
--------------------------------------------------------------------------------
-
--- How many people besides one owner the shop may have signed in. Null: no limit (also for a
--- shop with no plan).
-create function laundry_private.staff_limit(p_shop_id uuid)
-returns integer
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select p.staff_limit
-  from laundry_private.shop_accounts a
-  join laundry_private.plans p on p.id = a.plan_id
-  where a.shop_id = p_shop_id
-$$;
-
--- Runs whenever someone is added with access, gets access back, or moves to another shop.
-create function laundry_private.staff_within_limit()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-declare
-  staff_cap integer;
-  others integer;
-  plan_name text;
-begin
-  if not new.active or (tg_op = 'UPDATE' and old.active and old.shop_id = new.shop_id) then
-    return new;
-  end if;
-  staff_cap := laundry_private.staff_limit(new.shop_id);
-  if staff_cap is null then
-    return new;
-  end if;
-  -- One add at a time per shop, so two adds at once cannot both take the last place.
-  perform 1 from public.shops where id = new.shop_id for update;
-  select count(*) into others from public.staff_profiles
-  where shop_id = new.shop_id and active and user_id <> new.user_id;
-  if others + 1 > staff_cap + 1 then
-    select p.name into plan_name
-    from laundry_private.shop_accounts a join laundry_private.plans p on p.id = a.plan_id
-    where a.shop_id = new.shop_id;
-    raise exception 'Your % plan allows the owner and up to % staff. Upgrade your plan, or turn off someone''s access first.',
-      plan_name, staff_cap using errcode = '42501';
-  end if;
-  return new;
-end;
-$$;
-
-create trigger staff_within_limit before insert or update of active, shop_id on public.staff_profiles
-for each row execute function laundry_private.staff_within_limit();
-
--------------------------------------------------------------------------------
--- 4. What the shop sees: every paid plan, what each includes, the highlighted one
+-- 3. What the shop sees: every paid plan, what each includes, the highlighted one
 -------------------------------------------------------------------------------
 
 create or replace function public.shop_plan()
@@ -295,7 +231,6 @@ begin
     'features', jsonb_build_object(
       'sms', laundry_private.has_feature(shop, 'sms'),
       'expenses', laundry_private.has_feature(shop, 'expenses')),
-    'staff_limit', p.staff_limit,
     'trial', p.trial_days is not null,
     'trial_ends_on', a.trial_ends_on,
     'trial_days_left', case when a.trial_ends_on is null then null
@@ -303,7 +238,7 @@ begin
     'upgrade_plans', coalesce((
       select jsonb_agg(jsonb_build_object(
         'name', u.name, 'monthly_price', u.monthly_price,
-        'sms_monthly_limit', u.sms_monthly_limit, 'expenses', u.expenses, 'staff_limit', u.staff_limit,
+        'sms_monthly_limit', u.sms_monthly_limit, 'expenses', u.expenses,
         'featured', u.featured, 'current', u.id = a.plan_id, 'description', u.description)
         order by u.sort_order, u.monthly_price)
       from laundry_private.plans u
@@ -317,7 +252,7 @@ end;
 $$;
 
 -------------------------------------------------------------------------------
--- 5. App admin: the Plans page
+-- 4. App admin: the Plans page
 -------------------------------------------------------------------------------
 
 drop function public.admin_plans();
@@ -333,8 +268,7 @@ returns table (
   premium boolean,
   trial_days integer,
   expenses boolean,
-  featured boolean,
-  staff_limit integer
+  featured boolean
 )
 language plpgsql
 stable
@@ -346,7 +280,7 @@ begin
   return query
   select p.id, p.name, p.monthly_price, p.sms_monthly_limit, p.description, p.active,
     (select count(*)::integer from laundry_private.shop_accounts a where a.plan_id = p.id),
-    p.premium, p.trial_days, p.expenses, p.featured, p.staff_limit
+    p.premium, p.trial_days, p.expenses, p.featured
   from laundry_private.plans p
   order by p.active desc, p.sort_order, p.monthly_price, p.name;
 end;
@@ -364,8 +298,7 @@ create function public.admin_save_plan(
   p_active boolean,
   p_expenses boolean,
   p_trial_days integer,
-  p_featured boolean,
-  p_staff_limit integer
+  p_featured boolean
 )
 returns bigint
 language plpgsql
@@ -392,9 +325,6 @@ begin
   if p_expenses is null or p_featured is null then
     raise exception 'Choose whether the plan includes Expenses and whether it is highlighted.' using errcode = '22023';
   end if;
-  if p_staff_limit is not null and p_staff_limit not between 0 and 1000 then
-    raise exception 'Enter a staff limit from 0 to 1,000, or leave it empty for no limit.' using errcode = '22023';
-  end if;
   if p_trial_days is not null and p_trial_days not between 1 and 365 then
     raise exception 'Enter a trial length from 1 to 365 days.' using errcode = '22023';
   end if;
@@ -408,9 +338,9 @@ begin
 
   if p_id is null then
     insert into laundry_private.plans (name, monthly_price, sms_monthly_limit, description, active,
-      expenses, premium, featured, staff_limit, trial_days, sort_order)
+      expenses, premium, featured, trial_days, sort_order)
     values (clean_name, round(p_monthly_price, 2), p_sms_monthly_limit, nullif(btrim(p_description), ''), p_active,
-      p_expenses, p_expenses and p_sms_monthly_limit > 0, p_featured, p_staff_limit, p_trial_days,
+      p_expenses, p_expenses and p_sms_monthly_limit > 0, p_featured, p_trial_days,
       coalesce((select max(sort_order) + 1 from laundry_private.plans), 0))
     returning id into plan_id;
   else
@@ -418,7 +348,7 @@ begin
     set name = clean_name, monthly_price = round(p_monthly_price, 2), sms_monthly_limit = p_sms_monthly_limit,
         description = nullif(btrim(p_description), ''), active = p_active,
         expenses = p_expenses, premium = p_expenses and p_sms_monthly_limit > 0,
-        featured = p_featured, staff_limit = p_staff_limit, trial_days = p_trial_days
+        featured = p_featured, trial_days = p_trial_days
     where id = p_id
     returning id into plan_id;
     if plan_id is null then
@@ -430,18 +360,18 @@ end;
 $$;
 
 -------------------------------------------------------------------------------
--- 6. Permissions
+-- 5. Permissions
 -------------------------------------------------------------------------------
 
 revoke execute on all functions in schema laundry_private from public, anon, authenticated;
 
 revoke execute on function
   public.admin_plans(),
-  public.admin_save_plan(bigint, text, numeric, integer, text, boolean, boolean, integer, boolean, integer)
+  public.admin_save_plan(bigint, text, numeric, integer, text, boolean, boolean, integer, boolean)
   from public, anon;
 grant execute on function
   public.admin_plans(),
-  public.admin_save_plan(bigint, text, numeric, integer, text, boolean, boolean, integer, boolean, integer)
+  public.admin_save_plan(bigint, text, numeric, integer, text, boolean, boolean, integer, boolean)
   to authenticated;
 
 commit;
