@@ -184,7 +184,8 @@ export default function OrderDrawer({
       element.textContent = line
       document.body.append(element)
     }
-    document.body.style.fontFamily = 'system-ui, sans-serif'
+    // The brand font stack from the tokens; the pop-up uses the first font the device has.
+    document.body.style.fontFamily = getComputedStyle(window.document.documentElement).getPropertyValue('--font-sans')
     document.body.style.maxWidth = '420px'
     popup.focus()
     popup.print()

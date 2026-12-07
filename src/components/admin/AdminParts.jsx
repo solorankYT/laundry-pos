@@ -70,7 +70,7 @@ export function LoadError({ message, onRetry }) {
   return (
     <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">
       {message}{' '}
-      {onRetry && <button type="button" onClick={onRetry} className="font-semibold underline">Retry</button>}
+      {onRetry && <button type="button" onClick={onRetry} className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">Try again</button>}
     </p>
   )
 }

@@ -258,9 +258,9 @@ function BackLink() {
 
 function FeatureRow({ title, status, on, detail, onEdit, href, editLabel }) {
   const action = onEdit
-    ? <button type="button" onClick={onEdit} className="shrink-0 text-sm font-semibold text-tina-ink hover:underline">{editLabel}</button>
+    ? <button type="button" onClick={onEdit} className="inline-flex min-h-12 shrink-0 items-center text-sm font-semibold text-tina-ink hover:underline">{editLabel}</button>
     : href
-      ? <a href={href} className="shrink-0 text-sm font-semibold text-tina-ink hover:underline">{editLabel}</a>
+      ? <a href={href} className="inline-flex min-h-12 shrink-0 items-center text-sm font-semibold text-tina-ink hover:underline">{editLabel}</a>
       : null
   return (
     <li className="flex items-center gap-3 px-5 py-3">

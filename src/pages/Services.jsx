@@ -58,7 +58,7 @@ export default function Services() {
       {loadError && (
         <p role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           {loadError}{' '}
-          <button type="button" className="font-semibold underline" onClick={reload}>Try again</button>
+          <button type="button" className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4" onClick={reload}>Try again</button>
         </p>
       )}
 

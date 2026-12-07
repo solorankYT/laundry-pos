@@ -75,10 +75,10 @@ export default function Customer() {
               {initials(data.name)}
             </span>
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-title text-uling sm:text-3xl">{data.name}</h1>
+              <h1 className="truncate text-title text-uling">{data.name}</h1>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                 {data.phone ? (
-                  <a href={`tel:${data.phone.replace(/[^\d+]/g, '')}`} className="inline-flex items-center gap-1.5 font-medium text-tina-ink hover:underline">
+                  <a href={`tel:${data.phone.replace(/[^\d+]/g, '')}`} className="inline-flex min-h-12 items-center gap-1.5 font-medium text-tina-ink hover:underline">
                     <Phone size={20} aria-hidden="true" />{data.phone}
                   </a>
                 ) : <span>No phone number</span>}
@@ -208,7 +208,7 @@ function Stat({ label, value, note }) {
   return (
     <div className="rounded-card border border-line bg-surface p-4">
       <dt className="text-sm font-medium text-muted">{label}</dt>
-      <dd className="num mt-1 truncate text-section text-uling sm:text-2xl">{value}</dd>
+      <dd className="num mt-1 truncate text-section text-uling">{value}</dd>
       {note && <dd className="mt-0.5 truncate text-xs text-muted">{note}</dd>}
     </div>
   )

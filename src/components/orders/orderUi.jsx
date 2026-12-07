@@ -45,7 +45,7 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
   if (size === 'sm') {
     return (
       <div className="min-w-0">
-        <p className="num text-lg font-semibold leading-tight text-uling">
+        <p className="num text-section text-uling">
           {peso(total)}
           {was && <span className="ml-1.5 text-xs font-normal">{was}</span>}
         </p>

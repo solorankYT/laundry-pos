@@ -79,7 +79,7 @@ export default function Tenants() {
                     role="tab"
                     aria-selected={filter === option.key}
                     onClick={() => setFilter(option.key)}
-                    className={`min-h-9 rounded-control px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
+                    className={`min-h-12 rounded-control px-3 text-sm font-semibold ${filter === option.key ? 'bg-surface text-tina-ink ring-1 ring-line' : 'text-muted hover:text-uling'}`}
                   >
                     {option.label} <span className="font-normal text-muted">{count}</span>
                   </button>
@@ -158,7 +158,7 @@ function PaymentCell({ tenant, onPay }) {
     <div className="flex flex-wrap items-center gap-2">
       <StatusBadge status={status} />
       {status === 'unpaid' && (
-        <button type="button" onClick={() => onPay(tenant)} className="text-sm font-semibold text-tina-ink hover:underline">
+        <button type="button" onClick={() => onPay(tenant)} className="inline-flex min-h-12 items-center text-sm font-semibold text-tina-ink hover:underline">
           Mark paid
         </button>
       )}
@@ -197,7 +197,7 @@ function TenantList({ tenants, onPay }) {
                 className="cursor-pointer align-top hover:bg-puti"
               >
                 <td className="px-4 py-3">
-                  <Link to={`/tenants/${tenant.shop_id}`} className="font-semibold text-uling hover:underline">{tenant.name}</Link>
+                  <Link to={`/tenants/${tenant.shop_id}`} className="inline-flex min-h-12 items-center font-semibold text-uling hover:underline">{tenant.name}</Link>
                   <p className="truncate text-muted">{tenant.owners || 'No owner'}{tenant.contact_phone ? ` · ${tenant.contact_phone}` : ''}</p>
                   <p className="text-xs text-muted">Last order: {sinceLabel(tenant.last_order_at)}</p>
                 </td>

@@ -72,7 +72,7 @@ export default function Login() {
             />
           </div>
           <p className="text-right text-sm">
-            <Link to="/forgot-password" className="font-medium text-uling underline decoration-line underline-offset-4 hover:decoration-uling">Forgot password?</Link>
+            <Link to="/forgot-password" className="inline-flex min-h-12 items-center font-medium text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink">Forgot password?</Link>
           </p>
           {error && <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-sm text-danger">{error}</p>}
           <button

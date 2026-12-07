@@ -67,7 +67,7 @@ export default function ForgotPassword() {
             </form>
           </>
         )}
-        <Link to="/login" className="mt-4 block text-sm font-medium text-uling underline decoration-line underline-offset-4 hover:decoration-uling">
+        <Link to="/login" className="mt-4 flex min-h-12 items-center justify-center text-sm font-medium text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink">
           Back to sign in
         </Link>
       </section>

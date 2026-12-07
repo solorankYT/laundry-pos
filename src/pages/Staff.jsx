@@ -46,7 +46,7 @@ export default function Staff() {
       {loadError ? (
         <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">
           {loadError}{' '}
-          <button type="button" onClick={reload} className="font-semibold underline">Retry</button>
+          <button type="button" onClick={reload} className="inline-flex min-h-12 items-center font-semibold underline underline-offset-4">Try again</button>
         </p>
       ) : !people ? (
         <div role="status" aria-label="Loading staff" className="space-y-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>

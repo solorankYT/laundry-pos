@@ -165,11 +165,11 @@ export default function ChangePassword() {
         </button>
       </form>
       {required ? (
-        <button type="button" onClick={handleSignOut} className="mt-4 w-full text-sm font-medium text-uling underline decoration-line underline-offset-4 hover:decoration-uling">
+        <button type="button" onClick={handleSignOut} className="mt-4 min-h-12 w-full text-sm font-medium text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink">
           Sign out
         </button>
       ) : (
-        <Link to="/" className="mt-4 block text-sm font-medium text-uling underline decoration-line underline-offset-4 hover:decoration-uling">
+        <Link to="/" className="mt-4 flex min-h-12 items-center justify-center text-sm font-medium text-tina-ink underline decoration-tina-200 underline-offset-4 hover:decoration-tina-ink">
           Cancel
         </Link>
       )}

@@ -62,7 +62,7 @@ export default function Customers() {
     <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title text-uling sm:text-3xl">Customers</h1>
+          <h1 className="text-title text-uling">Customers</h1>
           <p className="mt-1 text-sm text-muted">Regulars are filled in for you when you start a new order.</p>
         </div>
         <button type="button" onClick={() => setAdding(true)} className={`w-full sm:w-auto ${button('primary')}`}>
@@ -96,7 +96,7 @@ export default function Customers() {
               role="radio"
               aria-checked={sort === option.value}
               onClick={() => update({ sort: option.value === 'recent' ? null : option.value, page: null })}
-              className={`h-10 rounded-control px-3.5 text-sm font-semibold transition-colors ${sort === option.value ? 'bg-surface text-uling shadow-sm' : 'text-muted hover:text-uling'}`}
+              className={`h-12 rounded-control px-3.5 text-sm font-semibold transition-colors ${sort === option.value ? 'bg-surface text-tina-ink ring-1 ring-line' : 'text-muted hover:text-uling'}`}
             >
               {option.label}
             </button>

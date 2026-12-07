@@ -99,7 +99,7 @@ export default function Expenses() {
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-title text-uling sm:text-3xl">Profit &amp; expenses</h1>
+          <h1 className="text-title text-uling">Profit &amp; expenses</h1>
           <p className="mt-1 text-sm text-muted">Money collected minus what the shop spent</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
@@ -139,7 +139,7 @@ export default function Expenses() {
       ) : loaded.error ? (
         <div role="alert" className="rounded-control bg-danger-bg p-4 text-base text-danger">
           Expenses could not load. Check the internet connection, then try again.
-          <button type="button" className="ml-2 font-semibold underline" onClick={() => setReload((value) => value + 1)}>Try again</button>
+          <button type="button" className="ml-2 inline-flex min-h-12 items-center font-semibold underline underline-offset-4" onClick={() => setReload((value) => value + 1)}>Try again</button>
         </div>
       ) : (
         <ProfitView
@@ -239,9 +239,9 @@ function Verdict({ collected, spent, profit, length, days }) {
 
 function SummaryCard({ label, value, note, valueClass = 'text-uling', emphasis = false }) {
   return (
-    <section className={`rounded-card border bg-surface p-4 sm:p-5 ${emphasis ? 'border-uling ring-1 ring-uling' : 'border-line'}`}>
+    <section className={`rounded-card border bg-surface p-4 sm:p-5 ${emphasis ? 'border-line shadow-raised' : 'border-line'}`}>
       <p className="text-sm font-medium text-muted">{label}</p>
-      <p className={`num mt-1 break-words text-[32px] font-semibold leading-tight sm:text-4xl ${valueClass}`}>{value}</p>
+      <p className={`num mt-1 break-words text-title ${valueClass}`}>{value}</p>
       <p className="mt-1 text-sm leading-snug">{note}</p>
     </section>
   );
@@ -493,7 +493,7 @@ function ExpenseSheet({ expense, branches, defaultBranch, onClose, onSaved }) {
         <label className="block text-sm font-medium text-uling">
           Amount
           <span className="mt-1.5 flex h-14 items-center rounded-control border border-line bg-surface focus-within:border-tina-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tina-ink">
-            <span className="pl-3.5 text-lg text-muted" aria-hidden="true">₱</span>
+            <span className="pl-3.5 text-base text-muted" aria-hidden="true">₱</span>
             <input
               aria-label="Amount"
               inputMode="decimal"
