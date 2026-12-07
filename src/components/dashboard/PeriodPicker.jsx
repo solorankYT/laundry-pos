@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { button } from '../orders/buttons';
 
 import {
   DASHBOARD_PRESETS,
@@ -168,7 +169,7 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
           <div className="sticky top-0 z-10 bg-surface px-5 pb-2 pt-3">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-uling">Choose dates</h2>
+              <h2 className="text-section text-uling">Choose dates</h2>
               <button type="button" onClick={onClose} aria-label="Close" className="grid h-12 w-12 place-items-center rounded-control text-muted hover:bg-puti">
                 <X size={20} aria-hidden="true" />
               </button>
@@ -193,8 +194,8 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
                   aria-pressed={active}
                   onClick={() => pickPreset(key)}
                   className={wide
-                    ? `flex min-h-12 items-center rounded-control px-3 text-left text-sm font-medium ${active ? 'bg-uling text-white' : 'text-uling hover:bg-surface hover:text-uling'}`
-                    : `min-h-12 shrink-0 rounded-full border px-4 text-sm font-semibold ${active ? 'border-uling bg-uling text-white' : 'border-line text-uling'}`}
+                    ? `flex min-h-12 items-center rounded-control px-3 text-left text-sm font-medium ${active ? 'bg-banlaw font-semibold text-uling' : 'text-uling hover:bg-surface'}`
+                    : `min-h-12 shrink-0 rounded-full border px-4 text-sm font-semibold ${active ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling'}`}
                 >
                   {label}
                 </button>
@@ -266,7 +267,7 @@ function PickerPanel({ days, wide, branchId, onApply, onClose }) {
             <button
               type="button"
               onClick={() => onApply(anchor ? { start: anchor, end: anchor } : draft)}
-              className={`min-h-12 rounded-control bg-uling px-5 text-sm font-semibold text-white hover:bg-uling ${wide ? '' : 'min-w-32'}`}
+              className={`${button('primary')} ${wide ? '' : 'min-w-32'}`}
             >
               Show {anchor ? 'this day' : length === 1 ? 'this day' : `${length} days`}
             </button>
@@ -341,7 +342,7 @@ function DayCell({ dayKey, today, range, amount = 0, loading, max, wide, onPick,
         aria-label={`${longDay.format(dayKeyMidnightUtc(dayKey))}${loading || future ? '' : `, ${formatPesoShort(amount)} collected`}`}
         className={`relative mx-auto flex ${size} flex-col items-center justify-center rounded-full text-sm transition-colors ${
           edge
-            ? 'bg-uling font-semibold text-white'
+            ? 'bg-tina font-semibold text-white'
             : future
               ? 'cursor-default text-muted'
               : inRange

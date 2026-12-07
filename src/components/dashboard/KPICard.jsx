@@ -25,11 +25,11 @@ export default function KPICard({ label, value, sublines = [], trendPct, highlig
     <Wrapper
       onClick={onClick}
       className={`text-left bg-surface border border-line ${accent ? `border-l-4 ${accent}` : ''} rounded-lg px-4 py-3.5 ${
-        onClick ? 'hover:border-line cursor-pointer transition-colors' : ''
+        onClick ? 'hover:border-muted cursor-pointer transition-colors' : ''
       }`}
     >
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="text-2xl font-semibold text-uling mt-1 tabular-nums">{value}</p>
+      <p className="text-title text-uling mt-1 tabular-nums">{value}</p>
 
       {typeof trendPct === 'number' && (
         <p className={`mt-1 text-xs font-medium flex items-center gap-1 ${trendPct >= 0 ? 'text-success' : 'text-danger'}`}>

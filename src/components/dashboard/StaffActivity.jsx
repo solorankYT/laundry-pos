@@ -4,7 +4,7 @@ import { formatPesoShort } from '../../lib/dateRanges';
 export default function StaffActivity({ rows }) {
   return (
     <section aria-labelledby="staff-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
-      <h2 id="staff-heading" className="text-lg font-semibold text-uling">Staff at the counter</h2>
+      <h2 id="staff-heading" className="text-section text-uling">Staff at the counter</h2>
       <p className="mt-0.5 text-sm text-muted">Orders each person took and money they recorded</p>
 
       {rows.length === 0 ? (

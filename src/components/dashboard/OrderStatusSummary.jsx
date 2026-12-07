@@ -56,7 +56,7 @@ export default function OrderStatusSummary({
                 p-4
                 text-left
                 transition-colors
-                hover:border-line
+                hover:border-muted
                 active:bg-puti
               "
             >
@@ -71,7 +71,7 @@ export default function OrderStatusSummary({
               </div>
 
               <p
-                className={`mt-2 text-2xl font-semibold tabular-nums ${status.text}`}
+                className={`mt-2 text-title tabular-nums ${status.text}`}
               >
                 {count}
               </p>

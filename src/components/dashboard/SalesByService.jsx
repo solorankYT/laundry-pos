@@ -5,7 +5,7 @@ export default function SalesByService({ rows, discounts }) {
 
   return (
     <section aria-labelledby="by-service-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
-      <h2 id="by-service-heading" className="text-lg font-semibold text-uling">What customers paid for</h2>
+      <h2 id="by-service-heading" className="text-section text-uling">What customers paid for</h2>
       <p className="mt-0.5 text-sm text-muted">Share of order value in this period</p>
 
       {total === 0 ? (

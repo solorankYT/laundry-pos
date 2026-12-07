@@ -37,7 +37,7 @@ export default function RecentActivity({ events, branchNames }) {
 
   return (
     <section aria-labelledby="activity-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
-      <h2 id="activity-heading" className="text-lg font-semibold text-uling">What happened recently</h2>
+      <h2 id="activity-heading" className="text-section text-uling">What happened recently</h2>
 
       {events === null ? (
         <p className="py-8 text-sm text-muted">Loading…</p>

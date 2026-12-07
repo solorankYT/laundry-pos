@@ -3,7 +3,7 @@ import { formatPesoShort } from '../../lib/dateRanges';
 export default function BranchTable({ rows }) {
   return (
     <section aria-labelledby="branches-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
-      <h2 id="branches-heading" className="text-lg font-semibold text-uling">Branches side by side</h2>
+      <h2 id="branches-heading" className="text-section text-uling">Branches side by side</h2>
 
       <table className="mt-3 w-full text-left text-sm">
         <thead className="text-sm text-muted">

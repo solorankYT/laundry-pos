@@ -8,7 +8,7 @@ export default function TopCustomers({ customers }) {
   return (
     <section aria-labelledby="customers-heading" className="rounded-card border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="customers-heading" className="text-lg font-semibold text-uling">Best customers</h2>
+        <h2 id="customers-heading" className="text-section text-uling">Best customers</h2>
         {total > 0 && (
           <p className="text-sm text-muted">
             <span className="num font-semibold text-uling">{total}</span> {total === 1 ? 'customer' : 'customers'}
