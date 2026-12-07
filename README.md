@@ -156,6 +156,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/app_admin.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/staff_names.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/expenses.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customers.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sales_target.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.
