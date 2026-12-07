@@ -244,7 +244,7 @@ export default function Orders() {
     if (error) {
       setActionError('The order was saved, but its details could not be loaded. Use the order list to reopen it.')
     } else {
-      setSaved({ message: wasEditing ? 'Changes saved' : 'Order saved', detail: `#${orderCode(data)}` })
+      setSaved({ message: wasEditing ? 'Changes saved' : 'Order saved', detail: `#${orderCode(data)}`, fill: !wasEditing })
       openOrder(data)
     }
   }
@@ -546,7 +546,7 @@ export default function Orders() {
           />
         )}
 
-        <Toast message={saved?.message} detail={saved?.detail} onDone={clearSaved} />
+        <Toast message={saved?.message} detail={saved?.detail} fill={saved?.fill} onDone={clearSaved} />
       </main>
     </div>
   )

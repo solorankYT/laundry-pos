@@ -142,6 +142,7 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+  .water-fill { animation-delay: 0ms !important; }
 }
 
 /* Prices, totals, kilos and counts: tabular figures so columns line up. */
@@ -172,3 +173,18 @@ body {
   to { opacity: 1; transform: none; }
 }
 .toast-in, .sheet-in { animation: rise-in 200ms var(--ease-out) both; }
+
+/* The water fill (WaterMark): the water is clipped from the top down to its level.
+   water-level eases to a new level; water-fill rises from empty once, just after
+   the toast or card has risen in. */
+.water-level {
+  clip-path: inset(var(--water-top, 0%) 0 0 0);
+  transition: clip-path 250ms var(--ease-out);
+}
+.water-fill {
+  clip-path: inset(var(--water-top, 0%) 0 0 0);
+  animation: water-rise 250ms var(--ease-out) 150ms both;
+}
+@keyframes water-rise {
+  from { clip-path: inset(100% 0 0 0); }
+}
