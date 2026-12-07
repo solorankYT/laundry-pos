@@ -5,6 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import OrderRow from '../components/orders/OrderRow'
 import OrderCard from '../components/orders/OrderCard'
 import OrderDrawer from '../components/orders/OrderDrawer'
+import { autoPrintStub, printClaimStub } from '../components/orders/claimStub'
 import NewOrderForm from '../components/orders/NewOrderForm'
 import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, orderCode, searchPattern } from '../components/orders/orderData'
 import Toast from '../components/ui/Toast'
@@ -246,6 +247,11 @@ export default function Orders() {
     } else {
       setSaved({ message: wasEditing ? 'Changes saved' : 'Order saved', detail: `#${orderCode(data)}`, fill: !wasEditing })
       openOrder(data)
+      // The claim stub goes to the customer when the order is made, not when it is ready.
+      if (!wasEditing && autoPrintStub()) {
+        const printError = await printClaimStub(data)
+        if (printError) setActionError(printError)
+      }
     }
   }
 
