@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
+import { Logo, Splash } from '../components/brand/Logo'
 import { Link, useNavigate } from 'react-router-dom'
 
 export default function Login() {
@@ -33,20 +34,17 @@ export default function Login() {
   }
 
   if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted text-sm">Checking your session…</p>
-      </div>
-    )
+    return <Splash label="Checking your session" />
   }
 
   return (
     <div className="min-h-dvh flex items-center justify-center bg-puti p-4">
       <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 sm:p-8">
-        <h1 className="mb-1 text-2xl font-semibold text-uling">
-          {import.meta.env.VITE_SHOP_NAME?.trim() || 'Laundry POS'}
-        </h1>
-        <p className="mb-6 text-sm text-muted">Staff sign-in</p>
+        <Logo height={32} className="mb-6" />
+        <h1 className="text-title text-uling">Staff sign-in</h1>
+        <p className="mb-6 mt-1 text-sm text-muted">
+          {import.meta.env.VITE_SHOP_NAME?.trim() || 'Sign in with the account your shop owner gave you.'}
+        </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="staff-email" className="block text-sm font-medium text-uling">Email</label>

@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { Banknote, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
+import { Logo, Mark } from '../brand/Logo'
 import UpdateBanner from './UpdateBanner'
 
 function subscribeToConnection(onChange) {
@@ -128,7 +129,7 @@ export default function AppLayout() {
     if (item.staff) return Boolean(role)
     return true
   })
-  const title = shop?.name || (isAppAdmin ? 'App admin' : 'Laundry POS')
+  const title = shop?.name || (isAppAdmin ? 'App admin' : 'Labada')
   // The sidebar groups pages under short headings so each is easy to find.
   const sections = ['Overview', 'Counter', 'Shop setup', 'App admin']
     .map(name => ({ name, items: visibleNavItems.filter(item => item.section === name) }))
@@ -146,12 +147,10 @@ export default function AppLayout() {
       {/* SIDEBAR */}
       <aside className="hidden md:flex flex-col shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
 
-        <div className="mb-4 flex h-10 items-center justify-center gap-2.5 px-1.5 lg:justify-start">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-uling text-sm font-semibold text-puti" aria-hidden="true">
-            {(title.trim()[0] || 'L').toUpperCase()}
-          </span>
-
-          <span className="hidden lg:block truncate text-sm font-semibold text-uling">
+        <div className="mb-4 flex min-h-10 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
+          <Mark size={32} className="text-tina-ink lg:hidden" title="Labada" />
+          <Logo height={28} className="hidden lg:block" />
+          <span className="hidden max-w-full truncate text-xs font-medium text-muted lg:block">
             {title}
           </span>
         </div>

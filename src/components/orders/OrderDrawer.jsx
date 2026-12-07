@@ -169,7 +169,7 @@ export default function OrderDrawer({
     const { document } = popup
     document.title = `Claim stub #${code}`
     const lines = [
-      shop?.name || 'Laundry POS',
+      shop?.name || 'Labada',
       `Pickup claim #${code}`,
       order.customer_name,
       ...(order.pickup_at ? [`Pickup: ${formatPickup(order.pickup_at)}`] : []),

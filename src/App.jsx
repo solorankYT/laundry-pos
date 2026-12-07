@@ -18,6 +18,7 @@ import Customer from './pages/Customer'
 import Tenants from './pages/admin/Tenants'
 import Tenant from './pages/admin/Tenant'
 import Plans from './pages/admin/Plans'
+import { Splash } from './components/brand/Logo'
 
 function ProtectedRoute({ children }) {
   const { user, role, isAppAdmin, loading, error, passwordChangeRequired, retryAccess, signOut } = useAuth()
@@ -25,7 +26,7 @@ function ProtectedRoute({ children }) {
   const [signingOut, setSigningOut] = useState(false)
 
   if (loading) {
-    return <div className="grid min-h-screen place-items-center" role="status">Checking staff access…</div>
+    return <Splash label="Checking staff access" />
   }
 
   if (!user) return <Navigate to="/login" replace />

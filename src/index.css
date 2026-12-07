@@ -3,6 +3,14 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter/opsz.css";
 
+/* dark: matches the theme chosen in Settings, or the device in Auto. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *) { @slot; }
+  }
+}
+
 /*
   Labada design tokens (brand/tokens/tailwind-v4.css, adapted for the counter app).
   Tina is for actions only. Green, red and amber are for status only, always with a label.
