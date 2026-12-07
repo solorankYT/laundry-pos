@@ -18,8 +18,10 @@ import {
   Shirt,
   WashingMachine,
   Wind,
+  Printer,
 } from 'lucide-react'
 import { BUTTON, button } from './buttons'
+import { autoPrintStub, setAutoPrintStub } from './claimStub'
 import Notice from '../ui/Notice'
 import Skeleton from '../ui/Skeleton'
 
@@ -83,6 +85,8 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   // only one branch, or when editing: the database then picks the branch itself.
   const [branchChoices, setBranchChoices] = useState([])
   const [branchId, setBranchId] = useState('')
+  // Each device remembers whether it prints the claim stub as soon as an order is created.
+  const [printStub, setPrintStub] = useState(autoPrintStub)
   const [catalogState, setCatalogState] = useState('loading')
   const [catalogVersion, setCatalogVersion] = useState(0)
   const [selectedServices, setSelectedServices] = useState(() => orderLines(order?.order_items, 'service'))
@@ -971,6 +975,23 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           <Notice className="mb-3">
             {errors.submit || errors.weight || errors.custom}
           </Notice>
+        )}
+
+        {!isEditing && (
+          <label className="mb-2 flex min-h-10 w-fit cursor-pointer items-center gap-2.5 text-sm text-uling">
+            <input
+              type="checkbox"
+              checked={printStub}
+              onChange={event => {
+                setPrintStub(event.target.checked)
+                setAutoPrintStub(event.target.checked)
+              }}
+              className="h-5 w-5 accent-tina-ink"
+            />
+            <Printer size={16} aria-hidden="true" className="text-muted" />
+            Print claim stub after creating
+            <span className="sr-only">(remembered on this device)</span>
+          </label>
         )}
 
         <div className="flex items-center gap-4">

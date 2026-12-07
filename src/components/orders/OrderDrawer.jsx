@@ -9,9 +9,9 @@ import {
 } from './orderUi'
 import { button } from './buttons'
 import Notice from '../ui/Notice'
-import { useAuth } from '../../hooks/useAuth'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
 import { formatKg } from './pricing'
+import { printClaimStub } from './claimStub'
 import SmsStatus from './SmsStatus'
 import OrderHistory from './OrderHistory'
 import { staffName, useStaffNames } from '../../lib/staffNames'
@@ -26,7 +26,6 @@ export default function OrderDrawer({
   startPayment,
   actionError,
 }) {
-  const { shop } = useAuth()
   const [visible, setVisible] = useState(false)
   const [panel, setPanel] = useState(startPayment ? 'payment' : null)
   const [panelError, setPanelError] = useState('')
@@ -79,7 +78,6 @@ export default function OrderDrawer({
             ? `Weighed ${formatKg(item.weight_kg)}, charged ${formatKg(charged)} minimum at ${peso(item.price)}/kg`
             : `${formatKg(charged)} × ${peso(item.price)}/kg`)
           : `${charged} × ${peso(item.price)}`,
-        stub: perKg ? formatKg(charged) : `×${charged}`,
       }
     }),
     ...(order.order_addons ?? []).map(addon => ({
@@ -89,7 +87,6 @@ export default function OrderDrawer({
       unit: Number(addon.unit_price),
       subtotal: Number(addon.total),
       detail: `${addon.quantity} × ${peso(addon.unit_price)}`,
-      stub: `×${addon.quantity}`,
     })),
   ]
 
@@ -159,36 +156,10 @@ export default function OrderDrawer({
     }
   }
 
-  function printClaimStub() {
-    const popup = window.open('', '_blank', 'popup,width=420,height=580')
-    if (!popup) {
-      setPanelError('The browser blocked printing. Allow pop-ups and try again.')
-      return
-    }
-
-    popup.opener = null
-    const { document } = popup
-    document.title = `Claim stub #${code}`
-    const lines = [
-      shop?.name || 'Labada',
-      `Pickup claim #${code}`,
-      order.customer_name,
-      ...(order.pickup_at ? [`Pickup: ${formatPickup(order.pickup_at)}`] : []),
-      ...items.map(item => `${item.name} ${item.stub} · ${peso(item.subtotal)}`),
-      ...(discounted ? [`Regular price: ${peso(regularPrice)}`, `Discount (${order.discount_reason}): -${peso(regularPrice - Number(order.total))}`] : []),
-      `Order total: ${isFree ? 'Free' : peso(order.total)}`,
-      `Balance due: ${peso(isPaid ? 0 : order.total)}`,
-    ]
-    for (const [index, line] of lines.entries()) {
-      const element = document.createElement(index === 0 ? 'h1' : 'p')
-      element.textContent = line
-      document.body.append(element)
-    }
-    // The brand font stack from the tokens; the pop-up uses the first font the device has.
-    document.body.style.fontFamily = getComputedStyle(window.document.documentElement).getPropertyValue('--font-sans')
-    document.body.style.maxWidth = '420px'
-    popup.focus()
-    popup.print()
+  async function printStub() {
+    setPanelError('')
+    const error = await printClaimStub(order)
+    if (error) setPanelError(error)
   }
 
   return (
@@ -451,8 +422,9 @@ export default function OrderDrawer({
               {releaseBlocked && <p className="text-center text-xs text-muted">Release after payment.</p>}
 
               <div className="flex gap-1 pt-1">
-                {order.status !== 'cancelled' && (
-                  <button type="button" onClick={printClaimStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                {/* The stub goes out when the order is made; once released it has been handed back. */}
+                {!completed && (
+                  <button type="button" onClick={printStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
                     <Printer size={20} aria-hidden="true" />
                     Print claim stub
                   </button>
