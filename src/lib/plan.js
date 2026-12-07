@@ -1,7 +1,18 @@
 // Premium features: shops on a plan without Premium (or whose free trial has ended) see an
 // upgrade message instead of these pages. The database checks the same thing
-// (laundry_private.has_premium). Add a page here to make it Premium.
+// (laundry_private.has_feature). A free trial includes Expenses but not SMS.
+// Add a page here, and to has_feature, to make it Premium.
 export const PREMIUM_FEATURES = [
-  { path: '/sms', name: 'SMS', detail: 'Text customers automatically when their laundry is ready.' },
-  { path: '/expenses', name: 'Expenses', detail: 'Track rent, salaries and bills, and see your profit.' },
+  { key: 'sms', path: '/sms', name: 'SMS', detail: 'Text customers automatically when their laundry is ready.' },
+  { key: 'expenses', path: '/expenses', name: 'Expenses', detail: 'Track rent, salaries and bills, and see your profit.' },
 ]
+
+// Whether a shop's plan (from shop_plan()) includes a Premium feature, by key or page path.
+// Unknown plan: yes, and the database decides.
+export function planHasFeature(plan, feature) {
+  const key = PREMIUM_FEATURES.find(item => item.key === feature || item.path === feature)?.key
+  if (!key) return true
+  if (!plan) return true
+  if (plan.features) return plan.features[key] !== false
+  return plan.premium !== false
+}

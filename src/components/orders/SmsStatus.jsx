@@ -15,7 +15,7 @@ function localNumber(phone) {
 
 // The "ready for pickup" text for an order: what happened to it, and a way to send it again.
 export default function SmsStatus({ order }) {
-  const { hasPremium } = useAuth()
+  const { hasFeature } = useAuth()
   const [message, setMessage] = useState(undefined) // undefined: loading, null: no text
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -63,7 +63,7 @@ export default function SmsStatus({ order }) {
   }
 
   // Texts are a Premium feature: shops without it see nothing about them on orders.
-  if (!hasPremium || message === undefined || (message === null && order.status !== 'done')) return null
+  if (!hasFeature('sms') || message === undefined || (message === null && order.status !== 'done')) return null
 
   const testMode = message?.provider_message_id?.startsWith('test-')
   let text

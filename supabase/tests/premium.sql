@@ -1,7 +1,7 @@
 -- Run with psql as the database owner on a disposable database after all migrations.
 -- Checks the free trial and Premium features: a shop on a plan without Premium cannot turn on
--- texts or save expenses, a trial gives Premium until its last day, and a shop with no plan
--- keeps every feature. Rolls back its fixture rows.
+-- texts or save expenses, a trial gives Expenses (not texts) until its last day, and a shop with
+-- no plan keeps every feature. Rolls back its fixture rows.
 begin;
 
 insert into auth.users (id, email) values
@@ -23,7 +23,8 @@ declare
   trial laundry_private.plans%rowtype;
 begin
   select * into trial from laundry_private.plans where name = 'Free trial';
-  if trial.id is null or not trial.premium or trial.trial_days <> 14 or trial.monthly_price <> 0 then
+  if trial.id is null or trial.premium or trial.trial_days <> 14 or trial.monthly_price <> 0
+      or trial.sms_monthly_limit <> 0 then
     raise exception 'the Free trial plan is missing or wrong: %', trial;
   end if;
   if (select premium from laundry_private.plans where id = basic)
@@ -95,7 +96,7 @@ begin
   end if;
 end $$;
 
--- A free trial: Premium for 14 days counting today. Saving it again does not restart it.
+-- A free trial: Expenses (not texts) for 14 days counting today. Saving it again does not restart it.
 select set_config('request.jwt.claims', '{"sub":"c1000000-0000-4000-8000-0000000000c1"}', true);
 do $$
 begin
@@ -124,11 +125,16 @@ do $$
 declare
   plan jsonb := public.shop_plan();
 begin
-  if not (plan->>'premium')::boolean or not (plan->>'trial')::boolean or (plan->>'trial_days_left')::integer <> 9 then
+  if (plan->>'premium')::boolean or not (plan->>'trial')::boolean or (plan->>'trial_days_left')::integer <> 9
+      or not (plan->'features'->>'expenses')::boolean or (plan->'features'->>'sms')::boolean then
     raise exception 'shop_plan is wrong during the trial (or saving restarted it): %', plan;
   end if;
-  perform public.save_sms_settings(true, 'Laundry {claim} is ready.');
   perform public.save_expense(null, (now() at time zone 'Asia/Manila')::date, 'rent', 100, null, null);
+  begin
+    perform public.save_sms_settings(true, 'Laundry {claim} is ready.');
+    raise exception 'a trial shop turned texts on';
+  exception when insufficient_privilege then null;
+  end;
 end $$;
 
 -- The trial ended yesterday: Premium is gone, the POS is not.
@@ -140,7 +146,8 @@ do $$
 declare
   plan jsonb := public.shop_plan();
 begin
-  if (plan->>'premium')::boolean or (plan->>'trial_days_left')::integer <> 0 then
+  if (plan->>'premium')::boolean or (plan->>'trial_days_left')::integer <> 0
+      or (plan->'features'->>'expenses')::boolean then
     raise exception 'shop_plan is wrong after the trial: %', plan;
   end if;
   begin

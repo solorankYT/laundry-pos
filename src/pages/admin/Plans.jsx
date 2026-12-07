@@ -124,7 +124,7 @@ function EditPlan({ plan, onClose, onSaved }) {
           checked={trial}
           onChange={setTrial}
           title="Free trial"
-          hint={trial ? 'Starts the day you put a shop on this plan. When it ends the shop keeps the POS but loses Premium until you change its plan.' : 'A regular plan that does not end.'}
+          hint={trial ? 'Starts the day you put a shop on this plan and includes Expenses even without Premium (texts need Premium). When it ends the shop keeps the POS but loses Expenses until you change its plan.' : 'A regular plan that does not end.'}
         />
         {trial && (
           <label className="block text-sm font-medium text-uling">

@@ -17,15 +17,18 @@ function contactHref(value) {
 
 // Wraps a Premium page: shows it, or the upgrade message.
 export function PremiumGate({ feature, children }) {
-  const { hasPremium } = useAuth()
-  return hasPremium ? children : <Upgrade feature={feature} />
+  const { hasFeature } = useAuth()
+  return hasFeature(feature) ? children : <Upgrade feature={feature} />
 }
 
 export function Upgrade({ feature }) {
-  const { plan, role, hasPremium } = useAuth()
+  const { plan, role, hasFeature } = useAuth()
   const info = PREMIUM_FEATURES.find(item => item.path === feature)
   const trialEnded = plan?.trial && plan.trial_days_left === 0
-  const onTrial = plan?.trial && hasPremium
+  const onTrial = plan?.trial && !trialEnded
+  const hasAll = PREMIUM_FEATURES.every(item => hasFeature(item.key))
+  const included = PREMIUM_FEATURES.filter(item => hasFeature(item.key)).map(item => item.name)
+  const daysLeft = onTrial ? `${plan.trial_days_left} day${plan.trial_days_left === 1 ? '' : 's'} left` : ''
   const choices = plan?.upgrade_plans ?? []
   const href = CONTACT ? contactHref(CONTACT) : null
 
@@ -37,13 +40,15 @@ export function Upgrade({ feature }) {
         </span>
         <h1 className="mt-3 text-title text-uling">{info ? `${info.name} is a Premium feature` : 'Upgrade your plan'}</h1>
         <p className="mt-2 text-base text-muted">
-          {onTrial
-            ? `You are on a free trial with every feature, ${plan.trial_days_left} day${plan.trial_days_left === 1 ? '' : 's'} left. Upgrade before it ends to keep them.`
-            : trialEnded
-              ? 'Your free trial has ended. Upgrade to keep using the Premium features.'
-              : hasPremium
-                ? 'Your plan already includes every Premium feature.'
-                : `Your ${plan?.plan_name ? `${plan.plan_name} plan` : 'plan'} does not include ${info ? 'it' : 'the Premium features'}. Upgrade to use ${info ? 'it' : 'them'}.`}
+          {onTrial && info
+            ? `Your free trial does not include ${info.name}. Upgrade to a Premium plan to use it.`
+            : onTrial
+              ? `You are on a free trial, ${daysLeft}${included.length ? `, with ${included.join(' and ')}` : ''}. Upgrade to a Premium plan to get every feature and keep them after the trial.`
+              : trialEnded
+                ? 'Your free trial has ended. Upgrade to keep using the Premium features.'
+                : hasAll
+                  ? 'Your plan already includes every Premium feature.'
+                  : `Your ${plan?.plan_name ? `${plan.plan_name} plan` : 'plan'} does not include ${info ? 'it' : 'the Premium features'}. Upgrade to use ${info ? 'it' : 'them'}.`}
         </p>
         {info && <p className="mt-1 text-sm text-muted">{info.detail}</p>}
       </section>
@@ -118,8 +123,8 @@ export function TrialBanner() {
       <span className="inline-flex items-center gap-1.5 font-medium">
         <Clock size={16} aria-hidden="true" />
         {ended
-          ? 'Your free trial has ended. SMS and Expenses are locked until you upgrade.'
-          : `Free trial · ${left} day${left === 1 ? '' : 's'} left`}
+          ? 'Your free trial has ended. Expenses is locked until you upgrade.'
+          : `Free trial · ${left} day${left === 1 ? '' : 's'} left · Upgrade to send texts`}
       </span>
       <Link to="/upgrade" className="font-semibold underline underline-offset-2">
         {ended ? 'Upgrade now' : 'See plans'}

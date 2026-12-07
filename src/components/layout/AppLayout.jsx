@@ -23,7 +23,7 @@ const isOnline = () => navigator.onLine
 
 export default function AppLayout() {
   const online = useSyncExternalStore(subscribeToConnection, isOnline)
-  const { user, role, shop, isAppAdmin, hasPremium, signOut } = useAuth()
+  const { user, role, shop, isAppAdmin, hasFeature, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
 
@@ -134,7 +134,7 @@ export default function AppLayout() {
   }).map(item => ({
     ...item,
     // Premium pages stay in the menu with a lock; opening one shows how to upgrade.
-    locked: !hasPremium && PREMIUM_FEATURES.some(feature => feature.path === item.path),
+    locked: PREMIUM_FEATURES.some(feature => feature.path === item.path) && !hasFeature(item.path),
   }))
   const title = shop?.name || (isAppAdmin ? 'App admin' : 'Labada')
   // The sidebar groups pages under short headings so each is easy to find.

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { AuthContext } from './useAuth'
+import { planHasFeature } from '../lib/plan'
 
 export default function AuthProvider({ children }) {
   const [staff, setStaff] = useState({
@@ -100,8 +101,8 @@ export default function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={{
       ...staff,
-      // Premium features (SMS, Expenses). Unknown plan: show them, and the database decides.
-      hasPremium: staff.plan?.premium !== false,
+      // Premium features: hasFeature('sms'), hasFeature('/expenses'). A free trial has Expenses only.
+      hasFeature: (feature) => planHasFeature(staff.plan, feature),
       // A reset link or a temporary password: the user must set a new password first.
       passwordChangeRequired: recovering || staff.mustChangePassword,
       recovering,

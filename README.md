@@ -20,12 +20,12 @@ As the person who runs this app for every shop, you get your own pages in the ap
 
 ### Free trial and Premium
 
-`supabase/migrations/20261218000000_free_trial_premium.sql` adds a **Free trial** plan (₱0, 14 days, every feature, 50 texts) and marks Standard and Pro as Premium; Basic is not.
+`supabase/migrations/20261218000000_free_trial_premium.sql` adds a **Free trial** plan and marks Standard and Pro as Premium; Basic is not. `20261219000000_trial_expenses_only.sql` makes the trial ₱0 for 14 days with **Expenses but no SMS** (texts cost money, so they need a paid Premium plan). Run both.
 
 - A shop on a plan without Premium still sees **SMS** and **Expenses** in its menu, with a lock. Opening them shows what Premium includes, your Premium plans and prices, and how to reach you to upgrade. Set `VITE_UPGRADE_CONTACT` (a phone number, email or link) so owners can tap to contact you. Ready texts are not sent and expenses cannot be saved, even through the API.
-- The trial starts the day you put a shop on the trial plan. The owner sees a banner with the days left. When it ends, the shop keeps the POS but SMS and Expenses lock until you move it to another plan on its page (**Change plan**). The Tenants list shows each trial's days left or "Trial ended".
+- The trial starts the day you put a shop on the trial plan. The owner sees a banner with the days left. SMS is locked during the trial. When it ends, the shop keeps the POS but Expenses locks too until you move it to another plan on its page (**Change plan**). The Tenants list shows each trial's days left or "Trial ended".
 - A shop with no plan (custom price) keeps every feature, so shops set up before plans lose nothing.
-- To make another page Premium, add it to `src/lib/plan.js` and check `laundry_private.has_premium(shop_id)` in its database functions.
+- To make another page Premium, add it to `src/lib/plan.js` and to `laundry_private.has_feature`, and check `laundry_private.has_feature(shop_id, '<key>')` in its database functions.
 - **Add tenant** creates the shop, its first branch and the owner's login in one step, and shows the owner's temporary password once.
 
 One-time setup:
