@@ -10,7 +10,7 @@ import { peso, planFeatures } from '../../lib/admin'
 import Skeleton from '../../components/ui/Skeleton'
 
 // The plans you offer shops: a monthly price, how many texts it includes (0 locks SMS), whether
-// it includes Expenses, whether it is a free trial, and the one plan highlighted for shops.
+// it includes Expenses, how many staff, whether it is a free trial, and the one plan highlighted.
 export default function Plans() {
   const { data: plans, error, reload } = useRpc('admin_plans')
   const [editing, setEditing] = useState(null) // a plan, or 'new'
@@ -68,6 +68,7 @@ function EditPlan({ plan, onClose, onSaved }) {
   const [active, setActive] = useState(plan?.active ?? true)
   const [expenses, setExpenses] = useState(plan?.expenses ?? false)
   const [featured, setFeatured] = useState(plan?.featured ?? false)
+  const [staff, setStaff] = useState(plan?.staff_limit == null ? '' : String(plan.staff_limit))
   const [trial, setTrial] = useState(Boolean(plan?.trial_days))
   const [trialDays, setTrialDays] = useState(plan?.trial_days ? String(plan.trial_days) : '14')
   const [busy, setBusy] = useState(false)
@@ -80,6 +81,8 @@ function EditPlan({ plan, onClose, onSaved }) {
     if (!name.trim()) return setError('Enter the plan name.')
     if (price === '' || !Number.isFinite(amount) || amount < 0) return setError('Enter the monthly price.')
     if (!Number.isInteger(limit) || limit < 0 || limit > 100000) return setError('Enter texts per month from 0 to 100,000.')
+    const staffLimit = staff.trim() === '' ? null : Number(staff)
+    if (staffLimit !== null && (!Number.isInteger(staffLimit) || staffLimit < 0 || staffLimit > 1000)) return setError('Enter a staff limit from 0 to 1,000, or leave it empty for no limit.')
     const days = Number(trialDays)
     if (trial && (!Number.isInteger(days) || days < 1 || days > 365)) return setError('Enter a trial length from 1 to 365 days.')
     setBusy(true)
@@ -87,7 +90,7 @@ function EditPlan({ plan, onClose, onSaved }) {
     const { error: failure } = await supabase.rpc('admin_save_plan', {
       p_id: plan?.id ?? null, p_name: name.trim(), p_monthly_price: amount, p_sms_monthly_limit: limit,
       p_description: description, p_active: active, p_expenses: expenses, p_trial_days: trial ? days : null,
-      p_featured: featured && !trial,
+      p_featured: featured && !trial, p_staff_limit: staffLimit,
     })
     setBusy(false)
     if (failure) return setError(saveError(failure))
@@ -112,6 +115,11 @@ function EditPlan({ plan, onClose, onSaved }) {
             <input type="number" inputMode="numeric" min="0" step="1" value={texts} onChange={e => setTexts(e.target.value)} className={INPUT} />
           </label>
         </div>
+        <label className="block text-sm font-medium text-uling">
+          Staff besides the owner <span className="font-normal text-muted">(empty for no limit)</span>
+          <input type="number" inputMode="numeric" min="0" max="1000" step="1" value={staff} onChange={e => setStaff(e.target.value)} placeholder="No limit" className={INPUT} />
+          <span className="mt-1 block text-sm font-normal text-muted">Extra owners count as staff. Shops already over the limit keep everyone but cannot add more.</span>
+        </label>
         <label className="block text-sm font-medium text-uling">
           What’s included <span className="font-normal text-muted">(optional)</span>
           <input value={description} onChange={e => setDescription(e.target.value)} maxLength={300} placeholder="POS for one branch with ready-for-pickup texts" className={INPUT} />

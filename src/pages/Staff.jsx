@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronRight, UserPlus } from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
 import { supabase } from '../lib/supabase'
 import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
@@ -29,6 +31,12 @@ export default function Staff() {
   }, [version])
 
   const close = useCallback(() => setEditing(null), [])
+  // The plan allows one owner plus staff_limit more people (null: no limit). Extra owners count as staff.
+  const { plan } = useAuth()
+  const limit = plan?.staff_limit ?? null
+  const used = people ? Math.max(people.filter(person => person.active).length - 1, 0) : 0
+  const full = limit !== null && people !== null && used >= limit
+  const planLabel = plan?.plan_name ? `${plan.plan_name} plan` : 'plan'
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
@@ -37,11 +45,21 @@ export default function Staff() {
           <h1 className="text-title text-uling">Staff</h1>
           <p className="mt-1 text-base text-muted">Everyone who can sign in to your shop.</p>
         </div>
-        <button type="button" onClick={() => setEditing('new')} className={button('primary')}>
+        <button type="button" onClick={() => setEditing('new')} disabled={full} className={button('primary')}>
           <UserPlus size={20} aria-hidden="true" />
           Add staff
         </button>
       </header>
+
+      {limit !== null && people && (
+        <p role="status" className={`rounded-control px-4 py-3 text-sm ${full ? 'bg-warning-bg text-warning' : 'bg-tina-50 text-uling'}`}>
+          {full
+            ? `Your ${planLabel} allows the owner and up to ${limit} staff, and they are all used. `
+            : `${used} of ${limit} staff places used on your ${planLabel}. `}
+          <Link to="/upgrade" className="font-semibold underline underline-offset-2">{full ? 'Upgrade for more staff' : 'See plans'}</Link>
+          {full && <span className="text-muted"> or turn off someone’s access.</span>}
+        </p>
+      )}
 
       {loadError ? (
         <p role="alert" className="rounded-control bg-danger-bg px-4 py-3 text-sm text-danger">

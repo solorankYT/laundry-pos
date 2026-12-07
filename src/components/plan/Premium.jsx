@@ -93,6 +93,7 @@ function PlanCard({ choice }) {
   const perks = [
     { label: choice.sms_monthly_limit > 0 ? `${choice.sms_monthly_limit.toLocaleString()} texts a month` : 'No texts', on: choice.sms_monthly_limit > 0 },
     { label: 'Expenses and profit', on: Boolean(choice.expenses) },
+    { label: choice.staff_limit == null ? 'Unlimited staff' : `Owner + ${choice.staff_limit} staff`, on: true },
   ]
   return (
     <li className={`relative flex flex-col rounded-card border p-4 ${featured ? 'border-tina-ink bg-tina-50 py-5 shadow-raised ring-2 ring-tina-ink' : 'border-line bg-surface'}`}>
