@@ -43,6 +43,7 @@
   --text-base: 16px; --text-base--line-height: 1.5;
   --text-section: 20px; --text-section--line-height: 1.3; --text-section--letter-spacing: -0.01em; --text-section--font-weight: 600;
   --text-title: 28px;   --text-title--line-height: 1.2; --text-title--letter-spacing: -0.02em; --text-title--font-weight: 600;
+  --text-money-sm: 40px; --text-money-sm--line-height: 1.05; --text-money-sm--letter-spacing: -0.03em; --text-money-sm--font-weight: 600;
   --text-money: 48px;   --text-money--line-height: 1.05; --text-money--letter-spacing: -0.03em; --text-money--font-weight: 600;
 
   /* Corners: inputs and buttons, cards, sheets. */

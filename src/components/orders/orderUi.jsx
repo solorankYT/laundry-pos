@@ -58,7 +58,7 @@ export function MoneyLine({ total, paid, regular, size = 'md' }) {
 
   const amountClass =
     size === 'lg'
-      ? 'text-[40px] leading-[1.05] tracking-[-0.03em] font-semibold'
+      ? 'text-money-sm'
       : 'text-section'
 
   return (

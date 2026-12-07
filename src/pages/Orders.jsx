@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 
@@ -6,7 +6,8 @@ import OrderRow from '../components/orders/OrderRow'
 import OrderCard from '../components/orders/OrderCard'
 import OrderDrawer from '../components/orders/OrderDrawer'
 import NewOrderForm from '../components/orders/NewOrderForm'
-import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, searchPattern } from '../components/orders/orderData'
+import { ORDER_ROW_GRID, ORDER_SELECT, orderActionError, orderCode, searchPattern } from '../components/orders/orderData'
+import Toast from '../components/ui/Toast'
 import { button } from '../components/orders/buttons'
 import { sendQueuedTexts } from '../lib/sms'
 import { WAITING_DAYS, useOrderCounts, waitingCutoff } from '../components/orders/orderCounts'
@@ -53,6 +54,8 @@ export default function Orders() {
   const [editingOrder, setEditingOrder] = useState(null)
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [openPayment, setOpenPayment] = useState(false)
+  const [saved, setSaved] = useState(null)
+  const clearSaved = useCallback(() => setSaved(null), [])
   const paramOpensForm = searchParams.get('action') === 'new'
 
   const counts = useOrderCounts(refresh)
@@ -230,6 +233,7 @@ export default function Orders() {
   }
 
   async function handleFormCreated(orderId) {
+    const wasEditing = Boolean(editingOrder)
     closeForm()
     setActionError('')
     reloadOrders()
@@ -238,6 +242,7 @@ export default function Orders() {
     if (error) {
       setActionError('The order was saved, but its details could not be loaded. Use the order list to reopen it.')
     } else {
+      setSaved({ message: wasEditing ? 'Changes saved' : 'Order saved', detail: `#${orderCode(data)}` })
       openOrder(data)
     }
   }
@@ -547,6 +552,7 @@ export default function Orders() {
           />
         )}
 
+        <Toast message={saved?.message} detail={saved?.detail} onDone={clearSaved} />
       </main>
     </div>
   )
