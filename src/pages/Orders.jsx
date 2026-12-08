@@ -185,6 +185,19 @@ export default function Orders() {
     return ''
   }
 
+  async function deleteOrder(id) {
+    const { error } = await supabase.rpc('delete_order', { p_order_id: id })
+
+    if (error) {
+      return orderActionError(error, 'The delete could not be confirmed. Refresh the orders before retrying.')
+    }
+
+    if (selectedOrder?.id === id) setSaved({ message: 'Order deleted', detail: `#${orderCode(selectedOrder)}` })
+    setSelectedOrder(null)
+    reloadOrders()
+    return ''
+  }
+
   function handleSearch(value) {
     setSearch(value)
     setPage(0)
@@ -547,8 +560,9 @@ export default function Orders() {
             onClose={() => setSelectedOrder(null)}
             onUpdateStatus={updateStatus}
             onMarkPaid={markPaid}
-            onEdit={handleEditOrder}
+            onEdit={role === 'manager' ? handleEditOrder : undefined}
             onVoid={role === 'manager' ? voidOrder : undefined}
+            onDelete={role === 'manager' ? deleteOrder : undefined}
           />
         )}
 

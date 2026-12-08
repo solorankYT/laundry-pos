@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import dayjs from 'dayjs'
-import { X, Pencil, Ban, Banknote, NotebookPen, Printer } from 'lucide-react'
+import { X, Pencil, Ban, Banknote, NotebookPen, Printer, Trash2 } from 'lucide-react'
 import {
   ClaimTag,
   MoneyLine,
@@ -23,6 +23,7 @@ export default function OrderDrawer({
   onMarkPaid,
   onEdit,
   onVoid,
+  onDelete,
   startPayment,
   actionError,
 }) {
@@ -59,6 +60,8 @@ export default function OrderDrawer({
   const canChangeOrder = !completed && !isPaid
   // A free order counts as paid but has no payment, so it can still be edited or voided.
   const canEditOrder = !completed && (!isPaid || isFree)
+  // Only orders with no payment can be deleted: a payment is in the cash drawer and the reports.
+  const canDeleteOrder = !isPaid || isFree
   const code = orderCode(order)
   const regularPrice = Number(order.subtotal ?? order.total)
   const discounted = regularPrice > Number(order.total)
@@ -149,6 +152,22 @@ export default function OrderDrawer({
     setPanelError('')
     try {
       const error = await onVoid(order.id, voidReason.trim())
+      if (error) setPanelError(error)
+    } finally {
+      requestInFlight.current = false
+      setUpdating(false)
+    }
+  }
+
+  async function submitDelete(event) {
+    event.preventDefault()
+    if (requestInFlight.current) return
+
+    requestInFlight.current = true
+    setUpdating(true)
+    setPanelError('')
+    try {
+      const error = await onDelete(order.id)
       if (error) setPanelError(error)
     } finally {
       requestInFlight.current = false
@@ -395,6 +414,20 @@ export default function OrderDrawer({
               />
             </form>
           )}
+          {panel === 'delete' && (
+            <form className="space-y-3" onSubmit={submitDelete}>
+              <p className="text-sm text-uling">
+                <span className="font-semibold">Delete order #{code} for good?</span>{' '}
+                It disappears from orders, history and reports. This cannot be undone.
+              </p>
+              <PanelActions
+                label="Delete order"
+                tone="danger"
+                updating={updating}
+                onCancel={() => showPanel(null)}
+              />
+            </form>
+          )}
           {!panel && (
             <div className="space-y-2">
               {canChangeOrder && (
@@ -421,7 +454,7 @@ export default function OrderDrawer({
               )}
               {releaseBlocked && <p className="text-center text-xs text-muted">Release after payment.</p>}
 
-              <div className="flex gap-1 pt-1">
+              <div className="flex flex-wrap gap-1 pt-1">
                 {/* The stub goes out when the order is made; once released it has been handed back. */}
                 {!completed && (
                   <button type="button" onClick={printStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
@@ -439,6 +472,12 @@ export default function OrderDrawer({
                   <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Ban size={20} aria-hidden="true" />
                     Void
+                  </button>
+                )}
+                {canDeleteOrder && onDelete && (
+                  <button type="button" onClick={() => showPanel('delete')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
+                    <Trash2 size={20} aria-hidden="true" />
+                    Delete
                   </button>
                 )}
               </div>
