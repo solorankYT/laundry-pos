@@ -14,7 +14,7 @@ An online point of sale for laundry shops. Counter staff can accept orders, reco
 
 As the person who runs this app for every shop, you get your own pages in the app instead of working in the database:
 
-- **Tenants**: every shop, its plan and monthly fee, whether this month is paid (and how many earlier months are not), orders this month, branches, staff and texts. Filter by Not paid, Paid, No fee or Suspended, and tap **Mark paid** to record a payment.
+- **Tenants**: every shop, its plan and monthly fee, whether this month is paid (and how many earlier months are not), branches, staff and texts. Filter by Not paid, Paid, No fee or Suspended, and tap **Mark paid** to record a payment.
 - **A tenant's page**: its payment history, the services it gets (point of sale, branches, staff logins, texts, discounts, price list), and changes you can make: rename or suspend the shop, change its plan, fee and first billed month, set its text limit and sender name, add, rename or close branches, and add staff, change their role, branch or access, or give them a new temporary password. Your notes about the shop are never shown to the shop.
 - **Plans**: your prices. A plan fills in a shop's fee and text limit; each shop can then have its own fee. Each plan also says whether it includes the **Premium** features (SMS and Expenses) and whether it is a **free trial**.
 

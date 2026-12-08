@@ -191,7 +191,6 @@ function TenantList({ tenants, onPay }) {
               <th scope="col" className="px-4 py-2.5">Shop</th>
               <th scope="col" className="px-4 py-2.5">Plan</th>
               <th scope="col" className="px-4 py-2.5">{monthLabel(thisMonth())}</th>
-              <th scope="col" className="px-4 py-2.5 text-right">Orders this month</th>
               <th scope="col" className="px-4 py-2.5">Setup</th>
               <th scope="col" className="px-4 py-2.5"><span className="sr-only">Open</span></th>
             </tr>
@@ -214,10 +213,6 @@ function TenantList({ tenants, onPay }) {
                   <p className="text-muted tabular-nums">{Number(tenant.monthly_fee) > 0 ? `${peso(tenant.monthly_fee)}/mo` : 'No fee'}</p>
                 </td>
                 <td className="px-4 py-3"><PaymentCell tenant={tenant} onPay={onPay} /></td>
-                <td className="px-4 py-3 text-right tabular-nums">
-                  <p className="font-medium text-uling">{tenant.orders_this_month}</p>
-                  <p className="text-muted">{peso(tenant.sales_this_month)}</p>
-                </td>
                 <td className="px-4 py-3 text-muted">
                   <p>{tenant.branches} branch{tenant.branches === 1 ? '' : 'es'} · {tenant.active_staff} staff</p>
                   <p>{textsLabel(tenant)}</p>
@@ -248,7 +243,7 @@ function TenantList({ tenants, onPay }) {
             <div className="space-y-2 px-4 pb-3.5">
               <PaymentCell tenant={tenant} onPay={onPay} />
               <p className="text-xs text-muted">
-                {tenant.orders_this_month} orders this month · {tenant.branches} branch{tenant.branches === 1 ? '' : 'es'} · {tenant.active_staff} staff · {textsLabel(tenant)}
+                {tenant.branches} branch{tenant.branches === 1 ? '' : 'es'} · {tenant.active_staff} staff · {textsLabel(tenant)}
               </p>
             </div>
           </li>
