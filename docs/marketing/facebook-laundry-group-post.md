@@ -16,7 +16,7 @@ Ito si **Labada**. Phone o tablet lang, may POS na kayo. At **kahit wala ka sa s
 🔒 **Hindi mare-release** ang laundry hangga't hindi bayad.
 💰 Bilang ng **kaha every shift**. Kita mo agad kung may kulang, at bakit.
 👥 May **sariling login ang bawat staff**, kaya alam mo kung sino ang gumawa ng order at tumanggap ng bayad.
-📊 **Kahit wala ka sa shop**, kita mo sa phone mo ang orders, bayad at benta today, as in real time.
+📊 **Kahit wala ka sa shop**, kita mo sa phone mo ang orders, bayad at benta today.
 
 **Gaano kadali?**
 Pili ng service ➜ lagay ng kilo ➜ Save. Labas na ang claim stub. Ganun lang. 👌
