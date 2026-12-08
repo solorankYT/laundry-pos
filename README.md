@@ -101,6 +101,14 @@ Each branch has one cash drawer, shared by everyone on duty. On the **Cash** pag
 
 Setup: run `supabase/migrations/20261211000000_cash_drawer.sql` in the SQL Editor. Payments taken before it was installed belong to no shift.
 
+## Bluetooth thermal printer
+
+Claim stubs can print straight to a 58 mm Bluetooth thermal printer from the browser, with no printer app to buy or install. On the counter device, open **Settings → Claim stub printer**, choose **Bluetooth printer (direct)**, tap **Connect printer**, pick the printer and print a test stub. Each device remembers its own printer and choice; other devices keep the print dialog.
+
+- Works in Chrome or Edge on Android, Windows, Mac and Chromebooks, over https. iPhone and iPad browsers do not allow Bluetooth, so they use the print dialog.
+- Needs a printer that speaks ESC/POS over Bluetooth Low Energy, as most cheap 58 mm printers do. A printer that only pairs as classic Bluetooth will connect but report that it cannot take print data; use the print dialog for it.
+- If the browser forgets the printer after a reload, tapping **Print claim stub** on an order lets staff pick it again, or reconnect in Settings.
+
 ## Text messages (SMS)
 
 Shops can text customers when their laundry is marked ready. Owners turn this on and edit the message on the app's **SMS** page; each shop has a monthly limit that you set ([admin queries, section 8](docs/admin-queries.md#8-text-messages-sms)). You pay the SMS provider and bill shops for their texts.

@@ -1,9 +1,10 @@
 import ThemeSwitcher from '../components/layout/ThemeSwitcher'
 import SalesTarget from '../components/settings/SalesTarget'
 import ClaimStubSettings from '../components/settings/ClaimStubSettings'
+import PrinterSettings from '../components/settings/PrinterSettings'
 import { useAuth } from '../hooks/useAuth'
 
-// Settings: the shop's daily target and claim stub (managers), then this device. Add new sections as cards.
+// Settings: the shop's daily target and claim stub (managers), then this device's printer and look. Add new sections as cards.
 export default function Settings() {
   const { role } = useAuth()
   const manager = role === 'manager'
@@ -12,12 +13,13 @@ export default function Settings() {
       <header>
         <h1 className="text-title text-uling">Settings</h1>
         <p className="mt-1 text-base text-muted">
-          {manager ? 'Your shop’s daily target and claim stub, and how the app looks on this device.' : 'How the app looks on this device.'}
+          {manager ? 'Your shop’s daily target and claim stub, and this device’s printer and look.' : 'This device’s claim stub printer and how the app looks.'}
         </p>
       </header>
 
       {manager && <SalesTarget />}
       {manager && <ClaimStubSettings />}
+      <PrinterSettings />
 
       <section aria-labelledby="appearance-heading" className="rounded-card border border-line bg-surface p-5">
         <h2 id="appearance-heading" className="text-section text-uling">Appearance</h2>
