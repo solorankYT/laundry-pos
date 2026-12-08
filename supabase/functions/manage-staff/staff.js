@@ -1,8 +1,9 @@
 // Logic for the manage-staff Edge Function. Plain JavaScript with no Deno or Node specifics, so
 // it runs in the Edge Function and in the Node tests (staff.test.js).
 //
-// Every permission check happens in the database (staff_admin_add, staff_admin_reset); this file
-// only does the two steps that need Supabase's admin API: creating a login and setting a password.
+// Every permission check happens in the database (staff_admin_add, staff_admin_reset,
+// staff_admin_delete and the app admin versions); this file only does the steps that need
+// Supabase's admin API: creating, changing and deleting logins.
 
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz' // no i, l or o: easy to read out loud
 const DIGITS = '23456789' // no 0 or 1
@@ -61,6 +62,18 @@ async function resetPassword({ userId, admin, makePassword, check }) {
   return { status: 200, body: { email, password } }
 }
 
+// Checks the database first (check() returns { data: email, error }), then deletes the login. Its
+// staff profile goes with it.
+async function deleteLogin({ userId, admin, check }) {
+  if (!userId) return fail(400, 'Choose whose account to delete.')
+  const { data: email, error } = await check()
+  if (error) return databaseFailure(error, 'The account could not be deleted. Try again.')
+
+  const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
+  if (deleteError) return fail(500, 'The account could not be deleted. Try again.')
+  return { status: 200, body: { email } }
+}
+
 function cleanEmail(value) {
   const email = String(value ?? '').trim().toLowerCase()
   return EMAIL.test(email) && email.length <= 254 ? email : null
@@ -71,6 +84,9 @@ const isRole = (role) => role === 'manager' || role === 'employee'
 // Owner actions: 'add' ({ email, name, role }) and 'reset' ({ userId }) for the caller's own shop.
 // App admin actions: 'tenant-create' ({ shopName, branchName, ownerName, email, planId, monthlyFee }),
 // 'tenant-add-staff' ({ shopId, email, name, role }) and 'tenant-reset' ({ userId }) for any shop.
+// Deleting: 'delete' ({ userId }) for owners and 'tenant-delete-staff' ({ userId }) for the app admin
+// remove a staff login that was never used; 'tenant-delete' ({ shopId, confirmName }) removes a
+// whole shop and its staff logins (app admin only).
 // callerId: the signed-in user, checked by the caller of this function.
 // admin: a Supabase client with the secret (service role) key.
 export async function handleStaffAction({ action, input, callerId, admin, makePassword = temporaryPassword }) {
@@ -133,6 +149,33 @@ export async function handleStaffAction({ action, input, callerId, admin, makePa
       check: () => admin.rpc(action === 'reset' ? 'staff_admin_reset' : 'app_admin_reset',
         { p_caller: callerId, p_user_id: userId }),
     })
+  }
+
+  if (action === 'delete' || action === 'tenant-delete-staff') {
+    const userId = String(input?.userId ?? '')
+    return deleteLogin({
+      userId, admin,
+      check: () => admin.rpc(action === 'delete' ? 'staff_admin_delete' : 'app_admin_delete_staff',
+        { p_caller: callerId, p_user_id: userId }),
+    })
+  }
+
+  if (action === 'tenant-delete') {
+    const shopId = String(input?.shopId ?? '')
+    const confirmName = String(input?.confirmName ?? '')
+    if (!shopId) return fail(400, 'Choose the shop.')
+    const { data: logins, error } = await admin.rpc('app_admin_delete_tenant', {
+      p_caller: callerId, p_shop_id: shopId, p_confirm_name: confirmName,
+    })
+    if (error) return databaseFailure(error, 'The shop could not be deleted. Try again.')
+
+    // The shop is gone. A login left behind belongs to no shop and can see nothing.
+    let loginsLeft = 0
+    for (const userId of logins ?? []) {
+      const { error: deleteError } = await admin.auth.admin.deleteUser(userId)
+      if (deleteError) loginsLeft += 1
+    }
+    return { status: 200, body: { deleted: true, loginsLeft } }
   }
 
   return fail(400, 'Unknown action.')

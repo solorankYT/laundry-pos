@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2, UserPlus } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useRpc } from '../../hooks/useRpc'
 import { button } from '../../components/orders/buttons'
 import Sheet from '../../components/settings/Sheet'
 import { INPUT, saveError } from '../../components/settings/forms'
-import { RolePicker, TemporaryPassword } from '../../components/settings/StaffParts'
+import { DeleteStaffAccount, RolePicker, TemporaryPassword } from '../../components/settings/StaffParts'
 import { FormError, LoadError, RecordPaymentSheet, Section, Stat, StatusBadge, Switch } from '../../components/admin/AdminParts'
 import { methodLabel, monthLabel, peso, planFeatures, shortDate, sinceLabel, trialLabel } from '../../lib/admin'
 import { manageStaff, roleLabel } from '../../lib/staff'
@@ -221,6 +221,18 @@ export default function Tenant() {
         </Section>
       )}
 
+      <Section
+        id="delete-heading"
+        title="Delete this shop"
+        hint="For a test shop or one made by mistake. Deletes its orders, payments, cash, customers, prices, branches and staff logins for good. To stop a real customer, suspend the shop instead."
+        action={
+          <button type="button" onClick={open('delete-shop')} className={button('danger')}>
+            <Trash2 size={20} aria-hidden="true" />
+            Delete shop
+          </button>
+        }
+      />
+
       {sheet?.kind === 'details' && <EditDetails shop={shop} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'subscription' && <EditSubscription shop={shop} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'payment' && (
@@ -231,6 +243,7 @@ export default function Tenant() {
       {sheet?.kind === 'branch' && <EditBranch shopId={shop.id} branch={sheet.item} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'staff' && <EditStaff person={sheet.item} branches={shop.branches} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'add-staff' && <AddStaff shopId={shop.id} onClose={close} onSaved={reload} />}
+      {sheet?.kind === 'delete-shop' && <DeleteShop shop={shop} onClose={close} />}
     </div>
   )
 }
@@ -523,6 +536,7 @@ function EditSms({ shop, onClose, onSaved }) {
 function EditBranch({ shopId, branch, onClose, onSaved }) {
   const [name, setName] = useState(branch?.name ?? '')
   const [active, setActive] = useState(branch?.active ?? true)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const { busy, error, setError, save } = useSave(onSaved, onClose)
 
   function submit(event) {
@@ -549,6 +563,30 @@ function EditBranch({ shopId, branch, onClose, onSaved }) {
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Saving…' : branch ? 'Save' : 'Add branch'}</button>
       </form>
+      {branch && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-uling">Added by mistake?</h3>
+          {confirmDelete ? (
+            <div className="mt-2 space-y-3">
+              <p className="text-sm text-danger">Delete the {branch.name} branch for good?</p>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setConfirmDelete(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep</button>
+                <button type="button" onClick={() => save('admin_delete_branch', { p_branch_id: branch.id })} disabled={busy} className={`flex-1 ${button('danger')}`}>
+                  {busy ? 'Deleting…' : 'Delete branch'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-muted">Delete a branch with no orders, cash or staff. One that was used stays in reports: close it instead.</p>
+              <button type="button" onClick={() => setConfirmDelete(true)} className={`mt-3 w-full ${button('danger')}`}>
+                <Trash2 size={20} aria-hidden="true" />
+                Delete branch
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </Sheet>
   )
 }
@@ -644,6 +682,7 @@ function EditStaff({ person, branches, onClose, onSaved }) {
           )}
         </div>
       )}
+      <DeleteStaffAccount person={person} action="tenant-delete-staff" onDeleted={() => { onSaved(); onClose() }} />
     </Sheet>
   )
 }
@@ -692,6 +731,49 @@ function AddStaff({ shopId, onClose, onSaved }) {
         <RolePicker value={role} onChange={setRole} />
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Adding…' : 'Add and get a temporary password'}</button>
+      </form>
+    </Sheet>
+  )
+}
+
+// Deletes the whole shop and its staff logins. The shop's name must be typed to confirm.
+function DeleteShop({ shop, onClose }) {
+  const navigate = useNavigate()
+  const [confirmName, setConfirmName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const matches = confirmName.trim() === shop.name.trim()
+
+  async function submit(event) {
+    event.preventDefault()
+    if (!matches) return setError('Type the shop name exactly as shown.')
+    setBusy(true)
+    setError('')
+    const { data, error: failure } = await manageStaff({ action: 'tenant-delete', shopId: shop.id, confirmName: confirmName.trim() })
+    setBusy(false)
+    if (failure) return setError(failure)
+    navigate('/tenants', { replace: true, state: { deletedShop: shop.name, loginsLeft: data?.loginsLeft ?? 0 } })
+  }
+
+  return (
+    <Sheet title="Delete shop?" onClose={onClose} busy={busy}>
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <p className="text-sm text-uling">
+          This deletes <b>{shop.name}</b> for good: {shop.usage.orders_total} orders with their payments, the cash drawer,
+          customers, prices, {shop.branches.length} branch{shop.branches.length === 1 ? '' : 'es'}, billing and {shop.staff.length} staff
+          login{shop.staff.length === 1 ? '' : 's'}. It cannot be undone.
+        </p>
+        <label className="block text-sm font-medium text-uling">
+          Type <span className="font-semibold">{shop.name}</span> to confirm
+          <input value={confirmName} onChange={e => setConfirmName(e.target.value)} autoComplete="off" spellCheck={false} className={INPUT} />
+        </label>
+        <FormError>{error}</FormError>
+        <div className="flex gap-2">
+          <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
+          <button type="submit" disabled={busy || !matches} className={`flex-1 ${button('danger')}`}>
+            {busy ? 'Deleting…' : 'Delete shop'}
+          </button>
+        </div>
       </form>
     </Sheet>
   )

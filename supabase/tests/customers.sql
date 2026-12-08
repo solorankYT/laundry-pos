@@ -128,15 +128,6 @@ begin
 end;
 $$;
 select set_config('request.jwt.claims', '{"sub":"c1000000-0000-4000-8000-0000000000c1"}', true);
-do $$
-begin
-  begin
-    perform public.delete_customer((select id from saved));
-    raise exception 'A customer with orders must stay.';
-  exception when sqlstate '22023' then null;
-  end;
-end;
-$$;
 select public.delete_customer(public.save_customer(null, 'Added By Mistake', null));
 
 -- Nobody writes the table directly.

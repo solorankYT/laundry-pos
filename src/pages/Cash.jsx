@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDownToLine, ChevronRight, MinusCircle } from 'lucide-react'
+import { ArrowDownToLine, ChevronRight, MinusCircle, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { BUTTON, button } from '../components/orders/buttons'
@@ -102,13 +102,7 @@ export default function Cash() {
               {shift?.cash_outs?.length ? (
                 <ul className="mt-3 divide-y divide-line">
                   {shift.cash_outs.map(item => (
-                    <li key={item.id} className="flex items-baseline justify-between gap-3 py-2 text-sm">
-                      <span className="min-w-0">
-                        <span className="font-medium text-uling">{item.reason}</span>
-                        <span className="text-muted"> · {item.recorded_by}, {time.format(new Date(item.recorded_at))}</span>
-                      </span>
-                      <span className="num shrink-0 font-semibold text-uling">{peso(item.amount)}</span>
-                    </li>
+                    <CashOutRow key={item.id} item={item} canDelete={owner} onDeleted={reload} />
                   ))}
                 </ul>
               ) : (
@@ -182,6 +176,58 @@ function StartCheck({ expected, onDone }) {
       )}
       {error && <Notice className="mt-3">{error}</Notice>}
     </section>
+  )
+}
+
+// One cash out of the open shift. Owners can delete one recorded by mistake.
+function CashOutRow({ item, canDelete, onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function remove() {
+    setBusy(true)
+    setError('')
+    const { error: failure } = await supabase.rpc('delete_cash_out', { p_id: item.id })
+    setBusy(false)
+    if (failure) {
+      setError(['22023', 'P0002', '42501'].includes(failure.code) ? failure.message : 'The cash out could not be deleted. Try again.')
+      return
+    }
+    setConfirming(false)
+    onDeleted()
+  }
+
+  return (
+    <li className="py-2 text-sm">
+      <div className="flex items-center justify-between gap-3">
+        <span className="min-w-0">
+          <span className="font-medium text-uling">{item.reason}</span>
+          <span className="text-muted"> · {item.recorded_by}, {time.format(new Date(item.recorded_at))}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1">
+          <span className="num font-semibold text-uling">{peso(item.amount)}</span>
+          {canDelete && !confirming && (
+            <button
+              type="button"
+              onClick={() => setConfirming(true)}
+              aria-label={`Delete cash out: ${item.reason}, ${peso(item.amount)}`}
+              className="grid h-12 w-12 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger"
+            >
+              <Trash2 size={18} aria-hidden="true" />
+            </button>
+          )}
+        </span>
+      </div>
+      {confirming && (
+        <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+          <span className="text-uling">Delete this cash out? Expected cash goes up by <span className="num">{peso(item.amount)}</span>.</span>
+          <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={button('secondary')}>Keep</button>
+          <button type="button" onClick={remove} disabled={busy} className={button('danger')}>{busy ? 'Deleting…' : 'Delete'}</button>
+        </div>
+      )}
+      {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
+    </li>
   )
 }
 

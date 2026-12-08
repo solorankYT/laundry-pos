@@ -181,8 +181,13 @@ export default function Customer() {
         )}
       </section>
 
-      {role === 'manager' && data && data.order_count === 0 && orders?.total === 0 && (
-        <DeleteCustomer id={data.id} name={data.name} onDeleted={() => navigate('/customers', { replace: true })} />
+      {role === 'manager' && data && (
+        <DeleteCustomer
+          id={data.id}
+          name={data.name}
+          hasOrders={Boolean(orders?.total)}
+          onDeleted={() => navigate('/customers', { replace: true })}
+        />
       )}
 
       {editing && data && (
@@ -214,8 +219,8 @@ function Stat({ label, value, note }) {
   )
 }
 
-// Only a customer with no orders can be removed, so no order loses its customer.
-function DeleteCustomer({ id, name, onDeleted }) {
+// Owners only. Their orders stay, with the name and phone they were taken with.
+function DeleteCustomer({ id, name, hasOrders, onDeleted }) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -237,13 +242,15 @@ function DeleteCustomer({ id, name, onDeleted }) {
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {confirming ? (
         <>
-          <span className="text-sm text-uling">Remove {name}?</span>
+          <span className="text-sm text-uling">
+            Delete {name}?{hasOrders && ' Their orders stay, but no longer count for a customer.'}
+          </span>
           <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={button('secondary')}>Keep</button>
-          <button type="button" onClick={remove} disabled={busy} className={button('danger')}>{busy ? 'Removing…' : 'Remove'}</button>
+          <button type="button" onClick={remove} disabled={busy} className={button('danger')}>{busy ? 'Deleting…' : 'Delete'}</button>
         </>
       ) : (
         <button type="button" onClick={() => setConfirming(true)} className={button('quiet')}>
-          <Trash2 size={20} aria-hidden="true" />Remove customer
+          <Trash2 size={20} aria-hidden="true" />Delete customer
         </button>
       )}
     </div>
