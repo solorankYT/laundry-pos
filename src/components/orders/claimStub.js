@@ -1,6 +1,8 @@
 import { supabase } from '../../lib/supabase'
 import { orderCode, peso, formatPickup } from './orderData'
 import { formatKg } from './pricing'
+import { EscPos } from '../../lib/escpos'
+import { printBytes, stubPrintMethod } from '../../lib/bluetoothPrinter'
 
 // The claim stub: a small slip the customer takes home when the order is made and hands back
 // to collect their laundry. It is not an official receipt. Sized for 58 mm thermal printers;
@@ -153,9 +155,56 @@ export function claimStubHtml(order, shop = {}, branchName = null) {
 </html>`
 }
 
+// The same stub as ESC/POS commands, for printing straight to a Bluetooth thermal printer.
+export function claimStubEscPos(order, shop = {}, branchName = null) {
+  const code = orderCode(order)
+  const total = Number(order.total)
+  const regular = Number(order.subtotal ?? order.total)
+  const isFree = total === 0
+  const paid = Boolean(order.payment_status) || isFree
+  const p = new EscPos()
+
+  p.align('center').bold(true).paragraph(String(shop.name || 'Labada').toUpperCase()).bold(false)
+  if (branchName) p.paragraph(branchName)
+  if (shop.stub_address) p.paragraph(shop.stub_address)
+  if (shop.stub_phone) p.paragraph(`Tel. ${shop.stub_phone}`)
+  p.rule()
+  p.bold(true).line('CLAIM STUB').bold(false).line('** NOT AN OFFICIAL RECEIPT **')
+  p.rule()
+  p.line('CLAIM NO.').bold(true).size(2).paragraph(`#${code}`, 2).size(1).bold(false)
+  p.rule().align('left')
+  p.row('Name', order.customer_name)
+  if (order.customer_phone) p.row('Phone', order.customer_phone)
+  if (order.created_at) p.row('Date in', RECEIVED.format(new Date(order.created_at)))
+  if (order.pickup_at) p.row('Pickup', formatPickup(order.pickup_at))
+  p.rule()
+  for (const item of stubItems(order)) p.row(`${item.name} ${item.qty}`, peso(item.amount))
+  p.rule()
+  if (regular > total) p.row('Less discount', `-${peso(regular - total)}`)
+  p.bold(true).row('TOTAL', isFree ? 'FREE' : peso(total)).bold(false)
+  if (paid) p.row('Status', 'PAID')
+  else p.bold(true).row('Balance due', peso(total)).bold(false)
+  p.rule().align('center')
+  p.paragraph('Present this stub when claiming your laundry. Items are released only upon surrender of this stub.')
+  if (shop.stub_note) p.line().paragraph(shop.stub_note)
+  p.line().paragraph('This is not an official receipt.')
+  p.line('- - - cut here - - -').feed(4)
+  return p.toBytes()
+}
+
+// Prints the stub the way this device is set up: straight to its Bluetooth printer, or
+// through the browser's print dialog. Returns an error message, or '' once sent.
+export async function printClaimStub(order) {
+  if (stubPrintMethod() === 'bluetooth') {
+    const [shop, branchName] = await Promise.all([loadShop(), loadBranchName(order.branch_id)])
+    return printBytes(claimStubEscPos(order, shop, branchName))
+  }
+  return printThroughDialog(order)
+}
+
 // Prints the stub through a hidden frame, so no pop-up is needed and it works right after
 // an order is saved. Returns an error message, or '' once the print dialog has opened.
-export async function printClaimStub(order) {
+async function printThroughDialog(order) {
   const [shop, branchName] = await Promise.all([loadShop(), loadBranchName(order.branch_id)])
 
   const frame = document.createElement('iframe')
