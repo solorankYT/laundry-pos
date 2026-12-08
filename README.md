@@ -77,7 +77,7 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
 
 Owners change these themselves in **Settings**, without asking you:
 
-- **Shop name.** It is what the app shows at the top of the menu and in the browser tab, and what claim stubs print. Labada appears only as a small "Powered by Labada" line.
+- **Shop name.** It is the only name the app shows: next to the Labada mark at the top of the menu, in the browser tab, and on claim stubs. The sign-in page shows the Labada mark alone, with no name.
 - **Their own name and sign-in email.** Changing the email needs their current password. The new email works right away; no confirmation email is sent.
 
 On the **Staff** page they can also fix a staff member's sign-in email (for example one added with a typo); that person's password stays the same.
@@ -149,7 +149,7 @@ The sending logic has its own tests: `npm run test:sms`.
 
 ## Deploy the app
 
-1. Install and build with Node.js 24 and npm 11. Copy `.env.example` to `.env.local` for local development and replace the two Supabase values. The app reads each shop's name from the database after sign-in. `VITE_SHOP_NAME` is optional and only labels the sign-in page. Use the project's publishable key or legacy anon key. Keep administrative keys out of browser builds.
+1. Install and build with Node.js 24 and npm 11. Copy `.env.example` to `.env.local` for local development and replace the two Supabase values. The app reads each shop's name from the database after sign-in. Use the project's publishable key or legacy anon key. Keep administrative keys out of browser builds.
 
    ```sh
    npm ci
