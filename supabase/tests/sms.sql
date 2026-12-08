@@ -124,9 +124,11 @@ begin
   exception when invalid_parameter_value then null;
   end;
 
-  -- Fixing the phone and resending re-queues the skipped text.
+  -- The owner fixes the phone (only owners edit orders); the cashier's resend re-queues the text.
+  perform set_config('request.jwt.claims', '{"sub":"51000000-0000-4000-8000-000000000051"}', true);
   perform public.save_order(gen_random_uuid(), landline, 'Office', '09181234567', null, null,
     '[{"id":-5001,"quantity":1}]', '[]', null, 1500, (select updated_at from public.orders where id = landline));
+  perform set_config('request.jwt.claims', '{"sub":"52000000-0000-4000-8000-000000000052"}', true);
   perform set_config('test.good', good::text, true);
   perform set_config('test.landline', landline::text, true);
 

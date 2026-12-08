@@ -61,9 +61,9 @@ begin
 
   select updated_at into prior_update from public.orders where id = order_id;
   begin
-    perform public.save_order(gen_random_uuid(), order_id, 'Changed name', null, null, null, items || items, addons, null, 350, prior_update);
-    raise exception 'Duplicate line was accepted on edit';
-  exception when unique_violation then null;
+    perform public.save_order(gen_random_uuid(), order_id, 'Changed name', null, null, null, items, addons, null, 200, prior_update);
+    raise exception 'Cashier can edit orders';
+  exception when insufficient_privilege then null;
   end;
   if not exists (select 1 from public.orders where id = order_id and customer_name = 'Order for review')
     or not exists (select 1 from public.order_addons a where a.order_id = pilot_integrity.order_id and a.total = 50)
@@ -71,18 +71,7 @@ begin
     raise exception 'Failed edit changed saved data';
   end if;
 
-  begin
-    perform public.save_order(gen_random_uuid(), order_id, 'Underpriced', null, null, null, items, addons, null, 199, prior_update);
-    raise exception 'Submitted price mismatch was accepted';
-  exception when invalid_parameter_value then null;
-  end;
-
   perform public.advance_order(order_id, 'done');
-  begin
-    perform public.save_order(gen_random_uuid(), order_id, 'Stale edit', null, null, null, items, addons, null, 200, prior_update);
-    raise exception 'Stale edit was accepted';
-  exception when invalid_parameter_value then null;
-  end;
   begin
     perform public.advance_order(order_id, 'released');
     raise exception 'Order was released without payment';
@@ -116,6 +105,11 @@ begin
     raise exception 'Cashier can void orders';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.delete_order(cancelled_candidate);
+    raise exception 'Cashier can delete orders';
+  exception when insufficient_privilege then null;
+  end;
   perform public.save_order(gen_random_uuid(), null, 'Paid at intake', null, null, null, items, '[]', 'cash', 150, null);
 end;
 $$;
@@ -126,6 +120,10 @@ do $$
 declare
   cancelled_id uuid;
   released_id uuid;
+  edit_id uuid;
+  prior_update timestamptz;
+  items jsonb := '[{"id":-1001,"quantity":1}]';
+  addons jsonb := '[{"id":-1001,"quantity":2}]';
 begin
   if public.get_staff_role() is distinct from 'manager' or (select count(*) from public.staff_profiles) < 2 then
     raise exception 'Manager cannot see staff profiles';
@@ -153,6 +151,46 @@ begin
     (select count(*) from public.order_audit where order_id = cancelled_id and action = 'cancelled'
       and recorded_by = auth.uid() and reason = 'Customer cancelled') <> 1 then
     raise exception 'Voiding did not preserve the order and a single audit event';
+  end if;
+
+  -- Owners edit orders, with the same checks on the lines, the price and stale data.
+  edit_id := public.save_order(gen_random_uuid(), null, 'Edit candidate', null, null, null, items, addons, null, 200, null);
+  select updated_at into prior_update from public.orders where id = edit_id;
+  begin
+    perform public.save_order(gen_random_uuid(), edit_id, 'Changed name', null, null, null, items || items, addons, null, 350, prior_update);
+    raise exception 'Duplicate line was accepted on edit';
+  exception when unique_violation then null;
+  end;
+  begin
+    perform public.save_order(gen_random_uuid(), edit_id, 'Underpriced', null, null, null, items, addons, null, 199, prior_update);
+    raise exception 'Submitted price mismatch was accepted';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.save_order(gen_random_uuid(), edit_id, 'Edited by owner', null, null, null, items, '[]', null, 150, prior_update);
+  if not exists (select 1 from public.orders where id = edit_id and customer_name = 'Edited by owner' and total = 150) then
+    raise exception 'Owner edit was not saved';
+  end if;
+  begin
+    perform public.save_order(gen_random_uuid(), edit_id, 'Stale edit', null, null, null, items, addons, null, 200, prior_update);
+    raise exception 'Stale edit was accepted';
+  exception when invalid_parameter_value then null;
+  end;
+
+  -- Owners delete unpaid orders (voided ones too), never paid ones.
+  begin
+    perform public.delete_order(released_id);
+    raise exception 'Manager could delete a paid order';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.delete_order(edit_id);
+  perform public.delete_order(cancelled_id);
+  if exists (select 1 from public.orders where id in (edit_id, cancelled_id))
+      or exists (select 1 from public.order_audit where order_id in (edit_id, cancelled_id))
+      or exists (select 1 from public.order_items where order_id in (edit_id, cancelled_id)) then
+    raise exception 'Deleting left the order or its records behind';
+  end if;
+  if not exists (select 1 from public.orders where id = released_id) then
+    raise exception 'A paid order was deleted';
   end if;
 end;
 $$;
