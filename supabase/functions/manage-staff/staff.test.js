@@ -244,3 +244,53 @@ test('a shop is not deleted by a caller the database refuses', async () => {
   assert.equal(result.status, 403)
   assert.ok(!admin.calls.some(call => call[0] === 'deleteUser'))
 })
+
+function emailAdmin({ rpcError, updateError, current = 'old@example.test' } = {}) {
+  const calls = []
+  return {
+    calls,
+    auth: { admin: { async updateUserById(id, attributes) { calls.push(['updateUserById', id, attributes]); return { error: updateError ?? null } } } },
+    async rpc(name, args) { calls.push(['rpc', name, args]); return rpcError ? { data: null, error: rpcError } : { data: current, error: null } },
+  }
+}
+
+test('an owner changes their own email only with the right password', async () => {
+  const checked = []
+  const verifyPassword = async (email, password) => { checked.push([email, password]); return password === 'right' }
+
+  const wrong = emailAdmin()
+  const refused = await handleStaffAction({ action: 'change-email', input: { email: 'new@example.test', password: 'nope' }, callerId: 'owner-1', admin: wrong, verifyPassword })
+  assert.equal(refused.status, 403)
+  assert.ok(!wrong.calls.some(call => call[0] === 'updateUserById'))
+
+  const missing = await handleStaffAction({ action: 'change-email', input: { email: 'new@example.test' }, callerId: 'owner-1', admin: emailAdmin(), verifyPassword })
+  assert.equal(missing.status, 400)
+
+  const admin = emailAdmin()
+  const result = await handleStaffAction({ action: 'change-email', input: { email: ' New@Example.TEST ', password: 'right' }, callerId: 'owner-1', admin, verifyPassword })
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { email: 'new@example.test' })
+  assert.deepEqual(admin.calls[0], ['rpc', 'staff_admin_email_check', { p_caller: 'owner-1', p_user_id: 'owner-1' }])
+  assert.deepEqual(admin.calls[1], ['updateUserById', 'owner-1', { email: 'new@example.test', email_confirm: true }])
+  assert.deepEqual(checked.at(-1), ['old@example.test', 'right'])
+})
+
+test('an owner changes a staff member’s email without a password, after the database check', async () => {
+  const admin = emailAdmin()
+  const result = await handleStaffAction({ action: 'change-email', input: { userId: 'staff-2', email: 'joy@example.test' }, callerId: 'owner-1', admin })
+  assert.equal(result.status, 200)
+  assert.deepEqual(admin.calls[1], ['updateUserById', 'staff-2', { email: 'joy@example.test', email_confirm: true }])
+})
+
+test('changing an email is refused for non-owners, bad emails and emails in use', async () => {
+  const notOwner = emailAdmin({ rpcError: { code: '42501', message: 'Only an owner can manage staff.' } })
+  const refused = await handleStaffAction({ action: 'change-email', input: { userId: 'staff-2', email: 'joy@example.test' }, callerId: 'staff-9', admin: notOwner })
+  assert.equal(refused.status, 403)
+  assert.equal(notOwner.calls.length, 1)
+
+  const bad = await handleStaffAction({ action: 'change-email', input: { userId: 'staff-2', email: 'nope' }, callerId: 'owner-1', admin: emailAdmin() })
+  assert.equal(bad.status, 400)
+
+  const taken = await handleStaffAction({ action: 'change-email', input: { userId: 'staff-2', email: 'joy@example.test' }, callerId: 'owner-1', admin: emailAdmin({ updateError: { code: 'email_exists', message: 'already registered' } }) })
+  assert.equal(taken.status, 409)
+})

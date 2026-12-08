@@ -1,7 +1,8 @@
 // manage-staff: lets a shop owner add staff and give someone a new temporary password, and lets
 // the app admin create shops with their owner and manage any shop's staff the same way.
 //
-// Body: { action: 'add', email, name, role }, { action: 'reset', userId } or { action: 'delete', userId }
+// Body: { action: 'add', email, name, role }, { action: 'reset', userId }, { action: 'delete', userId }
+// or { action: 'change-email', email, password } (own login) / { action: 'change-email', userId, email }
 // for owners; for the app admin, 'tenant-create', 'tenant-add-staff', 'tenant-reset',
 // 'tenant-delete-staff' or 'tenant-delete' (see staff.js).
 // Adding and resetting answer { email, password } with the temporary password to hand over in
@@ -44,6 +45,31 @@ function secretKey() {
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 }
 
+// The public (anon) key, to check a password the way the app's own sign-in does.
+function publicKey() {
+  const named = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS')
+  if (named) {
+    try {
+      const key = JSON.parse(named)?.default
+      if (key) return key as string
+    } catch {
+      // fall through to the legacy key
+    }
+  }
+  return Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+}
+
+// True when the password is right. The session this opens is closed again at once.
+async function verifyPassword(email: string, password: string) {
+  const client = createClient(Deno.env.get('SUPABASE_URL') ?? '', publicKey(), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { data, error } = await client.auth.signInWithPassword({ email, password })
+  if (error || !data?.session) return false
+  await client.auth.signOut({ scope: 'local' })
+  return true
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405)
@@ -73,6 +99,7 @@ Deno.serve(async (req) => {
       input,
       callerId: userData.user.id,
       admin,
+      verifyPassword,
     })
     return json(result.body, result.status)
   } catch (error) {

@@ -130,6 +130,7 @@ function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, on
           <div className="px-3 pt-1 pb-2">
             {shopName && <p className="truncate text-sm font-medium text-uling">{shopName}</p>}
             {email && <p className="truncate text-sm text-muted">{email}</p>}
+            <p className="mt-1 text-xs text-muted">Powered by Labada</p>
           </div>
           <div className="space-y-1">
             <Link

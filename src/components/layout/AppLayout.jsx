@@ -1,9 +1,9 @@
-import { createElement, useState, useSyncExternalStore } from 'react'
+import { createElement, useEffect, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet, WifiOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
-import { Logo, Mark } from '../brand/Logo'
+import { Mark } from '../brand/Logo'
 import Pill from '../ui/Pill'
 import Notice from '../ui/Notice'
 import UpdateBanner from './UpdateBanner'
@@ -137,6 +137,9 @@ export default function AppLayout() {
     locked: PREMIUM_FEATURES.some(feature => feature.path === item.path) && !hasFeature(item.path),
   }))
   const title = shop?.name || (isAppAdmin ? 'App admin' : 'Labada')
+  // The shop's own name is the app's name for its people; Labada stays in the background.
+  useEffect(() => { document.title = title }, [title])
+  const initials = title.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0].toUpperCase()).join('')
   // The sidebar groups pages under short headings so each is easy to find.
   const sections = ['Overview', 'Counter', 'Shop setup', 'App admin']
     .map(name => ({ name, items: visibleNavItems.filter(item => item.section === name) }))
@@ -154,10 +157,11 @@ export default function AppLayout() {
       {/* SIDEBAR */}
       <aside className="hidden md:flex flex-col *:shrink-0 shrink-0 md:w-[88px] lg:w-60 h-dvh sticky top-0 overflow-y-auto bg-surface border-r border-line px-2 py-4 lg:px-3">
 
-        <div className="mb-4 flex min-h-12 flex-col items-center justify-center gap-1 px-1.5 lg:items-start lg:px-3">
-          <Mark size={32} className="text-tina-ink lg:hidden" title="Labada" />
-          <Logo height={28} className="hidden lg:block" />
-          <span className="hidden max-w-full truncate text-xs font-medium text-muted lg:block">
+        <div className="mb-4 flex min-h-12 items-center justify-center gap-3 px-1.5 lg:justify-start lg:px-3" title={title}>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-control bg-tina text-base font-bold text-white" aria-hidden="true">
+            {initials}
+          </span>
+          <span className="sr-only lg:not-sr-only lg:line-clamp-2 lg:text-base lg:font-semibold lg:leading-tight lg:text-uling">
             {title}
           </span>
         </div>
@@ -202,6 +206,11 @@ export default function AppLayout() {
               <span className="max-w-full truncate">{signingOut ? 'Signing out…' : 'Sign out'}</span>
             </button>
           </div>
+
+          <p className="mt-3 flex items-center justify-center gap-1.5 px-3 text-xs text-muted lg:justify-start" title="Powered by Labada">
+            <Mark size={14} className="shrink-0 text-muted" />
+            <span className="hidden lg:inline">Powered by Labada</span>
+          </p>
         </div>
       </aside>
 
