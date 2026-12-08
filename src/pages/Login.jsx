@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { Logo, Splash } from '../components/brand/Logo'
+import { Mark, Splash } from '../components/brand/Logo'
 import { Link, useNavigate } from 'react-router-dom'
 
 export default function Login() {
@@ -40,11 +40,8 @@ export default function Login() {
   return (
     <div className="min-h-dvh flex items-center justify-center bg-puti p-4">
       <div className="w-full max-w-sm rounded-card border border-line bg-surface p-6 sm:p-8">
-        <Logo height={32} className="mb-6" />
-        <h1 className="text-title text-uling">Staff sign-in</h1>
-        <p className="mb-6 mt-1 text-sm text-muted">
-          {import.meta.env.VITE_SHOP_NAME?.trim() || 'Sign in with the account your shop owner gave you.'}
-        </p>
+        <Mark size={48} className="mb-6 text-tina-ink" title="Labada" />
+        <h1 className="mb-6 text-title text-uling">Staff sign-in</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="staff-email" className="block text-sm font-medium text-uling">Email</label>
