@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ChevronRight, Plus } from 'lucide-react'
+import { ChevronRight, Plus, Trash2 } from 'lucide-react'
 import { useRpc } from '../../hooks/useRpc'
 import { supabase } from '../../lib/supabase'
 import { button } from '../../components/orders/buttons'
@@ -72,6 +72,20 @@ function EditPlan({ plan, onClose, onSaved }) {
   const [trialDays, setTrialDays] = useState(plan?.trial_days ? String(plan.trial_days) : '14')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  async function remove() {
+    setBusy(true)
+    setError('')
+    const { error: failure } = await supabase.rpc('admin_delete_plan', { p_plan_id: plan.id })
+    setBusy(false)
+    if (failure) {
+      setConfirmDelete(false)
+      return setError(saveError(failure))
+    }
+    onSaved()
+    onClose()
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -157,6 +171,27 @@ function EditPlan({ plan, onClose, onSaved }) {
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Saving…' : plan ? 'Save' : 'Add plan'}</button>
       </form>
+      {plan && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-uling">Delete this plan</h3>
+          {plan.shops > 0 ? (
+            <p className="mt-1 text-sm text-muted">Shops are on this plan. Move them to another plan first, or turn off “Offer this plan”.</p>
+          ) : confirmDelete ? (
+            <div className="mt-2 space-y-3">
+              <p className="text-sm text-danger">Delete the {plan.name} plan for good?</p>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setConfirmDelete(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep</button>
+                <button type="button" onClick={remove} disabled={busy} className={`flex-1 ${button('danger')}`}>{busy ? 'Deleting…' : 'Delete plan'}</button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmDelete(true)} className={`mt-3 w-full ${button('danger')}`}>
+              <Trash2 size={20} aria-hidden="true" />
+              Delete plan
+            </button>
+          )}
+        </div>
+      )}
     </Sheet>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, Trash2 } from 'lucide-react'
 import { button } from '../orders/buttons'
-import { ROLES } from '../../lib/staff'
+import { ROLES, manageStaff } from '../../lib/staff'
 
 // Shared by the shop owner's Staff page and the app admin's tenant page.
 
@@ -57,6 +57,53 @@ export function TemporaryPassword({ name, result, onDone }) {
         This password is shown only once.
       </p>
       <button type="button" onClick={onDone} className={`w-full ${button('primary')}`}>Done</button>
+    </div>
+  )
+}
+
+// Deletes a staff account that was never used, for example one added with the wrong email.
+// action: 'delete' (owner) or 'tenant-delete-staff' (app admin). The server refuses an account
+// with orders, payments or cash, and says to turn it off instead.
+export function DeleteStaffAccount({ person, action, onDeleted }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function remove() {
+    setBusy(true)
+    setError('')
+    const { error: failure } = await manageStaff({ action, userId: person.user_id })
+    setBusy(false)
+    if (failure) {
+      setConfirming(false)
+      return setError(failure)
+    }
+    onDeleted()
+  }
+
+  return (
+    <div className="mt-5 border-t border-line pt-4">
+      <h3 className="text-sm font-semibold text-uling">Added by mistake?</h3>
+      {confirming ? (
+        <div className="mt-2 space-y-3">
+          <p className="text-sm text-danger">Delete {person.display_name}’s account for good? Their email can then be added again.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={`flex-1 ${button('secondary')}`}>Keep</button>
+            <button type="button" onClick={remove} disabled={busy} className={`flex-1 ${button('danger')}`}>
+              {busy ? 'Deleting…' : 'Delete account'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <p className="mt-1 text-sm text-muted">Delete an account that was never used. Someone who took orders or handled cash stays on those records: turn them off instead.</p>
+          <button type="button" onClick={() => setConfirming(true)} className={`mt-3 w-full ${button('danger')}`}>
+            <Trash2 size={20} aria-hidden="true" />
+            Delete account
+          </button>
+        </>
+      )}
+      {error && <p role="alert" className="mt-2 rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
     </div>
   )
 }

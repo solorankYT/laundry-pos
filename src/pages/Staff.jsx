@@ -5,7 +5,7 @@ import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
 import { manageStaff, roleLabel } from '../lib/staff'
-import { RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
+import { DeleteStaffAccount, RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
 import Skeleton from '../components/ui/Skeleton'
 
 const lastSeen = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
@@ -255,6 +255,9 @@ function EditStaff({ person, onClose, onSaved }) {
       )}
       {person.is_me && (
         <p className="mt-5 border-t border-line pt-4 text-sm text-muted">To change your own password, use Change password in the menu.</p>
+      )}
+      {!person.is_me && (
+        <DeleteStaffAccount person={person} action="delete" onDeleted={() => { onSaved(); onClose() }} />
       )}
     </Sheet>
   )

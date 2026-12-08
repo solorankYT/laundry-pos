@@ -193,3 +193,54 @@ test('the app admin adds staff to a chosen shop and resets anyone’s password',
     ['updateUserById', 'joy', 'abcd-2345-efgh'],
   ])
 })
+
+test('deleting a staff account checks the database first, then removes the login', async () => {
+  const admin = fakeAdmin()
+  admin.rpc = async (name, args) => {
+    admin.calls.push(['rpc', name, args])
+    return { data: 'typo@example.test', error: null }
+  }
+  const result = await handleStaffAction({ action: 'delete', input: { userId: 'staff-9' }, callerId: 'owner-1', admin })
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { email: 'typo@example.test' })
+  assert.deepEqual(admin.calls, [
+    ['rpc', 'staff_admin_delete', { p_caller: 'owner-1', p_user_id: 'staff-9' }],
+    ['deleteUser', 'staff-9'],
+  ])
+})
+
+test('a staff account the database keeps is not deleted', async () => {
+  const admin = fakeAdmin({ rpcError: { code: '22023', message: 'This account has orders, payments or cash records, so it stays on them. Turn it off instead.' } })
+  const result = await handleStaffAction({ action: 'tenant-delete-staff', input: { userId: 'staff-9' }, callerId: 'admin-1', admin })
+  assert.equal(result.status, 400)
+  assert.match(result.body.error, /Turn it off instead/)
+  assert.equal(admin.calls[0][1], 'app_admin_delete_staff')
+  assert.ok(!admin.calls.some(call => call[0] === 'deleteUser'))
+})
+
+test('deleting a shop removes its logins after the database deletes the shop', async () => {
+  const admin = fakeAdmin()
+  admin.rpc = async (name, args) => {
+    admin.calls.push(['rpc', name, args])
+    return { data: ['owner-a', 'staff-b'], error: null }
+  }
+  const result = await handleStaffAction({
+    action: 'tenant-delete', input: { shopId: 'shop-1', confirmName: 'Test Shop' }, callerId: 'admin-1', admin,
+  })
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, { deleted: true, loginsLeft: 0 })
+  assert.deepEqual(admin.calls, [
+    ['rpc', 'app_admin_delete_tenant', { p_caller: 'admin-1', p_shop_id: 'shop-1', p_confirm_name: 'Test Shop' }],
+    ['deleteUser', 'owner-a'],
+    ['deleteUser', 'staff-b'],
+  ])
+})
+
+test('a shop is not deleted by a caller the database refuses', async () => {
+  const admin = fakeAdmin({ rpcError: { code: '42501', message: 'Only the app administrator can do this.' } })
+  const result = await handleStaffAction({
+    action: 'tenant-delete', input: { shopId: 'shop-1', confirmName: 'Test Shop' }, callerId: 'owner-1', admin,
+  })
+  assert.equal(result.status, 403)
+  assert.ok(!admin.calls.some(call => call[0] === 'deleteUser'))
+})

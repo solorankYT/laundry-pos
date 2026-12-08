@@ -75,7 +75,7 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
 
 ## Staff accounts
 
-Owners add and manage their own staff on the **Staff** page. Creating a login and setting a password need Supabase's secret key, so the app asks the `manage-staff` Edge Function to do those two steps; the database checks that the caller is an active owner of the same shop.
+Owners add and manage their own staff on the **Staff** page. Creating a login, setting a password and deleting a login need Supabase's secret key, so the app asks the `manage-staff` Edge Function to do those steps; the database checks that the caller is an active owner of the same shop. An account can be deleted only if it was never used (no orders, payments, cash or expenses); otherwise turn it off. The function is also how the app admin deletes a whole shop and its logins, so redeploy it after `20261223000000_more_deletes.sql`.
 
 One-time setup:
 
@@ -175,6 +175,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/expenses.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customers.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sales_target.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/premium.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/deletes.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

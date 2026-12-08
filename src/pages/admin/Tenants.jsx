@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Plus, Search } from 'lucide-react'
 import { useRpc } from '../../hooks/useRpc'
 import { button } from '../../components/orders/buttons'
@@ -22,6 +22,7 @@ const FILTERS = [
 // The app admin's home: every shop, what it pays, and whether this month is paid.
 export default function Tenants() {
   const { data: tenants, error, reload } = useRpc('admin_tenants')
+  const deleted = useLocation().state // { deletedShop, loginsLeft } after deleting a shop
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [paying, setPaying] = useState(null)
@@ -51,6 +52,12 @@ export default function Tenants() {
         </button>
       </header>
 
+      {deleted?.deletedShop && (
+        <p role="status" className="rounded-control bg-success-bg px-4 py-3 text-sm text-success">
+          {deleted.deletedShop} was deleted.
+          {deleted.loginsLeft > 0 && ` ${deleted.loginsLeft} staff login${deleted.loginsLeft === 1 ? '' : 's'} could not be removed; they belong to no shop and can see nothing.`}
+        </p>
+      )}
       {error && <LoadError message={error} onRetry={reload} />}
       {tenants === undefined && !error && <div role="status" aria-label="Loading tenants" className="space-y-3">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-16" />)}</div>}
 
