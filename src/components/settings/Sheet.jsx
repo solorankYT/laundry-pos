@@ -2,19 +2,20 @@ import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 
 // A panel for editing: slides up from the bottom on phones, centred on larger screens.
-// Escape and the dimmed background close it, except while it is saving (busy).
-export default function Sheet({ title, onClose, children, busy }) {
+// Escape and the dimmed background close it, except while it is saving (busy), or with
+// keepOpen, where only the close button does (so a stray tap cannot lose work in progress).
+export default function Sheet({ title, onClose, children, busy, keepOpen }) {
   const closeRef = useRef(null)
   useEffect(() => {
     closeRef.current?.focus()
-    const onKey = event => { if (event.key === 'Escape' && !busy) onClose() }
+    const onKey = event => { if (event.key === 'Escape' && !busy && !keepOpen) onClose() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, busy])
+  }, [onClose, busy, keepOpen])
 
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
-      <button type="button" tabIndex={-1} aria-label="Close" onClick={() => !busy && onClose()} className="absolute inset-0 bg-scrim" />
+      <button type="button" tabIndex={-1} aria-label="Close" onClick={() => !busy && !keepOpen && onClose()} className="absolute inset-0 bg-scrim" />
       <section
         role="dialog"
         aria-modal="true"

@@ -1,25 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDownToLine, ArrowLeft, Check, ChevronRight, CircleCheck, MinusCircle, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, Check, ChevronRight, MinusCircle, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
 import { BUTTON, button } from '../components/orders/buttons'
 import Notice from '../components/ui/Notice'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
-import ShiftBalance from '../components/cash/ShiftBalance'
 import { peso } from '../components/orders/orderData'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
 import CashCount from '../components/cash/CashCount'
-import { BILLS, countPayload, countTotal, emptyCount } from '../components/cash/cashMath'
+import { countPayload, emptyCount } from '../components/cash/cashMath'
+import EndShift from '../components/cash/EndShift'
+import { BIG_PRIMARY, BIG_SECONDARY } from '../components/cash/cashStyles'
+import { Difference, ExplainDifference, Instructions, Line, MoneyField } from '../components/cash/CashParts'
 
 const time = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit' })
 const day = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric' })
 const when = (value) => `${day.format(new Date(value))}, ${time.format(new Date(value))}`
 
 const CASH_OUT_REASONS = ['Detergent', 'Fabric softener', 'Plastic bags', 'Water', 'Load / fare']
-const pesoInput = (text) => text.replace(/[^\d.]/g, '')
-const MONEY_INPUT = 'num h-14 w-full rounded-control border border-line bg-surface pl-9 pr-3.5 text-title text-uling placeholder:text-muted outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink'
 
 // The cash drawer, as three steps staff follow every shift:
 // 1. count the change at the start, 2. write down money taken out, 3. count and hand over at the end.
@@ -53,7 +53,7 @@ export default function Cash() {
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
       <header>
         <h1 className="text-title text-uling">Cash</h1>
-        <p className="mt-1 text-base text-muted">Follow the steps below every shift. The app tells you what to do next.</p>
+        <p className="mt-1 text-lg text-muted">Do the steps below every shift. The app tells you what to do.</p>
       </header>
 
       {loadError ? (
@@ -77,13 +77,13 @@ export default function Cash() {
               <section aria-labelledby="shift-heading" className="rounded-card border-2 border-tina-ink bg-surface">
                 <div className="border-b border-line p-5">
                   <StepLabel n={2}>While you work</StepLabel>
-                  <h2 id="shift-heading" className="text-section text-uling">Your shift is open</h2>
-                  <p className="mt-0.5 text-sm text-muted">
+                  <h2 id="shift-heading" className="text-title text-uling">Your shift is open</h2>
+                  <p className="mt-1 text-base text-muted">
                     Started {when(shift.opened_at)}. {shift.opening_checked_by || 'Someone'} counted {peso(shift.opening_counted)} at the start.
                   </p>
                 </div>
 
-                <div className="border-b border-line px-5 pt-3">
+                {owner && <div className="border-b border-line px-5 pt-3">
                   <p className="text-xs font-semibold uppercase tracking-wide text-muted">Payments so far</p>
                   <dl className="grid grid-cols-3 divide-x divide-line text-center">
                     {[['Cash', shift.payments.cash], ['GCash', shift.payments.gcash], ['Other', shift.payments.other]].map(([label, count]) => (
@@ -93,17 +93,17 @@ export default function Cash() {
                       </div>
                     ))}
                   </dl>
-                </div>
+                </div>}
 
                 <div className="space-y-3 p-5">
                   <div>
-                    <h3 className="text-base font-semibold text-uling">Did you take money from the drawer?</h3>
-                    <p className="mt-0.5 text-sm text-muted">
-                      For example, to buy detergent or plastic bags. Write it down <strong className="text-uling">right away</strong> so the count at the end is correct.
+                    <h3 className="text-section text-uling">Did you take money from the drawer?</h3>
+                    <p className="mt-1 text-base text-muted">
+                      For example, to buy detergent. Tap the button <strong className="text-uling">right away</strong>, so the money adds up at the end.
                     </p>
                   </div>
-                  <button type="button" onClick={() => setSheet({ kind: 'cash-out' })} className={`w-full ${button('secondary')}`}>
-                    <MinusCircle size={20} aria-hidden="true" />
+                  <button type="button" onClick={() => setSheet({ kind: 'cash-out' })} className={`w-full ${BIG_SECONDARY}`}>
+                    <MinusCircle size={24} aria-hidden="true" className="shrink-0" />
                     I took money from the drawer
                   </button>
                   {cashOuts.length > 0 && (
@@ -124,9 +124,9 @@ export default function Cash() {
 
               <section aria-labelledby="end-heading" className="rounded-card border border-line bg-surface p-5">
                 <StepLabel n={3}>When your shift is over</StepLabel>
-                <h2 id="end-heading" className="text-section text-uling">Count the money and hand it over</h2>
-                <p className="mt-1 text-sm text-muted">Tap the button when you are going home. The app will guide you one step at a time.</p>
-                <button type="button" onClick={() => setSheet({ kind: 'close', shift, changeFund: drawer.change_fund })} className={`mt-4 w-full ${button('primary')} ${BUTTON.counter}`}>
+                <h2 id="end-heading" className="text-title text-uling">Going home?</h2>
+                <p className="mt-1 text-base text-muted">Tap the button. The app will help you count the money, one step at a time.</p>
+                <button type="button" onClick={() => setSheet({ kind: 'close', shift, changeFund: drawer.change_fund })} className={`mt-4 w-full ${BIG_PRIMARY}`}>
                   End my shift
                 </button>
               </section>
@@ -139,7 +139,7 @@ export default function Cash() {
 
       {sheet?.kind === 'cash-out' && <CashOut onClose={close} onSaved={reload} />}
       {/* The sheet keeps its own copy: after closing, the drawer reloads with no open shift. */}
-      {sheet?.kind === 'close' && <CloseShift shift={sheet.shift} changeFund={sheet.changeFund} onClose={close} onSaved={reload} />}
+      {sheet?.kind === 'close' && <EndShift shift={sheet.shift} changeFund={sheet.changeFund} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'receive' && <ReceiveCash shift={sheet.shift} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'details' && <ShiftDetails shift={sheet.shift} onClose={close} />}
       {sheet?.kind === 'change-fund' && <ChangeFund amount={drawer?.change_fund} onClose={close} onSaved={reload} />}
@@ -178,33 +178,6 @@ function StepLabel({ n, children }) {
   return <p className="mb-0.5 text-sm font-semibold text-tina-ink">Step {n} · {children}</p>
 }
 
-// A numbered instruction list in big, plain words.
-function Instructions({ items }) {
-  return (
-    <ol className="space-y-2.5">
-      {items.map((item, i) => (
-        <li key={i} className="flex gap-3 text-base text-uling">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-tina text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
-          <span className="pt-0.5">{item}</span>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-function MoneyField({ label, hint, value, onChange, autoFocus }) {
-  return (
-    <label className="block">
-      <span className="block text-base font-semibold text-uling">{label}</span>
-      {hint && <span className="block text-sm text-muted">{hint}</span>}
-      <span className="relative mt-1.5 block">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-section text-muted" aria-hidden="true">₱</span>
-        <input inputMode="decimal" value={value} onChange={e => onChange(pesoInput(e.target.value))} autoFocus={autoFocus} placeholder="0" className={MONEY_INPUT} />
-      </span>
-    </label>
-  )
-}
-
 function StartCheck({ expected, lastClosed, onDone }) {
   const [different, setDifferent] = useState(false)
   const [amount, setAmount] = useState('')
@@ -224,8 +197,8 @@ function StartCheck({ expected, lastClosed, onDone }) {
     <section aria-labelledby="start-heading" className="space-y-4 rounded-card border-2 border-tina-ink bg-surface p-5">
       <div>
         <StepLabel n={1}>Before you start working</StepLabel>
-        <h2 id="start-heading" className="text-section text-uling">Count the change in the drawer</h2>
-        {lastClosed && <p className="mt-0.5 text-sm text-muted">The last shift was closed by {lastClosed.closed_by}, {when(lastClosed.closed_at)}.</p>}
+        <h2 id="start-heading" className="text-title text-uling">Count the money in the drawer</h2>
+        {lastClosed && <p className="mt-1 text-sm text-muted">The last shift was closed by {lastClosed.closed_by}, {when(lastClosed.closed_at)}.</p>}
       </div>
 
       <Instructions items={[
@@ -240,30 +213,30 @@ function StartCheck({ expected, lastClosed, onDone }) {
         >
           <MoneyField
             label="How much did you count?"
-            hint="That is OK. Type the amount you really counted. The owner will see it."
+            hint="That is OK. Type the amount you counted."
             value={amount}
             onChange={setAmount}
             autoFocus
           />
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setDifferent(false)} disabled={busy} className={`${button('secondary')} ${BUTTON.counter}`}>
-              <ArrowLeft size={20} aria-hidden="true" /> Back
-            </button>
-            <button type="submit" disabled={busy || amount === ''} className={`${button('primary')} ${BUTTON.counter}`}>
+          <div className="grid gap-2">
+            <button type="submit" disabled={busy || amount === ''} className={BIG_PRIMARY}>
               {busy ? 'Saving…' : 'Save'}
+            </button>
+            <button type="button" onClick={() => setDifferent(false)} disabled={busy} className={BIG_SECONDARY}>
+              <ArrowLeft size={22} aria-hidden="true" /> Back
             </button>
           </div>
         </form>
       ) : (
         <>
           <p className="rounded-card bg-tina-50 p-4 text-center text-lg text-uling">
-            Is it exactly <strong className="num text-title">{peso(expected)}</strong>?
+            Is it exactly<br /><strong className="num text-money-sm">{peso(expected)}?</strong>
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <button type="button" onClick={() => confirm(Number(expected))} disabled={busy} className={`${button('primary')} ${BUTTON.counter}`}>
-              <Check size={20} aria-hidden="true" /> {busy ? 'Saving…' : `Yes, it is ${peso(expected)}`}
+          <div className="grid gap-2">
+            <button type="button" onClick={() => confirm(Number(expected))} disabled={busy} className={BIG_PRIMARY}>
+              <Check size={22} aria-hidden="true" /> {busy ? 'Saving…' : `Yes, it is ${peso(expected)}`}
             </button>
-            <button type="button" onClick={() => setDifferent(true)} disabled={busy} className={`${button('secondary')} ${BUTTON.counter}`}>
+            <button type="button" onClick={() => setDifferent(true)} disabled={busy} className={BIG_SECONDARY}>
               No, it is a different amount
             </button>
           </div>
@@ -349,274 +322,33 @@ function CashOut({ onClose, onSaved }) {
   return (
     <Sheet title="Money taken from the drawer" onClose={onClose} busy={busy}>
       <form onSubmit={save} className="space-y-5" noValidate>
-        <MoneyField label="1. How much did you take?" value={amount} onChange={setAmount} autoFocus />
+        <MoneyField label="1. How much money did you take?" value={amount} onChange={setAmount} autoFocus />
         <fieldset>
-          <legend className="text-base font-semibold text-uling">2. What did you buy?</legend>
-          <div className="mt-1.5 flex flex-wrap gap-2">
+          <legend className="text-lg font-semibold text-uling">2. What did you buy?</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
             {CASH_OUT_REASONS.map(option => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={reason === option}
                 onClick={() => setReason(option)}
-                className={`inline-flex min-h-12 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${reason === option ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+                className={`inline-flex min-h-14 items-center justify-center gap-1.5 rounded-control border-2 px-3 text-base font-medium ${reason === option ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
               >
                 {reason === option && <Check size={16} strokeWidth={3} aria-hidden="true" />}
                 {option}
               </button>
             ))}
           </div>
-          <input aria-label="Something else? Type it here" value={reason} onChange={e => setReason(e.target.value)} maxLength={120} placeholder="Something else? Type it here" className={INPUT} />
+          <input aria-label="Something else? Type it here" value={CASH_OUT_REASONS.includes(reason) ? '' : reason} onChange={e => setReason(e.target.value)} maxLength={120} placeholder="Something else? Type it here" className={`${INPUT} h-14 text-lg`} />
         </fieldset>
         <Notice tone="info">
-          <strong>Keep the receipt</strong> and give it to the owner.
+          <span className="text-base"><strong>Keep the receipt</strong> and give it to the owner.</span>
         </Notice>
         {error && <Notice>{error}</Notice>}
-        <button type="submit" disabled={busy} className={`w-full ${button('primary')} ${BUTTON.counter}`}>
+        <button type="submit" disabled={busy} className={`w-full ${BIG_PRIMARY}`}>
           {busy ? 'Saving…' : ready ? `Save ${peso(Number(amount))} for ${reason.trim()}` : 'Save'}
         </button>
       </form>
-    </Sheet>
-  )
-}
-
-function Difference({ amount }) {
-  return <ShiftBalance amount={amount} />
-}
-
-function Line({ label, value, strong }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-3 py-1.5 ${strong ? 'border-t border-line pt-2.5 font-semibold text-uling' : 'text-uling'}`}>
-      <dt className="text-sm">{label}</dt>
-      <dd className="num text-sm">{value}</dd>
-    </div>
-  )
-}
-
-// A big, plain-words result of a count: correct, short or over.
-function BalanceBanner({ difference }) {
-  const value = Number(difference)
-  const [tone, Icon, title, detail] = Math.abs(value) < 0.005
-    ? ['bg-success-bg text-success', CircleCheck, 'The money is correct', 'What you counted matches what should be in the drawer.']
-    : value < 0
-      ? ['bg-danger-bg text-danger', TrendingDown, `Short by ${peso(Math.abs(value))}`, `There is ${peso(Math.abs(value))} less than there should be.`]
-      : ['bg-warning-bg text-warning', TrendingUp, `Over by ${peso(value)}`, `There is ${peso(value)} more than there should be.`]
-  return (
-    <div role="status" className={`flex items-start gap-3 rounded-card p-4 ${tone}`}>
-      <Icon size={28} strokeWidth={2} aria-hidden="true" className="shrink-0" />
-      <div>
-        <p className="text-section">{title}</p>
-        <p className="mt-0.5 text-sm">{detail}</p>
-      </div>
-    </div>
-  )
-}
-
-// A required reason when the count does not match. Written once.
-function ExplainDifference({ shiftId, kind, onSaved }) {
-  const [note, setNote] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  async function save() {
-    if (!note.trim()) return setError('Write what happened.')
-    setBusy(true)
-    setError('')
-    const { error: failure } = await supabase.rpc('explain_cash_difference', { p_shift_id: shiftId, p_kind: kind, p_note: note.trim() })
-    setBusy(false)
-    if (failure) return setError(saveError(failure))
-    onSaved()
-  }
-  return (
-    <div className="space-y-2">
-      <label className="block">
-        <span className="block text-base font-semibold text-uling">What happened?</span>
-        <span className="block text-sm text-muted">Write it in your own words. You need to do this before you can finish.</span>
-        <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={300} rows={3} placeholder="For example: gave ₱50 too much change, or forgot to write down money for detergent" className={`${INPUT} h-auto py-2.5`} />
-      </label>
-      {error && <Notice>{error}</Notice>}
-      <button type="button" onClick={save} disabled={busy} className={`w-full ${button('primary')} ${BUTTON.counter}`}>{busy ? 'Saving…' : 'Save and continue'}</button>
-    </div>
-  )
-}
-
-function WizardStep({ n, of, title, children }) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <div className="flex gap-1.5" aria-hidden="true">
-          {Array.from({ length: of }, (_, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < n ? 'bg-tina' : 'bg-line'}`} />
-          ))}
-        </div>
-        <p className="mt-3 text-sm font-semibold text-tina-ink">Step {n} of {of}</p>
-        <h3 className="text-section text-uling">{title}</h3>
-      </div>
-      {children}
-    </div>
-  )
-}
-
-// End of shift, one step at a time: take the money out, count it, check, then see what goes in the envelope.
-function CloseShift({ shift, changeFund, onClose, onSaved }) {
-  const fund = Number(changeFund ?? 0)
-  const [step, setStep] = useState('prepare')
-  const [count, setCount] = useState(emptyCount)
-  const [leave, setLeave] = useState('')
-  const [editLeave, setEditLeave] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [result, setResult] = useState(null)
-  const [explained, setExplained] = useState(false)
-  const total = countTotal(count)
-  const keep = editLeave ? (leave === '' ? NaN : Number(leave)) : Math.min(fund, total)
-  const leaveOk = keep >= 0 && keep <= total
-
-  async function submit() {
-    if (!(total > 0)) return setError('Count the money first.')
-    if (!leaveOk) return setError(`The change to leave must be between ₱0 and ${peso(total)}.`)
-    setBusy(true)
-    setError('')
-    const { data, error: failure } = await supabase.rpc('close_shift', {
-      p_shift_id: shift.id, p_denominations: countPayload(count), p_left_in_drawer: keep,
-    })
-    setBusy(false)
-    if (failure) return setError(saveError(failure))
-    setResult(data)
-    onSaved()
-  }
-
-  if (result) {
-    const off = Math.abs(Number(result.difference)) >= 0.005
-    const mustExplain = off && !explained
-    const toRemit = Number(result.to_remit)
-    return (
-      <Sheet title="Shift closed" onClose={onClose} busy={mustExplain}>
-        <div className="space-y-5">
-          <BalanceBanner difference={result.difference} />
-
-          {mustExplain ? (
-            <ExplainDifference shiftId={result.shift_id} kind="count" onSaved={() => setExplained(true)} />
-          ) : (
-            <div className="space-y-3">
-              <h3 className="text-section text-uling">What to do now</h3>
-              <Instructions items={[
-                toRemit > 0
-                  ? <>Put <strong className="num">{peso(toRemit)}</strong> in an envelope.</>
-                  : <>Nothing goes in the envelope this time.</>,
-                <>Leave <strong className="num">{peso(result.left_in_drawer)}</strong> in the drawer for change.</>,
-                toRemit > 0 ? 'Give the envelope to the owner.' : 'You are done. Thank you!',
-              ]} />
-              {(Number(result.gcash_sales) > 0 || Number(result.other_sales) > 0) && (
-                <p className="rounded-control bg-puti p-3 text-sm text-uling">
-                  GCash and other payments are not in the drawer, so they are not in the envelope.{' '}
-                  {Number(result.gcash_sales) > 0 && <>GCash: <strong className="num">{peso(result.gcash_sales)}</strong> ({result.gcash_count}). </>}
-                  {Number(result.other_sales) > 0 && <>Other: <strong className="num">{peso(result.other_sales)}</strong> ({result.other_count}). </>}
-                  The owner checks these.
-                </p>
-              )}
-            </div>
-          )}
-
-          <details open={off} className="rounded-card border border-line p-4">
-            <summary className="min-h-6 cursor-pointer text-sm font-semibold text-uling">How the app got this</summary>
-            <dl className="mt-2">
-              <Line label="Change at the start" value={peso(result.opening)} />
-              <Line label={`+ Cash payments (${result.cash_count})`} value={peso(result.cash_sales)} />
-              <Line label="− Money taken out" value={peso(result.cash_out_total)} />
-              <Line label="Should be in the drawer" value={peso(result.expected)} strong />
-              <Line label="You counted" value={peso(result.counted)} />
-              <div className="flex items-baseline justify-between pt-1">
-                <dt className="text-sm text-uling">Difference</dt>
-                <dd className="text-sm"><Difference amount={result.difference} /></dd>
-              </div>
-            </dl>
-          </details>
-
-          {!mustExplain && <button type="button" onClick={onClose} className={`w-full ${button('primary')} ${BUTTON.counter}`}>Done</button>}
-        </div>
-      </Sheet>
-    )
-  }
-
-  return (
-    <Sheet title="End my shift" onClose={onClose} busy={busy}>
-      {step === 'prepare' && (
-        <WizardStep n={1} of={3} title="Take out all the money">
-          <Instructions items={[
-            <>Take <strong>all</strong> the money out of the drawer, including the change.</>,
-            <>Sort the bills into piles: {BILLS.map(bill => `₱${bill.toLocaleString('en-PH')}`).join(', ')}.</>,
-            'Put all the coins together.',
-          ]} />
-          <Notice tone="info">Count only the real money in the drawer. Do not count GCash.</Notice>
-          <button type="button" onClick={() => setStep('count')} className={`w-full ${button('primary')} ${BUTTON.counter}`}>
-            I am ready, start counting
-          </button>
-        </WizardStep>
-      )}
-
-      {step === 'count' && (
-        <WizardStep n={2} of={3} title="Count each pile">
-          <p className="text-base text-uling">For each bill, type how many you have, or tap <strong>+</strong> once for every bill.</p>
-          <CashCount value={count} onChange={next => { setCount(next); setError('') }} disabled={busy} />
-          {error && <Notice>{error}</Notice>}
-          <div className="grid grid-cols-[auto_1fr] gap-2">
-            <button type="button" onClick={() => setStep('prepare')} className={`${button('secondary')} ${BUTTON.counter}`}>
-              <ArrowLeft size={20} aria-hidden="true" /> Back
-            </button>
-            <button
-              type="button"
-              onClick={() => { if (!(total > 0)) return setError('Count the money first. Type how many of each bill you have.'); setError(''); setStep('confirm') }}
-              className={`${button('primary')} ${BUTTON.counter}`}
-            >
-              Next
-            </button>
-          </div>
-        </WizardStep>
-      )}
-
-      {step === 'confirm' && (
-        <WizardStep n={3} of={3} title="Check and finish">
-          <div className="divide-y divide-line overflow-hidden rounded-card border border-line">
-            <div className="flex items-center justify-between gap-3 p-4">
-              <div>
-                <p className="text-sm text-muted">You counted</p>
-                <p className="num text-title text-uling">{peso(total)}</p>
-              </div>
-              <button type="button" onClick={() => setStep('count')} disabled={busy} className="min-h-12 text-sm font-semibold text-tina-ink underline underline-offset-4">Count again</button>
-            </div>
-            <div className="p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm text-muted">Leave in the drawer for change</p>
-                  <p className="num text-section text-uling">{leaveOk ? peso(keep) : '—'}</p>
-                </div>
-                {!editLeave && (
-                  <button type="button" onClick={() => { setEditLeave(true); setLeave(String(keep)) }} disabled={busy} className="min-h-12 text-sm font-semibold text-tina-ink underline underline-offset-4">Change</button>
-                )}
-              </div>
-              {editLeave && (
-                <div className="mt-2">
-                  <MoneyField label="How much will you leave?" hint={`Usually ${peso(fund)}. Change it only if the owner told you to.`} value={leave} onChange={value => { setLeave(value); setError('') }} autoFocus />
-                </div>
-              )}
-            </div>
-            <div className="bg-tina-50 p-4">
-              <p className="text-sm font-medium text-uling">Put in the envelope for the owner</p>
-              <p className="num text-title text-uling">{leaveOk ? peso(total - keep) : '—'}</p>
-            </div>
-          </div>
-          <Notice tone="warning">Check the numbers. After you tap Finish, the count can’t be changed.</Notice>
-          {error && <Notice>{error}</Notice>}
-          <div className="grid grid-cols-[auto_1fr] gap-2">
-            <button type="button" onClick={() => setStep('count')} disabled={busy} className={`${button('secondary')} ${BUTTON.counter}`}>
-              <ArrowLeft size={20} aria-hidden="true" /> Back
-            </button>
-            <button type="button" onClick={submit} disabled={busy || !leaveOk} className={`${button('primary')} ${BUTTON.counter}`}>
-              {busy ? 'Closing the shift…' : 'Finish'}
-            </button>
-          </div>
-        </WizardStep>
-      )}
     </Sheet>
   )
 }
