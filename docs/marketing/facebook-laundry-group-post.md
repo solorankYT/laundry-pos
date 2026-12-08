@@ -6,7 +6,7 @@ Ready to copy and paste. Replace `[...]` before posting.
 
 Mga ka-laundry, may POS na po para talaga sa laundry shop. 🧺
 
-Ito si **Labada**. Phone o tablet lang, may POS na kayo. Walang ida-download, walang computer na bibilhin.
+Ito si **Labada**. Phone o tablet lang, may POS na kayo. At **kahit wala ka sa shop, kita mo ang lahat sa phone mo.** Walang ida-download, walang computer na bibilhin.
 
 **Ano'ng kaya niya:**
 
@@ -16,7 +16,7 @@ Ito si **Labada**. Phone o tablet lang, may POS na kayo. Walang ida-download, wa
 🔒 **Hindi mare-release** ang laundry hangga't hindi bayad.
 💰 Bilang ng **kaha every shift**. Kita mo agad kung may kulang, at bakit.
 👥 May **sariling login ang bawat staff**, kaya alam mo kung sino ang gumawa ng order at tumanggap ng bayad.
-📊 **Benta mo today**, makikita mo kahit nasa bahay ka.
+📊 **Kahit wala ka sa shop**, kita mo sa phone mo ang orders, bayad at benta today, as in real time.
 
 **Gaano kadali?**
 Pili ng service ➜ lagay ng kilo ➜ Save. Labas na ang claim stub. Ganun lang. 👌
