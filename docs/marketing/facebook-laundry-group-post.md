@@ -35,7 +35,7 @@ Kami na rin ang magse-set up ng shop at price list mo.
 
 Ready-made in [`facebook-images/`](facebook-images/), 4:5 portrait (Facebook's best size for the feed). Upload all six in order; the first four show in the grid.
 
-1. `1-hawak-mo-ang-shop.png`: cover, with the free 14 days
+1. `1-hawak-mo-ang-shop.png`: cover: big "Laundry POS" headline, the dashboard, feature cards and the free 14 days
 2. `2-claim-stub.png`: order to claim stub, price computed from the kilo
 3. `3-benta-kahit-wala-sa-shop.png`: owner sees today's sales from anywhere
 4. `4-walang-lalabas-nang-hindi-bayad.png`: unpaid orders can't be released, auto text when ready
