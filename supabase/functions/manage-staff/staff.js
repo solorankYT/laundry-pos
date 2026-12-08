@@ -87,9 +87,39 @@ const isRole = (role) => role === 'manager' || role === 'employee'
 // Deleting: 'delete' ({ userId }) for owners and 'tenant-delete-staff' ({ userId }) for the app admin
 // remove a staff login that was never used; 'tenant-delete' ({ shopId, confirmName }) removes a
 // whole shop and its staff logins (app admin only).
+// Changing an email: 'change-email' ({ email, password }) changes the owner's own login email and
+// needs their current password; with { userId, email } an owner changes the email of someone on
+// their staff (no password: they can already give that person a new one).
 // callerId: the signed-in user, checked by the caller of this function.
 // admin: a Supabase client with the secret (service role) key.
-export async function handleStaffAction({ action, input, callerId, admin, makePassword = temporaryPassword }) {
+// verifyPassword(email, password): resolves true when the password is right for that login.
+export async function handleStaffAction({ action, input, callerId, admin, makePassword = temporaryPassword, verifyPassword }) {
+  if (action === 'change-email') {
+    const userId = String(input?.userId ?? '') || callerId
+    const self = userId === callerId
+    const email = cleanEmail(input?.email)
+    if (!email) return fail(400, 'Enter a valid email address.')
+
+    const { data: current, error } = await admin.rpc('staff_admin_email_check', { p_caller: callerId, p_user_id: userId })
+    if (error) return databaseFailure(error, 'The email could not be changed. Try again.')
+    if (current === email) return { status: 200, body: { email } }
+
+    if (self) {
+      const password = String(input?.password ?? '')
+      if (!password) return fail(400, 'Enter your current password.')
+      if (!verifyPassword || !(await verifyPassword(current, password))) return fail(403, 'That password is not right.')
+    }
+
+    const { error: updateError } = await admin.auth.admin.updateUserById(userId, { email, email_confirm: true })
+    if (updateError) {
+      if (updateError.code === 'email_exists' || /already/i.test(updateError.message ?? '')) {
+        return fail(409, 'This email already has an account. Use a different email.')
+      }
+      return fail(500, 'The email could not be changed. Try again.')
+    }
+    return { status: 200, body: { email } }
+  }
+
   if (action === 'add' || action === 'tenant-add-staff') {
     const email = cleanEmail(input?.email)
     const name = String(input?.name ?? '').trim()

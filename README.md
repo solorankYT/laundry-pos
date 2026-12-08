@@ -73,6 +73,17 @@ Run these in the SQL Editor. The helper functions are not callable from the app.
    To disable POS access for a departing cashier, set their `active` flag to `false` in `staff_profiles`. Keep the profile so records retain their staff attribution. To suspend a whole shop (for example, an unpaid subscription), set `active` to `false` in `shops`. Its staff lose access to all shop data until you turn it back on.
 3. Add the shop's services and add-ons. Owners and managers can do this themselves on the app's **Services** page, which also sets the order they appear in, hides or deletes items, and sets the discount options and who may give discounts. To set them up yourself instead, use the Table Editor with the shop's `shop_id`, or the queries in [docs/admin-queries.md](docs/admin-queries.md). For a shop that charges by weight, set a service's `pricing` to `per_kg` and its `price` to the price per kilo; `minimum_kg` (optional) is the least the customer pays for, such as 5. Cashiers then type the weight instead of a count. Leave `pricing` as `fixed` for prices per load or piece. A shop can mix both. Set names, prices in pesos, and whether each item is active. Verify the prices against the shop's price list. Deactivate an item when it is discontinued so historical orders keep their original details.
 
+## Owners set up their own shop
+
+Owners change these themselves in **Settings**, without asking you:
+
+- **Shop name.** It is what the app shows at the top of the menu and in the browser tab, and what claim stubs print. Labada appears only as a small "Powered by Labada" line.
+- **Their own name and sign-in email.** Changing the email needs their current password. The new email works right away; no confirmation email is sent.
+
+On the **Staff** page they can also fix a staff member's sign-in email (for example one added with a typo); that person's password stays the same.
+
+One-time setup: run `supabase/migrations/20261224000000_owner_self_service.sql` in the SQL Editor, then redeploy the `manage-staff` function (see below), which changes the emails.
+
 ## Staff accounts
 
 Owners add and manage their own staff on the **Staff** page. Creating a login, setting a password and deleting a login need Supabase's secret key, so the app asks the `manage-staff` Edge Function to do those steps; the database checks that the caller is an active owner of the same shop. An account can be deleted only if it was never used (no orders, payments, cash or expenses); otherwise turn it off. The function is also how the app admin deletes a whole shop and its logins, so redeploy it after `20261223000000_more_deletes.sql`.

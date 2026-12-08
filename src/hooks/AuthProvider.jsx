@@ -93,6 +93,18 @@ export default function AuthProvider({ children }) {
     setAttempt(attempt => attempt + 1)
   }
 
+  // After the owner renames the shop: show the new name everywhere without signing in again.
+  const refreshShop = async () => {
+    const { data } = await supabase.from('shops').select('id,name').maybeSingle()
+    if (data) setStaff(previous => ({ ...previous, shop: data }))
+  }
+
+  // After a login email changes: a new session carries the new email.
+  const refreshUser = async () => {
+    const { data } = await supabase.auth.refreshSession()
+    if (data?.user) setStaff(previous => ({ ...previous, user: data.user }))
+  }
+
   const signOut = async () => {
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) throw error
@@ -107,6 +119,8 @@ export default function AuthProvider({ children }) {
       passwordChangeRequired: recovering || staff.mustChangePassword,
       recovering,
       changePassword,
+      refreshShop,
+      refreshUser,
       retryAccess: () => setAttempt(attempt => attempt + 1),
       signIn,
       signOut,

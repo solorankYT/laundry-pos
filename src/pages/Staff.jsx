@@ -155,22 +155,36 @@ function EditStaff({ person, onClose, onSaved }) {
   const [name, setName] = useState(person.display_name)
   const [role, setRole] = useState(person.role)
   const [active, setActive] = useState(person.active)
+  const [email, setEmail] = useState(person.email ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [confirmReset, setConfirmReset] = useState(false)
   const [result, setResult] = useState(null)
-  const changed = name.trim() !== person.display_name || role !== person.role || active !== person.active
+  const emailChanged = !person.is_me && email.trim().toLowerCase() !== (person.email ?? '').toLowerCase()
+  const changed = name.trim() !== person.display_name || role !== person.role || active !== person.active || emailChanged
 
   async function save(event) {
     event.preventDefault()
     if (!name.trim()) return setError('Enter their name.')
+    if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.')
     setBusy(true)
     setError('')
     const { error: failure } = await supabase.rpc('save_staff', {
       p_user_id: person.user_id, p_display_name: name.trim(), p_role: role, p_active: active,
     })
+    if (failure) {
+      setBusy(false)
+      return setError(saveError(failure))
+    }
+    if (emailChanged) {
+      const { error: emailFailure } = await manageStaff({ action: 'change-email', userId: person.user_id, email: email.trim() })
+      if (emailFailure) {
+        setBusy(false)
+        onSaved()
+        return setError(`The other changes were saved, but not the email: ${emailFailure}`)
+      }
+    }
     setBusy(false)
-    if (failure) return setError(saveError(failure))
     onSaved()
     onClose()
   }
@@ -197,11 +211,19 @@ function EditStaff({ person, onClose, onSaved }) {
   return (
     <Sheet title={person.is_me ? 'Your details' : person.display_name} onClose={onClose} busy={busy}>
       <form onSubmit={save} className="space-y-4" noValidate>
-        <p className="break-all text-sm text-muted">{person.email}</p>
         <label className="block text-sm font-medium text-uling">
           Name
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} autoComplete="off" className={INPUT} />
         </label>
+        {person.is_me ? (
+          <p className="break-all text-sm text-muted">{person.email} · change your email in Settings.</p>
+        ) : (
+          <label className="block text-sm font-medium text-uling">
+            Sign-in email
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} autoComplete="off" className={INPUT} />
+            {emailChanged && <span className="mt-1 block text-sm font-normal text-muted">Tell them: from now on they sign in with this email. Their password stays the same.</span>}
+          </label>
+        )}
         <RolePicker value={role} onChange={setRole} disabled={person.is_me} />
         <button
           type="button"
