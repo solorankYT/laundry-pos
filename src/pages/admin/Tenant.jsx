@@ -74,7 +74,7 @@ export default function Tenant() {
           trialLabel(shop.trial_ends_on),
           shop.premium ? 'Premium' : 'No Premium',
         ].filter(Boolean).join(' · ')} />
-        <Stat label="Orders this month" value={shop.usage.orders_this_month} detail={`${peso(shop.usage.sales_this_month)} · last ${sinceLabel(shop.usage.last_order_at).toLowerCase()}`} />
+        <Stat label="Last used" value={sinceLabel(shop.usage.last_order_at)} detail="When they last took an order" />
         <Stat label="Texts this month" value={smsOn ? `${shop.sms.used_this_month} / ${shop.sms.monthly_limit}` : 'Off'} detail={smsOn ? 'Used / monthly limit' : 'Not sending texts'} />
       </div>
 
@@ -117,7 +117,7 @@ export default function Tenant() {
             title="Point of sale"
             status={shop.active ? 'On' : 'Suspended'}
             on={shop.active}
-            detail={`Orders, payments and claim stubs · ${shop.usage.orders_total} orders so far`}
+            detail="Orders, payments and claim stubs"
             onEdit={open('details')}
             editLabel="Turn on or off"
           />
