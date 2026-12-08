@@ -33,10 +33,16 @@ Kami na rin ang magse-set up ng shop at price list mo.
 
 ## Photos to attach (in this order)
 
-1. A real printed **claim stub** held next to a phone showing the order. Take this one yourself; it sells the post in one look.
-2. `docs/rebrand-screenshots/after/dashboard-phone-light.png` (the shop on the owner's phone, even away from the shop)
-3. `docs/rebrand-screenshots/after/new-order-phone-light.png` (shows how fast an order is made)
-4. `docs/rebrand-screenshots/after/cash-count-phone-light.png` (end-of-shift cash count)
+Ready-made in [`facebook-images/`](facebook-images/), 4:5 portrait (Facebook's best size for the feed). Upload all six in order; the first four show in the grid.
+
+1. `1-hawak-mo-ang-shop.png`: cover, with the free 14 days
+2. `2-claim-stub.png`: order to claim stub, price computed from the kilo
+3. `3-benta-kahit-wala-sa-shop.png`: owner sees today's sales from anywhere
+4. `4-walang-lalabas-nang-hindi-bayad.png`: unpaid orders can't be released, auto text when ready
+5. `5-kaha.png`: short drawer, with the staff's reason
+6. `6-comment-labada.png`: 3 steps, and the call to comment or PM
+
+The screens are the real app with sample data (a made-up shop, "Bula Laundry Hub", and made-up customers). A photo of a real printed stub from your own printer is still a strong extra.
 
 ## PM reply to have ready (for "magkano?")
 
