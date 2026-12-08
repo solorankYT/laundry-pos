@@ -109,7 +109,7 @@ Hi everyone! 👋 We built **Labada**, a point of sale made only for laundry sho
 
 ## Short follow-up comment (post it yourself under the main post)
 
-> Sample claim stub 👆 Ito po ang lumalabas sa printer pagka-save ng order. May claim number, kilo, total at pickup date. Kahit ₱800–₱1,200 na Bluetooth thermal printer sa Shopee/Lazada, pwede na. 🙂
+> Sample claim stub 👆 Ito po ang lumalabas sa printer pagka-save ng order. May claim number, kilo, total at pickup date. Kahit murang 58 mm Bluetooth thermal printer sa Shopee/Lazada, pwede na. 🙂
 
 ## Before posting
 
