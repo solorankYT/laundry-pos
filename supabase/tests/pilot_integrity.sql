@@ -176,21 +176,15 @@ begin
   exception when invalid_parameter_value then null;
   end;
 
-  -- Owners delete unpaid orders (voided ones too), never paid ones.
-  begin
-    perform public.delete_order(released_id);
-    raise exception 'Manager could delete a paid order';
-  exception when invalid_parameter_value then null;
-  end;
+  -- Owners delete orders: unpaid, voided, and paid ones (their payment goes with them).
   perform public.delete_order(edit_id);
   perform public.delete_order(cancelled_id);
-  if exists (select 1 from public.orders where id in (edit_id, cancelled_id))
-      or exists (select 1 from public.order_audit where order_id in (edit_id, cancelled_id))
-      or exists (select 1 from public.order_items where order_id in (edit_id, cancelled_id)) then
+  perform public.delete_order(released_id);
+  if exists (select 1 from public.orders where id in (edit_id, cancelled_id, released_id))
+      or exists (select 1 from public.order_audit where order_id in (edit_id, cancelled_id, released_id))
+      or exists (select 1 from public.order_items where order_id in (edit_id, cancelled_id, released_id))
+      or exists (select 1 from public.order_payments where order_id = released_id) then
     raise exception 'Deleting left the order or its records behind';
-  end if;
-  if not exists (select 1 from public.orders where id = released_id) then
-    raise exception 'A paid order was deleted';
   end if;
 end;
 $$;

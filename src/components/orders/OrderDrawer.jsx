@@ -60,8 +60,6 @@ export default function OrderDrawer({
   const canChangeOrder = !completed && !isPaid
   // A free order counts as paid but has no payment, so it can still be edited or voided.
   const canEditOrder = !completed && (!isPaid || isFree)
-  // Only orders with no payment can be deleted: a payment is in the cash drawer and the reports.
-  const canDeleteOrder = !isPaid || isFree
   const code = orderCode(order)
   const regularPrice = Number(order.subtotal ?? order.total)
   const discounted = regularPrice > Number(order.total)
@@ -418,7 +416,9 @@ export default function OrderDrawer({
             <form className="space-y-3" onSubmit={submitDelete}>
               <p className="text-sm text-uling">
                 <span className="font-semibold">Delete order #{code} for good?</span>{' '}
-                It disappears from orders, history and reports. This cannot be undone.
+                It disappears from orders, history and reports.
+                {isPaid && !isFree && <> Its payment of <span className="num">{peso(order.total)}</span> is removed from sales and the open shift's cash.</>}
+                {' '}This cannot be undone.
               </p>
               <PanelActions
                 label="Delete order"
@@ -474,7 +474,7 @@ export default function OrderDrawer({
                     Void
                   </button>
                 )}
-                {canDeleteOrder && onDelete && (
+                {onDelete && (
                   <button type="button" onClick={() => showPanel('delete')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Trash2 size={20} aria-hidden="true" />
                     Delete
