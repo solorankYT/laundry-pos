@@ -112,9 +112,9 @@ Each branch has one cash drawer, shared by everyone on duty. On the **Cash** pag
 
 Setup: run `supabase/migrations/20261211000000_cash_drawer.sql` in the SQL Editor. Payments taken before it was installed belong to no shift.
 
-## Missed orders (Order date)
+## Order date
 
-If an order was missed during a rush, an **owner** can still add it the next day. On **New order**, set **Order date** to the day the laundry came in, up to 7 days back. The order and its sale count on that day in the dashboard and exports, and the order shows "Added late" with the time it was really entered. A payment taken with it is recorded **now** and goes into today's open cash shift, so closed shifts and their counts never change. Staff cannot change the date, and the date of an existing order cannot be changed.
+An **owner** can add an order under an earlier day, for example one that was not entered during a rush. On **New order**, **Order date** shows "Today"; tap it to pick "Yesterday" or another day up to 7 days back. Future days cannot be picked. The order and its sale count on that day in the dashboard and exports, and the order shows "Added late" with the time it was really entered. A payment taken with it is recorded **now** and goes into today's open cash shift, so closed shifts and their counts never change. Staff cannot change the date, and the date of an existing order cannot be changed.
 
 Setup: run `supabase/migrations/20261226000000_late_orders.sql` in the SQL Editor before deploying the app.
 
