@@ -118,6 +118,10 @@ An **owner** can add an order under an earlier day, for example one that was not
 
 Setup: run `supabase/migrations/20261226000000_late_orders.sql` and then `20261227000000_order_date_any_earlier_day.sql` in the SQL Editor before deploying the app.
 
+## Editing orders
+
+Owners and staff can edit an order until it is released or voided, paid or not. A paid order keeps its total, so its payment and cash shift still match: the name, phone, pickup time, notes and services can change as long as the total stays the same. To change a paid order's price, void it and enter it again. Run `supabase/migrations/20261228000000_edit_paid_orders.sql` in the SQL Editor before deploying the app.
+
 ## Bluetooth thermal printer
 
 Claim stubs can print straight to a 58 mm Bluetooth thermal printer from the browser, with no printer app to buy or install. On the counter device, open **Settings → Claim stub printer**, choose **Bluetooth printer (direct)**, tap **Connect printer**, pick the printer and print a test stub. Each device remembers its own printer and choice; other devices keep the print dialog.
@@ -170,7 +174,7 @@ The sending logic has its own tests: `npm run test:sms`.
 
 - Sign in as a cashier. Create an unpaid order with a service and add-on. Find it by claim number, print the claim stub, and mark it done. Confirm it cannot be released before payment.
 - Record Cash or GCash at pickup, then release the order. Have the manager compare the recorded collection against the closing totals. Run a payment on a different day from order intake and check that it appears on the payment date in Philippine time. Compare the Excel export with the dashboard.
-- Interrupt a checkout in the test project and use the same form’s Retry save button. Verify exactly one complete order and at most one payment appear. Confirm that a manager can void an unpaid order with a reason and that a cashier cannot. Confirm that only a manager sees Edit and Delete on an order, and that deleting a paid order removes its payment from sales. Verify a disabled staff account cannot open order data, and that staff of a second test shop see none of the first shop's orders.
+- Interrupt a checkout in the test project and use the same form’s Retry save button. Verify exactly one complete order and at most one payment appear. Confirm that a manager can void an unpaid order with a reason and that a cashier cannot. Confirm that staff and managers can edit an order until it is released, that a paid order's total cannot change, and that only a manager sees Delete on an order, and that deleting a paid order removes its payment from sales. Verify a disabled staff account cannot open order data, and that staff of a second test shop see none of the first shop's orders.
 - Agree on a paper outage procedure. If the counter loses its connection, use numbered paper entries, then reconcile them against the order list before recording them online. If you closed an unconfirmed checkout, search for it first to avoid entering it twice. The installed web app requires an internet connection for order and payment writes.
 
 Staff can charge less than the regular price, or nothing, with a reason; the order keeps both prices and the dashboard shows the discounts given. The pilot supports full payments. Deposits and refunds need a separate process. Paid and released orders are locked in the POS, so record any refund separately when reconciling the books.
@@ -194,6 +198,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sales_target.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/premium.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/deletes.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/late_orders.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/edit_orders.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

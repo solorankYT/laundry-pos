@@ -58,8 +58,8 @@ export default function OrderDrawer({
   const completed = ['released', 'cancelled'].includes(order.status)
   const isFree = Number(order.total) === 0
   const canChangeOrder = !completed && !isPaid
-  // A free order counts as paid but has no payment, so it can still be edited or voided.
-  const canEditOrder = !completed && (!isPaid || isFree)
+  // Any order still in the shop can be edited; a paid one keeps its total.
+  const canEditOrder = !completed
   const code = orderCode(order)
   const regularPrice = Number(order.subtotal ?? order.total)
   const discounted = regularPrice > Number(order.total)

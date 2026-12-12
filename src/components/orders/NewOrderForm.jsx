@@ -80,6 +80,8 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const request = useRef(null)
   const submittingRef = useRef(false)
   const isEditing = !!order
+  // A paid order can be edited, but its total must stay the same as the payment.
+  const paidTotal = order?.payment_status && Number(order.total) > 0 ? Number(order.total) : null
 
   const [services, setServices] = useState([])
   const [addons, setAddons] = useState([])
@@ -405,6 +407,9 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     if (!serviceCount) errors.services = 'Select at least one service'
     if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
     const missingWeight = Object.values(selectedServices).find(line => isPerKg(line) && !chargedQuantity(line))
+    if (paidTotal !== null && Math.round(charged * 100) !== Math.round(paidTotal * 100)) {
+      errors.submit = `This order is paid, so the total must stay ${peso(paidTotal)}. Void it and enter it again to change the price.`
+    }
     if (isLate && orderDate > today) errors.orderDate = 'Choose today or an earlier day'
     if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
     if (customOn) {
@@ -1011,6 +1016,12 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           <Notice className="mb-3">
             {errors.submit || errors.weight || errors.custom}
           </Notice>
+        )}
+
+        {paidTotal !== null && !errors.submit && (
+          <p className="mb-2 text-sm text-muted">
+            Paid order: the total stays {peso(paidTotal)}.
+          </p>
         )}
 
         {!isEditing && (

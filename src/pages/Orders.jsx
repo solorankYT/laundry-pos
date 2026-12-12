@@ -560,7 +560,7 @@ export default function Orders() {
             onClose={() => setSelectedOrder(null)}
             onUpdateStatus={updateStatus}
             onMarkPaid={markPaid}
-            onEdit={role === 'manager' ? handleEditOrder : undefined}
+            onEdit={handleEditOrder}
             onVoid={role === 'manager' ? voidOrder : undefined}
             onDelete={role === 'manager' ? deleteOrder : undefined}
           />
