@@ -20,6 +20,7 @@ import {
   WashingMachine,
   Wind,
   Printer,
+  CalendarDays,
 } from 'lucide-react'
 import { BUTTON, button } from './buttons'
 import { autoPrintStub, setAutoPrintStub } from './claimStub'
@@ -77,6 +78,13 @@ function shiftDay(key, days) {
   return new Date(Date.parse(`${key}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
 }
 
+// "Today", "Yesterday", then the weekday and date.
+function orderDayLabel(key, today) {
+  if (key === today) return 'Today'
+  if (key === shiftDay(today, -1)) return 'Yesterday'
+  return dayjs(key).format('ddd, MMM D')
+}
+
 function toManilaInput(value) {
   if (!value) return ''
   return new Date(Date.parse(value) + 8 * 60 * 60 * 1000).toISOString().slice(0, 16)
@@ -120,7 +128,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
   const startingReason = order?.discount_reason ?? ''
   const { role } = useAuth()
-  // Order date: today unless an owner enters a missed order under an earlier day.
+  // Order date: today, or an earlier day an owner picks. Never a future day.
   const today = businessDateKey(new Date())
   const [orderDate, setOrderDate] = useState(today)
   const canBackdate = role === 'manager' && !isEditing
@@ -696,27 +704,36 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
 
           {canBackdate && (
             <div>
-              <label className="block text-sm font-medium text-uling">
-                Order date <span className="font-normal text-muted">(for a missed order)</span>
+              <label htmlFor="order-date" className="block mb-1.5 text-sm font-medium text-uling">
+                Order date
+              </label>
+              <div className={`relative flex h-12 w-full items-center gap-2 rounded-control border bg-surface px-3.5 text-base text-uling focus-within:border-tina-ink focus-within:ring-1 focus-within:ring-tina-ink sm:w-1/2 ${errors.orderDate ? 'border-danger' : 'border-line'}`}>
+                <CalendarDays size={18} className="text-muted" aria-hidden="true" />
+                <span aria-hidden="true">{orderDayLabel(orderDate, today)}</span>
+                {/* The real date input sits on top, invisible, so a tap opens the date picker. */}
                 <input
-                  className={`mt-1.5 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink sm:w-1/2 ${errors.orderDate ? 'border-danger' : 'border-line'}`}
+                  id="order-date"
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   type="date"
                   min={shiftDay(today, -LATE_ORDER_DAYS)}
                   max={today}
                   value={orderDate}
                   aria-invalid={errors.orderDate ? true : undefined}
+                  onClick={event => { try { event.currentTarget.showPicker?.() } catch { /* not supported */ } }}
                   onChange={event => {
-                    setOrderDate(event.target.value || today)
+                    const value = event.target.value
+                    // No future days: an empty or later date goes back to today.
+                    setOrderDate(!value || value > today ? today : value)
                     setErrors(p => ({ ...p, orderDate: null }))
                   }}
                 />
-              </label>
+              </div>
               {errors.orderDate ? (
                 <p className="mt-1.5 text-sm text-danger">{errors.orderDate}</p>
               ) : isLate && (
-                <p className="mt-1.5 text-sm text-warning">
-                  The sale counts on {dayjs(orderDate).format('MMM D')}. A payment taken now goes in today&apos;s cash count.{' '}
-                  <button type="button" className="font-semibold underline" onClick={() => setOrderDate(today)}>
+                <p className="mt-1.5 text-sm text-muted">
+                  A payment taken now goes in today&apos;s cash count.{' '}
+                  <button type="button" className="font-semibold text-tina-ink underline" onClick={() => setOrderDate(today)}>
                     Use today
                   </button>
                 </p>
