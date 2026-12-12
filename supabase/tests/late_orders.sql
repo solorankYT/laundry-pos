@@ -1,5 +1,5 @@
 -- Run with psql as the database owner on a disposable database after all migrations.
--- Checks late orders: an owner can enter a new order under an earlier day (up to 7 days back),
+-- Checks late orders: an owner can enter a new order under any earlier day (never a future one),
 -- staff cannot, and a payment taken with it is still recorded now. Rolls back its fixture rows.
 begin;
 
@@ -59,17 +59,13 @@ begin
     raise exception 'The late order''s payment was not recorded now in the open shift';
   end if;
 
-  -- Seven days back is the limit; never a future day; never on an edit.
-  perform public.save_order(gen_random_uuid(), null, 'Week', null, null, null,
+  -- Any earlier day works, a year back included; never a future day; never on an edit.
+  oid := public.save_order(gen_random_uuid(), null, 'Last year', null, null, null,
     '[{"id":-6001,"quantity":1}]', '[]', null, 100, null,
-    '1a000000-1111-4000-8000-0000000000a1', p_order_date => today - 7);
-  begin
-    perform public.save_order(gen_random_uuid(), null, 'Too old', null, null, null,
-      '[{"id":-6001,"quantity":1}]', '[]', null, 100, null,
-      '1a000000-1111-4000-8000-0000000000a1', p_order_date => today - 8);
-    raise exception 'An order was entered more than 7 days back';
-  exception when invalid_parameter_value then null;
-  end;
+    '1a000000-1111-4000-8000-0000000000a1', p_order_date => today - 365);
+  if (select (created_at at time zone 'Asia/Manila')::date from public.orders where id = oid) <> today - 365 then
+    raise exception 'The order from a year back is not dated that day';
+  end if;
   begin
     perform public.save_order(gen_random_uuid(), null, 'Future', null, null, null,
       '[{"id":-6001,"quantity":1}]', '[]', null, 100, null,

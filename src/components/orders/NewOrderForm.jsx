@@ -1,5 +1,4 @@
 import { createElement, useEffect, useState, useRef } from 'react'
-import dayjs from 'dayjs'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
@@ -20,13 +19,13 @@ import {
   WashingMachine,
   Wind,
   Printer,
-  CalendarDays,
 } from 'lucide-react'
 import { BUTTON, button } from './buttons'
 import { autoPrintStub, setAutoPrintStub } from './claimStub'
 import Notice from '../ui/Notice'
 import Skeleton from '../ui/Skeleton'
 import { businessDateKey } from '../../lib/dateRanges'
+import OrderDatePicker from './OrderDatePicker'
 
 function orderLines(rows, type) {
   const items = {}
@@ -69,20 +68,6 @@ function rememberBranch(branchId) {
   } catch {
     // Storage can be unavailable (private mode). The picker still works without it.
   }
-}
-
-// An owner can enter a missed order under an earlier day, up to this many days back.
-const LATE_ORDER_DAYS = 7
-
-function shiftDay(key, days) {
-  return new Date(Date.parse(`${key}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
-}
-
-// "Today", "Yesterday", then the weekday and date.
-function orderDayLabel(key, today) {
-  if (key === today) return 'Today'
-  if (key === shiftDay(today, -1)) return 'Yesterday'
-  return dayjs(key).format('ddd, MMM D')
 }
 
 function toManilaInput(value) {
@@ -420,9 +405,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     if (!serviceCount) errors.services = 'Select at least one service'
     if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
     const missingWeight = Object.values(selectedServices).find(line => isPerKg(line) && !chargedQuantity(line))
-    if (isLate && !(orderDate >= shiftDay(today, -LATE_ORDER_DAYS) && orderDate < today)) {
-      errors.orderDate = `Choose today or a day in the last ${LATE_ORDER_DAYS} days`
-    }
+    if (isLate && orderDate > today) errors.orderDate = 'Choose today or an earlier day'
     if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
     if (customOn) {
       if (customAmount === null || customAmount < 0) errors.custom = 'Enter the amount to charge, or tap Free'
@@ -707,27 +690,15 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               <label htmlFor="order-date" className="block mb-1.5 text-sm font-medium text-uling">
                 Order date
               </label>
-              <div className={`relative flex h-12 w-full items-center gap-2 rounded-control border bg-surface px-3.5 text-base text-uling focus-within:border-tina-ink focus-within:ring-1 focus-within:ring-tina-ink sm:w-1/2 ${errors.orderDate ? 'border-danger' : 'border-line'}`}>
-                <CalendarDays size={18} className="text-muted" aria-hidden="true" />
-                <span aria-hidden="true">{orderDayLabel(orderDate, today)}</span>
-                {/* The real date input sits on top, invisible, so a tap opens the date picker. */}
-                <input
-                  id="order-date"
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  type="date"
-                  min={shiftDay(today, -LATE_ORDER_DAYS)}
-                  max={today}
-                  value={orderDate}
-                  aria-invalid={errors.orderDate ? true : undefined}
-                  onClick={event => { try { event.currentTarget.showPicker?.() } catch { /* not supported */ } }}
-                  onChange={event => {
-                    const value = event.target.value
-                    // No future days: an empty or later date goes back to today.
-                    setOrderDate(!value || value > today ? today : value)
-                    setErrors(p => ({ ...p, orderDate: null }))
-                  }}
-                />
-              </div>
+              <OrderDatePicker
+                value={orderDate}
+                today={today}
+                invalid={Boolean(errors.orderDate)}
+                onChange={key => {
+                  setOrderDate(key)
+                  setErrors(p => ({ ...p, orderDate: null }))
+                }}
+              />
               {errors.orderDate ? (
                 <p className="mt-1.5 text-sm text-danger">{errors.orderDate}</p>
               ) : isLate && (
