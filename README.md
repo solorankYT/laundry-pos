@@ -120,7 +120,11 @@ Setup: run `supabase/migrations/20261226000000_late_orders.sql` and then `202612
 
 ## Editing orders
 
-Owners and staff can edit an order until it is released or voided, paid or not. A paid order keeps its total, so its payment and cash shift still match: the name, phone, pickup time, notes and services can change as long as the total stays the same. To change a paid order's price, void it and enter it again. Run `supabase/migrations/20261228000000_edit_paid_orders.sql` in the SQL Editor before deploying the app.
+Owners and staff can edit an order until it is released or voided, paid or not. A paid order keeps its total, so its payment and cash shift still match: the name, phone, pickup time, notes and services can change as long as the total stays the same. To change a paid order's price, undo its payment first (below), or have the owner delete it and enter it again.
+
+**Undo payment:** if an order was marked paid by mistake, owners and staff can tap **Undo payment** on it and choose why. The payment is removed, so the order is unpaid again and can be paid properly later; the open shift's expected cash and the sales drop by that amount, and the order's history keeps who undid it, when, why and the amount. This works only while the shift that took the payment is still open and the order has not been released. Once a shift is counted, its payments stay; the owner can delete the order and enter it again.
+
+Run `supabase/migrations/20261228000000_edit_paid_orders.sql` and then `20261229000000_undo_payment.sql` in the SQL Editor before deploying the app.
 
 ## Bluetooth thermal printer
 
@@ -199,6 +203,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/premium.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/deletes.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/late_orders.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/edit_orders.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/undo_payment.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.

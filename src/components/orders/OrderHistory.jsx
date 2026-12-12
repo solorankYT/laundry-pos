@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import dayjs from 'dayjs'
-import { Ban, Banknote, Check, PackageCheck, Pencil, Plus } from 'lucide-react'
+import { Ban, Banknote, Check, PackageCheck, Pencil, Plus, Undo2 } from 'lucide-react'
 import Notice from '../ui/Notice'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
@@ -12,6 +12,7 @@ const STEPS = {
   created: { icon: Plus, dot: 'bg-puti text-uling ring-1 ring-line', verb: 'Took the order' },
   edited: { icon: Pencil, dot: 'bg-puti text-muted ring-1 ring-line', verb: 'Changed the order' },
   paid: { icon: Banknote, dot: 'bg-success-bg text-success', verb: 'Took payment' },
+  payment_undone: { icon: Undo2, dot: 'bg-warning-bg text-warning', verb: 'Undid the payment' },
   done: { icon: Check, dot: 'bg-success-bg text-success', verb: 'Marked it ready' },
   released: { icon: PackageCheck, dot: 'bg-puti text-uling ring-1 ring-line', verb: 'Gave it to the customer' },
   cancelled: { icon: Ban, dot: 'bg-danger-bg text-danger', verb: 'Voided the order' },
@@ -38,12 +39,27 @@ async function fetchOrderHistory(orderId, signal) {
   ])
   if (audit.error) throw audit.error
   const names = staff
+  // Only payments that still stand have a row. Match them to their 'paid' events from the
+  // newest back, skipping a 'paid' event whose payment was undone after it.
   const paymentRows = [...(payments.data ?? [])]
+  const paymentFor = new Map()
+  const undoneIds = new Set()
+  let undone = false
+  for (const row of [...audit.data].reverse()) {
+    if (row.action === 'payment_undone') undone = true
+    else if (row.action === 'paid') {
+      if (undone) {
+        undone = false
+        undoneIds.add(row.id)
+      } else paymentFor.set(row.id, paymentRows.pop())
+    }
+  }
   return audit.data.map(row => ({
     ...row,
     who: staffName(names, row.recorded_by, row.recorded_by_email),
     email: row.recorded_by_email,
-    payment: row.action === 'paid' ? paymentRows.shift() : undefined,
+    payment: paymentFor.get(row.id),
+    undone: undoneIds.has(row.id),
   }))
 }
 
@@ -95,8 +111,10 @@ export default function OrderHistory({ order }) {
                 {step.verb}
                 {event.action === 'paid' && (
                   <span className="font-normal text-muted">
-                    {' '}· <span className="num">{peso(event.payment?.amount ?? order.total)}</span>
-                    {event.payment?.method && <> by {methodLabel(event.payment.method)}</>}
+                    {event.undone ? <> · later undone</> : <>
+                      {' '}· <span className="num">{peso(event.payment?.amount ?? order.total)}</span>
+                      {event.payment?.method && <> by {methodLabel(event.payment.method)}</>}
+                    </>}
                   </span>
                 )}
               </p>

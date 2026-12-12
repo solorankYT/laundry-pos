@@ -2,7 +2,7 @@
 --
 --   * Owners and staff can edit any order that is not released or voided.
 --   * A paid order keeps its total: its payment and the cash shift it was counted in still
---     match. Name, phone, pickup, notes and services can change as long as the total does not.
+--     match. To change the price, undo the payment first (see undo_payment). Name, phone, pickup, notes and services can change as long as the total does not.
 --   * Discounts keep their rule: where only managers may give them, staff can keep a
 --     manager's custom price on an order but not set a new one.
 
@@ -200,7 +200,7 @@ begin
   charged_total := coalesce(p_custom_total, regular_total);
   -- A paid order keeps its total, so its payment and cash shift still match.
   if has_payment and charged_total <> target_order.total then
-    raise exception 'This order is paid, so its total must stay the same. Void it and enter it again to change the price.'
+    raise exception 'This order is paid, so its total must stay the same. To change the price, undo the payment first.'
       using errcode = '22023';
   end if;
   if charged_total = 0 and p_payment_method is not null then

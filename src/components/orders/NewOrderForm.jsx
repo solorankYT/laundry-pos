@@ -408,7 +408,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
     const missingWeight = Object.values(selectedServices).find(line => isPerKg(line) && !chargedQuantity(line))
     if (paidTotal !== null && Math.round(charged * 100) !== Math.round(paidTotal * 100)) {
-      errors.submit = `This order is paid, so the total must stay ${peso(paidTotal)}. Void it and enter it again to change the price.`
+      errors.submit = `This order is paid, so the total must stay ${peso(paidTotal)}. To change the price, close this and tap Undo payment first.`
     }
     if (isLate && orderDate > today) errors.orderDate = 'Choose today or an earlier day'
     if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
