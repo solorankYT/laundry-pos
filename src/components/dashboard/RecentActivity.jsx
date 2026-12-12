@@ -26,6 +26,7 @@ function describe(event) {
         ? <><b>{who}</b> changed {customer}’s order to a custom price ({event.reason})</>
         : <><b>{who}</b> changed the order for {customer}</>;
     case 'paid': return <><b>{who}</b> received <span className="num">{formatPesoShort(order?.total)}</span> from {customer}</>;
+    case 'payment_undone': return <><b>{who}</b> undid the payment for {customer}’s order{event.reason ? <>: “{event.reason}”</> : ''}</>;
     case 'done': return <><b>{who}</b> marked {customer}’s laundry ready</>;
     case 'released': return <><b>{who}</b> gave {customer} their laundry</>;
     case 'cancelled': return <><b>{who}</b> voided {customer}’s order{event.reason ? <>: “{event.reason}”</> : ''}</>;

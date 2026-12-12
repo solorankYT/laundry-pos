@@ -61,9 +61,9 @@ begin
 
   select updated_at into prior_update from public.orders where id = order_id;
   begin
-    perform public.save_order(gen_random_uuid(), order_id, 'Changed name', null, null, null, items, addons, null, 200, prior_update);
-    raise exception 'Cashier can edit orders';
-  exception when insufficient_privilege then null;
+    perform public.save_order(gen_random_uuid(), order_id, 'Changed name', null, null, null, items || items, addons, null, 350, prior_update);
+    raise exception 'Duplicate line was accepted on edit';
+  exception when unique_violation then null;
   end;
   if not exists (select 1 from public.orders where id = order_id and customer_name = 'Order for review')
     or not exists (select 1 from public.order_addons a where a.order_id = pilot_integrity.order_id and a.total = 50)

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import dayjs from 'dayjs'
-import { X, Pencil, Ban, Banknote, NotebookPen, Printer, Trash2 } from 'lucide-react'
+import { X, Pencil, Ban, Banknote, NotebookPen, Printer, Trash2, Undo2 } from 'lucide-react'
 import {
   ClaimTag,
   MoneyLine,
@@ -16,6 +16,9 @@ import SmsStatus from './SmsStatus'
 import OrderHistory from './OrderHistory'
 import { staffName, useStaffNames } from '../../lib/staffNames'
 
+// Quick reasons for Undo payment, so nobody has to type.
+const UNDO_REASONS = ['Not paid yet', 'Wrong payment method', 'Wrong order', 'Other']
+
 export default function OrderDrawer({
   order,
   onClose,
@@ -24,6 +27,7 @@ export default function OrderDrawer({
   onEdit,
   onVoid,
   onDelete,
+  onUndoPayment,
   startPayment,
   actionError,
 }) {
@@ -34,6 +38,8 @@ export default function OrderDrawer({
   const [pendingPaymentAmount, setPendingPaymentAmount] = useState(null)
   const paymentUnconfirmed = pendingPaymentAmount !== null
   const [voidReason, setVoidReason] = useState('')
+  const [undoReason, setUndoReason] = useState('')
+  const [undoOther, setUndoOther] = useState('')
   const [tab, setTab] = useState('details')
   const staffNames = useStaffNames()
   const paymentRequest = useRef(null)
@@ -58,8 +64,12 @@ export default function OrderDrawer({
   const completed = ['released', 'cancelled'].includes(order.status)
   const isFree = Number(order.total) === 0
   const canChangeOrder = !completed && !isPaid
-  // A free order counts as paid but has no payment, so it can still be edited or voided.
-  const canEditOrder = !completed && (!isPaid || isFree)
+  // Any order still in the shop can be edited; a paid one keeps its total.
+  const canEditOrder = !completed
+  const hasPayment = isPaid && !isFree
+  // A payment taken by mistake can be taken back until the order is released.
+  const canUndoPayment = !completed && hasPayment
+  const undoText = undoReason === 'Other' ? undoOther.trim() : undoReason
   const code = orderCode(order)
   const regularPrice = Number(order.subtotal ?? order.total)
   const discounted = regularPrice > Number(order.total)
@@ -157,6 +167,27 @@ export default function OrderDrawer({
     }
   }
 
+  async function submitUndoPayment(event) {
+    event.preventDefault()
+    if (requestInFlight.current || !undoText) return
+
+    requestInFlight.current = true
+    setUpdating(true)
+    setPanelError('')
+    try {
+      const error = await onUndoPayment(order.id, undoText)
+      if (error) setPanelError(error)
+      else {
+        setUndoReason('')
+        setUndoOther('')
+        showPanel(null)
+      }
+    } finally {
+      requestInFlight.current = false
+      setUpdating(false)
+    }
+  }
+
   async function submitDelete(event) {
     event.preventDefault()
     if (requestInFlight.current) return
@@ -247,8 +278,8 @@ export default function OrderDrawer({
           </div>
         </div>
 
-        {/* TABS */}
-        <div role="tablist" aria-label="Order sections" className="mx-5 mt-4 flex gap-1 rounded-control bg-puti p-1">
+        {/* TABS (hidden while a step such as payment or undo is open, so its buttons fit) */}
+        {!panel && <div role="tablist" aria-label="Order sections" className="mx-5 mt-4 flex gap-1 rounded-control bg-puti p-1">
           {[['details', 'Details'], ['history', 'History']].map(([key, label]) => (
             <button
               key={key}
@@ -263,16 +294,16 @@ export default function OrderDrawer({
               {label}
             </button>
           ))}
-        </div>
+        </div>}
 
-        {tab === 'history' && (
-          <div id="order-panel-history" role="tabpanel" aria-labelledby="order-tab-history" className="mt-3 flex-1 overflow-y-auto border-t border-line px-5 py-4">
+        {tab === 'history' && !panel && (
+          <div id="order-panel-history" role="tabpanel" aria-labelledby="order-tab-history" className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-line px-5 py-4">
             <OrderHistory order={order} />
           </div>
         )}
 
         {/* DETAILS */}
-        <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details'} className="mt-3 flex-1 space-y-5 overflow-y-auto border-t border-line px-5 py-4">
+        <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details' || Boolean(panel)} className="mt-3 min-h-0 flex-1 space-y-5 overflow-y-auto border-t border-line px-5 py-4">
           <section aria-labelledby="order-items-heading">
             <h3 id="order-items-heading" className="num mb-1 text-base font-semibold text-uling">
               {items.length} {items.length === 1 ? 'item' : 'items'}
@@ -349,7 +380,7 @@ export default function OrderDrawer({
         </div>
 
         {/* ACTIONS */}
-        <div className="border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className={`overflow-y-auto border-t border-line bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${panel ? 'mt-4 min-h-0' : 'shrink-0'}`}>
           {(panelError || actionError) && (
             <Notice className="mb-2">{panelError || actionError}</Notice>
           )}
@@ -417,6 +448,49 @@ export default function OrderDrawer({
               />
             </form>
           )}
+          {panel === 'undo' && (
+            <form className="space-y-3" onSubmit={submitUndoPayment}>
+              <div>
+                <p className="text-base font-semibold text-uling">Undo the payment of <span className="num">{peso(order.total)}</span>?</p>
+                <p className="mt-1 text-sm text-muted">
+                  The order goes back to <b>not paid</b>, and <span className="num">{peso(order.total)}</span> comes off this shift&apos;s cash count. You can take payment again later.
+                </p>
+              </div>
+              <fieldset disabled={updating}>
+                <legend className="mb-2 text-sm font-semibold text-uling">Why?</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {UNDO_REASONS.map(reason => (
+                    <button
+                      key={reason}
+                      type="button"
+                      aria-pressed={undoReason === reason}
+                      onClick={() => setUndoReason(reason)}
+                      className={`min-h-12 rounded-control border px-3.5 text-left text-base ${undoReason === reason ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+                    >
+                      {reason}
+                    </button>
+                  ))}
+                </div>
+                {undoReason === 'Other' && (
+                  <input
+                    className="mt-2 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base text-uling outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
+                    placeholder="Type the reason"
+                    maxLength={150}
+                    autoFocus
+                    value={undoOther}
+                    onChange={event => setUndoOther(event.target.value)}
+                  />
+                )}
+              </fieldset>
+              <PanelActions
+                label="Undo payment"
+                tone="danger"
+                updating={updating}
+                submitDisabled={!undoText}
+                onCancel={() => showPanel(null)}
+              />
+            </form>
+          )}
           {panel === 'delete' && (
             <form className="space-y-3" onSubmit={submitDelete}>
               <p className="text-sm text-uling">
@@ -473,7 +547,13 @@ export default function OrderDrawer({
                     Edit
                   </button>
                 )}
-                {canEditOrder && onVoid && (
+                {canUndoPayment && onUndoPayment && (
+                  <button type="button" onClick={() => showPanel('undo')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                    <Undo2 size={20} aria-hidden="true" />
+                    Undo payment
+                  </button>
+                )}
+                {canEditOrder && !hasPayment && onVoid && (
                   <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Ban size={20} aria-hidden="true" />
                     Void

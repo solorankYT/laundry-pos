@@ -193,14 +193,10 @@ begin
   exception when insufficient_privilege then null;
   end;
 
-  -- Nor change an order at all: only owners edit orders.
-  begin
-    perform public.save_order(gen_random_uuid(), discounted, 'Owner discount, new phone', '0917 000 0000', null, null,
-      jsonb_build_array(jsonb_build_object('id', fold, 'quantity', 1)), '[]', null, 35,
-      (select updated_at from public.orders where id = discounted), null, 30, 'Senior');
-    raise exception 'A cashier edited an order';
-  exception when insufficient_privilege then null;
-  end;
+  -- But can edit other details of an order the manager discounted, keeping the discount.
+  perform public.save_order(gen_random_uuid(), discounted, 'Owner discount, new phone', '0917 000 0000', null, null,
+    jsonb_build_array(jsonb_build_object('id', fold, 'quantity', 1)), '[]', null, 35,
+    (select updated_at from public.orders where id = discounted), null, 30, 'Senior');
 end;
 $$;
 
@@ -232,8 +228,8 @@ begin
   if exists (select 1 from public.services where name in ('Hijacked', 'Cashier service')) then
     raise exception 'A refused change was saved anyway';
   end if;
-  if (select customer_phone from public.orders where id = current_setting('test.discounted')::uuid) = '0917 000 0000' then
-    raise exception 'The cashier''s refused edit was saved anyway';
+  if (select customer_phone from public.orders where id = current_setting('test.discounted')::uuid) <> '0917 000 0000' then
+    raise exception 'The cashier''s edit of a discounted order was not saved';
   end if;
 end;
 $$;

@@ -185,6 +185,19 @@ export default function Orders() {
     return ''
   }
 
+  async function undoPayment(id, reason) {
+    const { error } = await supabase.rpc('undo_order_payment', { p_order_id: id, p_reason: reason })
+
+    if (error) {
+      return orderActionError(error, 'The undo could not be confirmed. Close and reopen the order to check it.')
+    }
+
+    setSelectedOrder(order => order?.id === id ? { ...order, payment_status: false } : order)
+    setSaved({ message: 'Payment undone', detail: 'The order is not paid now.' })
+    reloadOrders()
+    return ''
+  }
+
   async function deleteOrder(id) {
     const { error } = await supabase.rpc('delete_order', { p_order_id: id })
 
@@ -560,9 +573,10 @@ export default function Orders() {
             onClose={() => setSelectedOrder(null)}
             onUpdateStatus={updateStatus}
             onMarkPaid={markPaid}
-            onEdit={role === 'manager' ? handleEditOrder : undefined}
+            onEdit={handleEditOrder}
             onVoid={role === 'manager' ? voidOrder : undefined}
             onDelete={role === 'manager' ? deleteOrder : undefined}
+            onUndoPayment={undoPayment}
           />
         )}
 
