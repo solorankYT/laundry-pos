@@ -1,4 +1,5 @@
 import { createElement, useEffect, useState, useRef } from 'react'
+import dayjs from 'dayjs'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import { PAYMENT_METHODS, orderActionError, isRejectedOrderWrite, peso } from './orderData'
@@ -24,6 +25,7 @@ import { BUTTON, button } from './buttons'
 import { autoPrintStub, setAutoPrintStub } from './claimStub'
 import Notice from '../ui/Notice'
 import Skeleton from '../ui/Skeleton'
+import { businessDateKey } from '../../lib/dateRanges'
 
 function orderLines(rows, type) {
   const items = {}
@@ -66,6 +68,13 @@ function rememberBranch(branchId) {
   } catch {
     // Storage can be unavailable (private mode). The picker still works without it.
   }
+}
+
+// An owner can enter a missed order under an earlier day, up to this many days back.
+const LATE_ORDER_DAYS = 7
+
+function shiftDay(key, days) {
+  return new Date(Date.parse(`${key}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10)
 }
 
 function toManilaInput(value) {
@@ -111,6 +120,11 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const startingDiscount = order && Number(order.total) < Number(order.subtotal ?? order.total)
   const startingReason = order?.discount_reason ?? ''
   const { role } = useAuth()
+  // Order date: today unless an owner enters a missed order under an earlier day.
+  const today = businessDateKey(new Date())
+  const [orderDate, setOrderDate] = useState(today)
+  const canBackdate = role === 'manager' && !isEditing
+  const isLate = canBackdate && orderDate !== today
   // The shop's own discount options, set by the owner on the Services page.
   const [discountSettings, setDiscountSettings] = useState({
     percents: [10, 20], reasons: DISCOUNT_REASONS, managersOnly: false,
@@ -398,6 +412,9 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
     if (!serviceCount) errors.services = 'Select at least one service'
     if (branchChoices.length && !branchId) errors.branch = 'Choose the branch for this order'
     const missingWeight = Object.values(selectedServices).find(line => isPerKg(line) && !chargedQuantity(line))
+    if (isLate && !(orderDate >= shiftDay(today, -LATE_ORDER_DAYS) && orderDate < today)) {
+      errors.orderDate = `Choose today or a day in the last ${LATE_ORDER_DAYS} days`
+    }
     if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
     if (customOn) {
       if (customAmount === null || customAmount < 0) errors.custom = 'Enter the amount to charge, or tap Free'
@@ -428,6 +445,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       p_branch_id: branchChoices.length ? branchId : null,
       p_custom_total: customOn ? Math.round(customAmount * 100) / 100 : null,
       p_discount_reason: customOn ? discountReason : null,
+      ...(isLate ? { p_order_date: orderDate } : {}),
     }
 
     submittingRef.current = true
@@ -675,6 +693,36 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               />
             </label>
           </div>
+
+          {canBackdate && (
+            <div>
+              <label className="block text-sm font-medium text-uling">
+                Order date <span className="font-normal text-muted">(for a missed order)</span>
+                <input
+                  className={`mt-1.5 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink sm:w-1/2 ${errors.orderDate ? 'border-danger' : 'border-line'}`}
+                  type="date"
+                  min={shiftDay(today, -LATE_ORDER_DAYS)}
+                  max={today}
+                  value={orderDate}
+                  aria-invalid={errors.orderDate ? true : undefined}
+                  onChange={event => {
+                    setOrderDate(event.target.value || today)
+                    setErrors(p => ({ ...p, orderDate: null }))
+                  }}
+                />
+              </label>
+              {errors.orderDate ? (
+                <p className="mt-1.5 text-sm text-danger">{errors.orderDate}</p>
+              ) : isLate && (
+                <p className="mt-1.5 text-sm text-warning">
+                  The sale counts on {dayjs(orderDate).format('MMM D')}. A payment taken now goes in today&apos;s cash count.{' '}
+                  <button type="button" className="font-semibold underline" onClick={() => setOrderDate(today)}>
+                    Use today
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
         </fieldset>
       </section>
 

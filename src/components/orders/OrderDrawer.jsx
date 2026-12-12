@@ -232,6 +232,11 @@ export default function OrderDrawer({
             Dropped off {dayjs(order.created_at).format('MMM D, h:mm A')}
             {(order.created_by || order.created_by_email) && <> · taken by {staffNames ? staffName(staffNames, order.created_by, order.created_by_email) : '…'}</>}
           </p>
+          {order.entered_at && (
+            <p className="mt-1 text-sm text-warning">
+              Added late, on {dayjs(order.entered_at).format('MMM D, h:mm A')}
+            </p>
+          )}
         </header>
 
         {/* TOTAL AND PROGRESS */}

@@ -112,6 +112,12 @@ Each branch has one cash drawer, shared by everyone on duty. On the **Cash** pag
 
 Setup: run `supabase/migrations/20261211000000_cash_drawer.sql` in the SQL Editor. Payments taken before it was installed belong to no shift.
 
+## Missed orders (Order date)
+
+If an order was missed during a rush, an **owner** can still add it the next day. On **New order**, set **Order date** to the day the laundry came in, up to 7 days back. The order and its sale count on that day in the dashboard and exports, and the order shows "Added late" with the time it was really entered. A payment taken with it is recorded **now** and goes into today's open cash shift, so closed shifts and their counts never change. Staff cannot change the date, and the date of an existing order cannot be changed.
+
+Setup: run `supabase/migrations/20261226000000_late_orders.sql` in the SQL Editor before deploying the app.
+
 ## Bluetooth thermal printer
 
 Claim stubs can print straight to a 58 mm Bluetooth thermal printer from the browser, with no printer app to buy or install. On the counter device, open **Settings → Claim stub printer**, choose **Bluetooth printer (direct)**, tap **Connect printer**, pick the printer and print a test stub. Each device remembers its own printer and choice; other devices keep the print dialog.
@@ -187,6 +193,7 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/customers.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/sales_target.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/premium.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/deletes.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/late_orders.sql
 ```
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.
