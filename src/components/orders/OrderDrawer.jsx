@@ -15,6 +15,9 @@ import { printClaimStub } from './claimStub'
 import SmsStatus from './SmsStatus'
 import OrderHistory from './OrderHistory'
 import { staffName, useStaffNames } from '../../lib/staffNames'
+import { useAuth } from '../../hooks/useAuth'
+import { businessDateKey } from '../../lib/dateRanges'
+import OrderDatePicker from './OrderDatePicker'
 
 // Quick reasons for Undo payment, so nobody has to type.
 const UNDO_REASONS = ['Not paid yet', 'Wrong payment method', 'Wrong order', 'Other']
@@ -35,6 +38,11 @@ export default function OrderDrawer({
   const [panel, setPanel] = useState(startPayment ? 'payment' : null)
   const [panelError, setPanelError] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('')
+  // Payment date: optional, owners only, hidden until asked for. Null means today.
+  const [paidOn, setPaidOn] = useState(null)
+  const { role } = useAuth()
+  const today = businessDateKey(new Date())
+  const orderDay = businessDateKey(order.created_at)
   const [pendingPaymentAmount, setPendingPaymentAmount] = useState(null)
   const paymentUnconfirmed = pendingPaymentAmount !== null
   const [voidReason, setVoidReason] = useState('')
@@ -128,7 +136,12 @@ export default function OrderDrawer({
     event.preventDefault()
     if (requestInFlight.current || !paymentMethod) return
 
-    paymentRequest.current ??= { id: crypto.randomUUID(), method: paymentMethod, amount: Number(order.total) }
+    paymentRequest.current ??= {
+      id: crypto.randomUUID(),
+      method: paymentMethod,
+      amount: Number(order.total),
+      paidOn: paidOn && paidOn !== today ? paidOn : null,
+    }
     requestInFlight.current = true
     setUpdating(true)
     setPanelError('')
@@ -264,8 +277,8 @@ export default function OrderDrawer({
             {(order.created_by || order.created_by_email) && <> · taken by {staffNames ? staffName(staffNames, order.created_by, order.created_by_email) : '…'}</>}
           </p>
           {order.entered_at && (
-            <p className="mt-1 text-sm text-warning">
-              Added late, on {dayjs(order.entered_at).format('MMM D, h:mm A')}
+            <p className="mt-1 text-sm text-muted">
+              Entered {dayjs(order.entered_at).format('MMM D, h:mm A')}
             </p>
           )}
         </header>
@@ -415,6 +428,37 @@ export default function OrderDrawer({
                     </label>
                   ))}
                 </div>
+                {role === 'manager' && (
+                  paidOn === null ? (
+                    <button
+                      type="button"
+                      onClick={() => setPaidOn(orderDay < today ? orderDay : today)}
+                      className="mt-1 inline-flex min-h-12 items-center text-sm font-semibold text-tina-ink hover:underline"
+                    >
+                      Paid on another day?
+                    </button>
+                  ) : (
+                    <div className="mt-3">
+                      <label htmlFor="drawer-paid-on" className="mb-1.5 block text-sm font-medium text-uling">
+                        Payment date <span className="font-normal text-muted">(optional)</span>
+                      </label>
+                      <OrderDatePicker
+                        id="drawer-paid-on"
+                        label="Choose the payment date"
+                        value={paidOn}
+                        today={today}
+                        min={orderDay}
+                        onChange={setPaidOn}
+                      />
+                      <p className="mt-1.5 text-sm text-muted">
+                        The sale counts on this day. The money still goes in today&apos;s cash count.{' '}
+                        <button type="button" className="font-semibold text-tina-ink underline" onClick={() => setPaidOn(null)}>
+                          Use today
+                        </button>
+                      </p>
+                    </div>
+                  )
+                )}
               </fieldset>
               <PanelActions
                 label={paymentUnconfirmed ? 'Retry payment' : 'Record payment'}

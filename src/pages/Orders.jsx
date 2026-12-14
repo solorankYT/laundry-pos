@@ -162,6 +162,7 @@ export default function Orders() {
       p_request_id: request.id,
       p_method: request.method,
       p_expected_total: request.amount,
+      ...(request.paidOn ? { p_paid_on: request.paidOn } : {}),
     })
 
     if (error) {

@@ -11,9 +11,10 @@ function orderDayLabel(key, today) {
   return dayjs(key).format(dayjs(key).year() === dayjs(today).year() ? 'ddd, MMM D' : 'ddd, MMM D, YYYY')
 }
 
-// Order date field with its own calendar, so future days are disabled on every device
-// (phone browsers' built-in date pickers do not all respect a maximum date).
-export default function OrderDatePicker({ value, today, onChange, invalid }) {
+// Date field with its own calendar, so future days are disabled on every device
+// (phone browsers' built-in date pickers do not all respect a maximum date). `min` optionally
+// disables days before it too, for example a payment before its order's day.
+export default function OrderDatePicker({ value, today, onChange, invalid, min, id = 'order-date', label = 'Choose the order date' }) {
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => dayjs(value).startOf('month'))
   const rootRef = useRef(null)
@@ -42,6 +43,8 @@ export default function OrderDatePicker({ value, today, onChange, invalid }) {
 
   const thisMonth = dayjs(today).startOf('month')
   const atThisMonth = !month.isBefore(thisMonth, 'month')
+  const atFirstMonth = Boolean(min) && !month.isAfter(dayjs(min).startOf('month'), 'month')
+  const unavailable = key => key > today || (min && key < min)
   const cells = [
     ...Array(month.day()).fill(null),
     ...Array.from({ length: month.daysInMonth() }, (_, i) => month.date(i + 1).format('YYYY-MM-DD')),
@@ -51,7 +54,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid }) {
   return (
     <div ref={rootRef} className="relative sm:w-1/2">
       <button
-        id="order-date"
+        id={id}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -66,11 +69,11 @@ export default function OrderDatePicker({ value, today, onChange, invalid }) {
       {open && (
         <div
           role="dialog"
-          aria-label="Choose the order date"
+          aria-label={label}
           className="absolute left-0 top-full z-20 mt-1 w-full min-w-72 rounded-control border border-line bg-surface p-3 shadow-raised"
         >
           <div className="mb-2 flex gap-2">
-            {[{ key: today, label: 'Today' }, { key: yesterday, label: 'Yesterday' }].map(day => (
+            {[{ key: today, label: 'Today' }, { key: yesterday, label: 'Yesterday' }].filter(day => !unavailable(day.key)).map(day => (
               <button
                 key={day.key}
                 type="button"
@@ -86,8 +89,9 @@ export default function OrderDatePicker({ value, today, onChange, invalid }) {
             <button
               type="button"
               aria-label="Previous month"
+              disabled={atFirstMonth}
               onClick={() => setMonth(m => m.subtract(1, 'month'))}
-              className="grid size-9 place-items-center rounded-control text-uling hover:bg-puti"
+              className="grid size-9 place-items-center rounded-control text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
@@ -109,7 +113,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid }) {
           <div className="grid grid-cols-7 gap-0.5">
             {cells.map((key, i) => {
               if (!key) return <span key={`blank-${i}`} />
-              const future = key > today
+              const future = unavailable(key)
               const selected = key === value
               return (
                 <button
