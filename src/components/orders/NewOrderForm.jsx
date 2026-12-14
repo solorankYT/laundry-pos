@@ -120,6 +120,9 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const [orderDate, setOrderDate] = useState(today)
   const canBackdate = role === 'manager' && !isEditing
   const isLate = canBackdate && orderDate !== today
+  // Payment date: optional and hidden until an owner asks for it. Null means today.
+  const [paidOn, setPaidOn] = useState(null)
+  const paidEarlier = canBackdate && Boolean(paymentMethod) && paidOn !== null && paidOn !== today
   // The shop's own discount options, set by the owner on the Services page.
   const [discountSettings, setDiscountSettings] = useState({
     percents: [10, 20], reasons: DISCOUNT_REASONS, managersOnly: false,
@@ -442,6 +445,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       p_custom_total: customOn ? Math.round(customAmount * 100) / 100 : null,
       p_discount_reason: customOn ? discountReason : null,
       ...(isLate ? { p_order_date: orderDate } : {}),
+      ...(paidEarlier && !isFree ? { p_paid_on: paidOn } : {}),
     }
 
     submittingRef.current = true
@@ -701,6 +705,8 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 invalid={Boolean(errors.orderDate)}
                 onChange={key => {
                   setOrderDate(key)
+                  // A payment cannot be dated before its order.
+                  setPaidOn(day => (day !== null && day < key ? key : day))
                   setErrors(p => ({ ...p, orderDate: null }))
                 }}
               />
@@ -708,7 +714,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 <p className="mt-1.5 text-sm text-danger">{errors.orderDate}</p>
               ) : isLate && (
                 <p className="mt-1.5 text-sm text-muted">
-                  A payment taken now goes in today&apos;s cash count.{' '}
+                  A payment taken now counts as today&apos;s sale.{' '}
                   <button type="button" className="font-semibold text-tina-ink underline" onClick={() => setOrderDate(today)}>
                     Use today
                   </button>
@@ -995,6 +1001,37 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 </label>
               ))}
             </div>
+            {canBackdate && paymentMethod && (
+              paidOn === null ? (
+                <button
+                  type="button"
+                  onClick={() => setPaidOn(orderDate)}
+                  className="mt-2 inline-flex min-h-12 items-center text-sm font-semibold text-tina-ink hover:underline"
+                >
+                  Paid on another day?
+                </button>
+              ) : (
+                <div className="mt-3">
+                  <label htmlFor="paid-on" className="mb-1.5 block text-sm font-medium text-uling">
+                    Payment date <span className="font-normal text-muted">(optional)</span>
+                  </label>
+                  <OrderDatePicker
+                    id="paid-on"
+                    label="Choose the payment date"
+                    value={paidOn}
+                    today={today}
+                    min={orderDate}
+                    onChange={setPaidOn}
+                  />
+                  <p className="mt-1.5 text-sm text-muted">
+                    The sale counts on this day. The money still goes in today&apos;s cash count.{' '}
+                    <button type="button" className="font-semibold text-tina-ink underline" onClick={() => setPaidOn(null)}>
+                      Use today
+                    </button>
+                  </p>
+                </div>
+              )
+            )}
           </fieldset>
         )}
         </fieldset>

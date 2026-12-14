@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ChevronRight, Pencil, Plus, Trash2, UserPlus } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Pencil, Plus, RotateCcw, Trash2, UserPlus } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useRpc } from '../../hooks/useRpc'
 import { button } from '../../components/orders/buttons'
@@ -222,6 +222,18 @@ export default function Tenant() {
       )}
 
       <Section
+        id="reset-heading"
+        title="Reset data"
+        hint="Start the shop fresh while keeping it: choose what to clear, such as test orders. Prices, branches, staff, settings and billing stay."
+        action={
+          <button type="button" onClick={open('reset-shop')} className={button('secondary')}>
+            <RotateCcw size={20} aria-hidden="true" />
+            Reset data
+          </button>
+        }
+      />
+
+      <Section
         id="delete-heading"
         title="Delete this shop"
         hint="For a test shop or one made by mistake. Deletes its orders, payments, cash, customers, prices, branches and staff logins for good. To stop a real customer, suspend the shop instead."
@@ -243,6 +255,7 @@ export default function Tenant() {
       {sheet?.kind === 'branch' && <EditBranch shopId={shop.id} branch={sheet.item} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'staff' && <EditStaff person={sheet.item} branches={shop.branches} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'add-staff' && <AddStaff shopId={shop.id} onClose={close} onSaved={reload} />}
+      {sheet?.kind === 'reset-shop' && <ResetShop shop={shop} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'delete-shop' && <DeleteShop shop={shop} onClose={close} />}
     </div>
   )
@@ -737,6 +750,111 @@ function AddStaff({ shopId, onClose, onSaved }) {
 }
 
 // Deletes the whole shop and its staff logins. The shop's name must be typed to confirm.
+const RESET_PARTS = [
+  { value: 'orders', title: 'Orders and payments', hint: 'Every order with its payments, history and texts. Sales reports start from zero.' },
+  { value: 'numbers', title: 'Claim numbers', hint: 'The next order is L-1 again. Needs the orders reset too.' },
+  { value: 'customers', title: 'Customers', hint: 'Saved customers and their notes. Orders that stay keep the name and phone.' },
+  { value: 'cash', title: 'Cash drawer', hint: 'All shifts, counts and cash taken out. The next payment opens a new shift.' },
+  { value: 'expenses', title: 'Expenses', hint: 'Every expense recorded.' },
+]
+
+const RESET_COUNTS = { orders: 'orders', customers: 'customers', cash_shifts: 'cash shifts', expenses: 'expenses' }
+
+// Clears the parts of a shop's data the admin picks, after typing the shop's name.
+function ResetShop({ shop, onClose, onSaved }) {
+  const [parts, setParts] = useState(['orders', 'numbers'])
+  const [confirmName, setConfirmName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(null)
+  const matches = confirmName.trim() === shop.name.trim()
+  const numbersBlocked = !parts.includes('orders') && shop.usage.orders_total > 0
+
+  function toggle(value, on) {
+    setError('')
+    setParts(current => {
+      let next = on ? [...current, value] : current.filter(part => part !== value)
+      // Claim numbers only start again when the orders go too.
+      if (value === 'orders' && !on && shop.usage.orders_total > 0) next = next.filter(part => part !== 'numbers')
+      return next
+    })
+  }
+
+  async function submit(event) {
+    event.preventDefault()
+    if (parts.length === 0) return setError('Choose what to reset.')
+    if (!matches) return setError('Type the shop name exactly as shown.')
+    setBusy(true)
+    setError('')
+    const { data, error: failure } = await supabase.rpc('admin_reset_tenant', {
+      p_shop_id: shop.id, p_parts: parts, p_confirm_name: confirmName.trim(),
+    })
+    setBusy(false)
+    if (failure) return setError(saveError(failure))
+    setDone({ counts: data ?? {}, numbers: parts.includes('numbers') })
+    onSaved()
+  }
+
+  if (done) {
+    const removed = Object.entries(RESET_COUNTS)
+      .filter(([key]) => key in done.counts)
+      .map(([key, label]) => `${done.counts[key]} ${label}`)
+    return (
+      <Sheet title="Data reset" onClose={onClose}>
+        <p role="status" className="text-sm text-uling">
+          {removed.length ? `Removed ${removed.join(', ')}.` : 'Done.'}
+          {done.numbers ? ' The next order is L-1.' : ''}
+        </p>
+        <button type="button" onClick={onClose} className={`mt-4 w-full ${button('primary')}`}>Done</button>
+      </Sheet>
+    )
+  }
+
+  return (
+    <Sheet title="Reset data?" onClose={onClose} busy={busy}>
+      <form onSubmit={submit} className="space-y-4" noValidate>
+        <fieldset className="space-y-2">
+          <legend className="mb-1.5 text-sm font-medium text-uling">What to clear from {shop.name}</legend>
+          {RESET_PARTS.map(part => {
+            const disabled = part.value === 'numbers' && numbersBlocked
+            const checked = parts.includes(part.value) && !disabled
+            return (
+              <label key={part.value} className={`flex items-start gap-3 rounded-control border p-3 ${checked ? 'border-danger bg-danger-bg' : 'border-line'} ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={disabled}
+                  onChange={e => toggle(part.value, e.target.checked)}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-danger"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-uling">
+                    {part.title}
+                    {part.value === 'orders' && <span className="font-normal text-muted"> · {shop.usage.orders_total} orders</span>}
+                  </span>
+                  <span className="block text-sm text-muted">{part.hint}</span>
+                </span>
+              </label>
+            )
+          })}
+        </fieldset>
+        <p className="text-sm text-uling">This cannot be undone.</p>
+        <label className="block text-sm font-medium text-uling">
+          Type <span className="font-semibold">{shop.name}</span> to confirm
+          <input value={confirmName} onChange={e => setConfirmName(e.target.value)} autoComplete="off" spellCheck={false} className={INPUT} />
+        </label>
+        <FormError>{error}</FormError>
+        <div className="flex gap-2">
+          <button type="button" onClick={onClose} disabled={busy} className={`flex-1 ${button('secondary')}`}>Cancel</button>
+          <button type="submit" disabled={busy || !matches || parts.length === 0} className={`flex-1 ${button('danger')}`}>
+            {busy ? 'Resetting…' : 'Reset'}
+          </button>
+        </div>
+      </form>
+    </Sheet>
+  )
+}
+
 function DeleteShop({ shop, onClose }) {
   const navigate = useNavigate()
   const [confirmName, setConfirmName] = useState('')
