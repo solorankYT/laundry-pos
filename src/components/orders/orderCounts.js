@@ -19,9 +19,10 @@ export function useOrderCounts(refresh) {
       count(supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
       count(supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'done')),
       count(supabase.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'done').lt('created_at', waitingCutoff())),
-    ]).then(([pending, ready, waiting]) => {
+      count(supabase.from('orders').select('id', { count: 'exact', head: true }).eq('payment_status', false).in('status', ['pending', 'done'])),
+    ]).then(([pending, ready, waiting, unpaid]) => {
       if (controller.signal.aborted) return
-      if (pending.error || ready.error || waiting.error) {
+      if (pending.error || ready.error || waiting.error || unpaid.error) {
         setCounts(null)
         return
       }
@@ -29,6 +30,7 @@ export function useOrderCounts(refresh) {
         pending: pending.count ?? 0,
         done: ready.count ?? 0,
         waiting: waiting.count ?? 0,
+        unpaid: unpaid.count ?? 0,
       })
     })
     return () => controller.abort()
