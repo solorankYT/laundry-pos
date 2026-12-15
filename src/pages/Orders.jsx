@@ -15,12 +15,15 @@ import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
 import { sendQueuedTexts } from '../lib/sms'
 import { WAITING_DAYS, useOrderCounts, waitingCutoff } from '../components/orders/orderCounts'
+import OrderFilters from '../components/orders/OrderFilters'
+import { applyOrderFilters, readOrderFilters } from '../components/orders/orderFilterOptions'
 import { useSearchParams } from 'react-router-dom'
 import {
   Search,
   X,
   Plus,
   PackageOpen,
+  LoaderCircle,
 } from 'lucide-react'
 
 const TABS = [
@@ -45,13 +48,22 @@ export default function Orders() {
   const filter = TABS.some(tab => tab.key === activeTab) || VIEWS[activeTab] ? activeTab : 'pending'
 
   const [orders, setOrders] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [total, setTotal] = useState(null)
+  // Which filters the shown orders belong to; a mismatch means a fresh list is loading.
+  const [loadedKey, setLoadedKey] = useState(null)
+  const [fetching, setFetching] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [search, setSearch] = useState('')
-  const [page, setPage] = useState(0)
-  const [hasMore, setHasMore] = useState(false)
+  const [limit, setLimit] = useState(PAGE_SIZE)
   const [refresh, setRefresh] = useState(0)
+
+  const filters = readOrderFilters(searchParams)
+  const { payment, date, sort } = filters
+  const listKey = `${filter}|${search.trim()}|${payment}|${date}|${sort}`
+  const loading = loadedKey !== listKey
+  const loadingMore = !loading && fetching && orders.length < limit
+  const hasMore = total != null && orders.length < total
 
   const [showForm, setShowForm] = useState(false)
   const [editingOrder, setEditingOrder] = useState(null)
@@ -63,10 +75,27 @@ export default function Orders() {
 
   const counts = useOrderCounts(refresh)
 
+  // Change some address-bar params (status, pay, date, sort) and keep the rest.
+  function updateParams(changes) {
+    setSearchParams(params => {
+      const next = new URLSearchParams(params)
+      for (const [name, value] of Object.entries(changes)) {
+        if (value) next.set(name, value)
+        else next.delete(name)
+      }
+      return next
+    }, { replace: true })
+    setLimit(PAGE_SIZE)
+  }
+
   function showView(key) {
-    setSearchParams({ status: key })
+    updateParams({ status: key })
     handleSearch('')
     setActionError('')
+  }
+
+  function clearFilters() {
+    updateParams({ pay: '', date: '', sort: '' })
   }
 
   function reloadOrders() {
@@ -98,40 +127,40 @@ export default function Orders() {
     if (!user) return
     const controller = new AbortController()
     const term = search.trim()
-    const start = page * PAGE_SIZE
 
     async function fetchOrders() {
-      setLoading(true)
+      setFetching(true)
       setLoadError('')
 
-      const oldestFirst = !term && VIEWS[filter]
+      // The "not picked up" list starts with whoever has waited longest.
+      const oldestFirst = sort === 'oldest' || (!sort && !term && Boolean(VIEWS[filter]))
+      // Reloads (live updates, Load more) fetch every row shown so far, so the list keeps its place.
       let query = supabase
         .from('orders')
-        .select(ORDER_SELECT)
-        .order('created_at', { ascending: !!oldestFirst })
-        .order('id', { ascending: !!oldestFirst })
-        .range(start, start + PAGE_SIZE)
+        .select(ORDER_SELECT, { count: 'exact' })
+        .order('created_at', { ascending: oldestFirst })
+        .order('id', { ascending: oldestFirst })
+        .range(0, limit - 1)
         .abortSignal(controller.signal)
 
       if (term) query = query.ilike('search_text', searchPattern(term))
       else if (filter === 'waiting') query = query.eq('status', 'done').lt('created_at', waitingCutoff())
       else if (filter !== 'all') query = query.eq('status', filter)
+      query = applyOrderFilters(query, { payment, date })
 
-      const { data, error } = await query
+      const { data, count, error } = await query
       if (controller.signal.aborted) return
 
       if (error) {
         setLoadError('Orders could not be loaded. Check the connection and retry.')
-      } else if (data.length === 0 && page > 0) {
-        setPage(value => value - 1)
-        return
       } else {
-        setOrders(data.slice(0, PAGE_SIZE))
-        setHasMore(data.length > PAGE_SIZE)
+        setOrders(data)
+        setTotal(count ?? data.length)
+        setLoadedKey(listKey)
         setSelectedOrder(current => data.find(order => order.id === current?.id) ?? current)
       }
 
-      setLoading(false)
+      setFetching(false)
     }
 
     const timer = window.setTimeout(fetchOrders, term ? 250 : 0)
@@ -139,7 +168,7 @@ export default function Orders() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [user, filter, search, page, refresh])
+  }, [user, filter, search, payment, date, sort, limit, refresh, listKey])
 
   async function updateStatus(id, status) {
     setActionError('')
@@ -214,7 +243,7 @@ export default function Orders() {
 
   function handleSearch(value) {
     setSearch(value)
-    setPage(0)
+    setLimit(PAGE_SIZE)
   }
 
   function openOrder(order, showPayment = false) {
@@ -404,6 +433,13 @@ export default function Orders() {
           })}
         </div>
 
+        <OrderFilters
+          filters={filters}
+          unpaidCount={counts?.unpaid}
+          onChange={updateParams}
+          onClear={clearFilters}
+        />
+
         {search.trim() ? (
           <p className="px-4 py-2 text-xs text-muted md:px-6">Searching every status</p>
         ) : filter !== 'waiting' && counts?.waiting > 0 ? (
@@ -468,6 +504,12 @@ export default function Orders() {
               <NoResults
                 query={search}
                 onClear={() => handleSearch('')}
+              />
+            ) : payment || date ? (
+              <EmptyState
+                className="py-24"
+                message="No orders match these filters."
+                action={<button type="button" onClick={clearFilters} className={button('secondary')}>Clear filters</button>}
               />
             ) : (
               <NoOrders
@@ -540,18 +582,29 @@ export default function Orders() {
                   />
                 ))}
               </div>
+
+              <div className="flex flex-col items-center gap-3 px-4 pt-1 pb-8 xl:-mt-1">
+                <p className="text-sm text-muted" aria-live="polite">
+                  Showing <span className="num font-semibold text-uling">{orders.length.toLocaleString()}</span> of{' '}
+                  <span className="num font-semibold text-uling">{(total ?? orders.length).toLocaleString()}</span>{' '}
+                  {total === 1 ? 'order' : 'orders'}
+                </p>
+                {hasMore && (
+                  <button
+                    type="button"
+                    onClick={() => setLimit(value => value + PAGE_SIZE)}
+                    disabled={loadingMore}
+                    className={`w-full max-w-xs ${button('secondary')}`}
+                  >
+                    {loadingMore && <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />}
+                    {loadingMore ? 'Loading…' : `Load ${Math.min(PAGE_SIZE, total - orders.length)} more`}
+                  </button>
+                )}
+              </div>
             </>
           )}
 
         </div>
-
-        {!loading && !loadError && (page > 0 || hasMore) && (
-          <nav aria-label="Order pages" className="flex items-center justify-center gap-4 border-t border-line bg-surface px-4 py-2 text-sm">
-            <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)} className={button('secondary')}>Previous</button>
-            <span className="num text-muted">Page {page + 1}</span>
-            <button type="button" disabled={!hasMore} onClick={() => setPage(value => value + 1)} className={button('secondary')}>Next</button>
-          </nav>
-        )}
 
         {/* NEW / EDIT ORDER FORM */}
         {(showForm || paramOpensForm || editingOrder) && (
