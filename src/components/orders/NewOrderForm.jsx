@@ -6,7 +6,6 @@ import { fetchCustomer, searchCustomers } from '../../lib/customers'
 import { DISCOUNT_REASONS, chargedQuantity, formatKg, isPerKg, lineTotal, parseAmount } from './pricing'
 import {
   X,
-  Zap,
   Plus,
   Minus,
   NotebookPen,
@@ -329,40 +328,6 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           quantity: Math.min(qty, 8),
         },
       }
-    })
-  }
-
-  // ── Full service preset ──────────────────────────────
-  const applyPreset = () => {
-    const keywords = ['wash', 'dry', 'fold']
-
-    const bundle = new Map()
-    for (const keyword of keywords) {
-      const service = services.find(item => item.name.toLowerCase().includes(keyword))
-      if (service) bundle.set(service.id, service)
-    }
-
-    setSelectedServices(prev => {
-      const updated = { ...prev }
-
-      for (const svc of bundle.values()) {
-
-        if (isPerKg(svc)) {
-          updated[svc.id] ??= { ...svc, quantity: 1, weightText: '' }
-        } else if (updated[svc.id]) {
-          updated[svc.id] = {
-            ...updated[svc.id],
-            quantity: Math.min(updated[svc.id].quantity + 1, 8),
-          }
-        } else {
-          updated[svc.id] = {
-            ...svc,
-            quantity: 1,
-          }
-        }
-      }
-
-      return updated
     })
   }
 
@@ -767,17 +732,6 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
             error={errors.services}
           >
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-
-              {/* QUICK PRESET */}
-              <button
-                type="button"
-                onClick={applyPreset}
-                className="flex min-h-[112px] flex-col items-center justify-center gap-1.5 rounded-card border border-dashed border-line px-3 py-3 text-center text-uling transition-colors hover:border-muted active:bg-tina-50"
-              >
-                <Zap size={24} strokeWidth={1.75} aria-hidden="true" className="text-muted" />
-                <span className="text-sm font-semibold leading-tight">Wash, dry, fold</span>
-                <span className="text-xs text-muted">Add all three</span>
-              </button>
 
               {services.map(s => (
                 <ServiceTile
