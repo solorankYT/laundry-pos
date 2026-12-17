@@ -466,7 +466,7 @@ function DiscountEditor({ settings, onClose, onSaved }) {
   }
 
   const chip = 'inline-flex min-h-12 items-center gap-1 rounded-full border border-line bg-surface pl-3.5 pr-1 text-sm font-semibold text-uling'
-  const removeChip = 'grid h-9 w-9 place-items-center rounded-full text-muted hover:bg-puti'
+  const removeChip = 'grid h-11 w-11 place-items-center rounded-full text-muted hover:bg-puti'
 
   return (
     <Sheet title="Discounts" onClose={onClose} busy={busy}>

@@ -97,7 +97,7 @@ export default function OrderCard({
         )}
 
         {releaseBlocked && (
-          <p className="-mt-1 px-4 pb-3 text-xs text-muted">Release after payment.</p>
+          <p className="-mt-1 px-4 pb-3 text-xs text-muted">Take payment first, then give it to the customer.</p>
         )}
       </article>
 

@@ -22,6 +22,32 @@ export function RolePicker({ value, onChange, disabled }) {
   )
 }
 
+// Which branch a staff member works at. Shown only for Staff (not Owners) in a shop with more
+// than one open branch; with one branch they get it without asking. Big buttons, not a dropdown.
+export function BranchChoice({ role, value, onChange, branches }) {
+  const open = branches.filter(branch => branch.active !== false)
+  if (role !== 'employee' || open.length < 2) return null
+  return (
+    <fieldset className="space-y-2">
+      <legend className="mb-1.5 text-sm font-medium text-uling">Which branch do they work at?</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {open.map(branch => (
+          <button
+            key={branch.id}
+            type="button"
+            aria-pressed={value === branch.id}
+            onClick={() => onChange(branch.id)}
+            className={`min-h-12 rounded-control border px-3 text-left text-base ${value === branch.id ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+          >
+            {branch.name}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted">They only see this branch’s orders and cash drawer.</p>
+    </fieldset>
+  )
+}
+
 // Shown once after adding someone or resetting their password.
 export function TemporaryPassword({ name, result, onDone }) {
   const [copied, setCopied] = useState(false)

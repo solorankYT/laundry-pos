@@ -43,13 +43,13 @@ export const STAGES = ['pending', 'done', 'released']
 export const STAGE_LABEL = {
   pending: 'Pending',
   done: 'Ready',
-  released: 'Released',
-  cancelled: 'Voided',
+  released: 'Picked up',
+  cancelled: 'Cancelled',
 }
 
 export const NEXT_ACTION = {
   pending: { next: 'done', label: 'Mark ready' },
-  done: { next: 'released', label: 'Release order' },
+  done: { next: 'released', label: 'Give to customer' },
   released: null,
 }
 
@@ -109,18 +109,11 @@ export function useOrderQuickActions({ order, onUpdateStatus }) {
     }
   }
 
+  // One tap, no "Are you sure?": the screen then offers Undo for a few seconds instead.
   const askAdvance = e => {
     e?.stopPropagation?.()
     if (!advance || updating || releaseBlocked) return
-
-    setConfirm({
-      message:
-        advance.next === 'released'
-          ? 'Release this order to the customer?'
-          : 'Mark this order ready for pickup?',
-      label: advance.label,
-      action: runAdvance,
-    })
+    void runAdvance()
   }
 
   return {

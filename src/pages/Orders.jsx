@@ -29,7 +29,7 @@ import {
 const TABS = [
   { key: 'pending', label: 'Pending' },
   { key: 'done', label: 'Ready' },
-  { key: 'released', label: 'Released' },
+  { key: 'released', label: 'Picked up' },
   { key: 'all', label: 'All' },
 ]
 
@@ -72,6 +72,24 @@ export default function Orders() {
   const [saved, setSaved] = useState(null)
   const clearSaved = useCallback(() => setSaved(null), [])
   const paramOpensForm = searchParams.get('action') === 'new'
+  // Starting a new order from a link (?action=new, from a customer's page or the menu): take the
+  // link off the address first, so the phone's Back button then closes the form cleanly.
+  const [formCustomer, setFormCustomer] = useState(null)
+  if (paramOpensForm && !showForm) {
+    setSelectedOrder(null)
+    setEditingOrder(null)
+    setFormCustomer(searchParams.get('customer'))
+    setShowForm(true)
+  }
+  useEffect(() => {
+    if (!paramOpensForm) return
+    setSearchParams(params => {
+      const next = new URLSearchParams(params)
+      next.delete('action')
+      next.delete('customer')
+      return next
+    }, { replace: true })
+  }, [paramOpensForm, setSearchParams])
 
   const counts = useOrderCounts(refresh)
 
@@ -170,20 +188,57 @@ export default function Orders() {
     }
   }, [user, filter, search, payment, date, sort, limit, refresh, listKey])
 
-  async function updateStatus(id, status) {
+  // Texts wait a few seconds after "Ready", so a wrong tap can be undone before the customer
+  // is told. If the app closes first, the text goes out the next time Orders opens.
+  const textTimer = useRef(null)
+  useEffect(() => () => clearTimeout(textTimer.current), [])
+
+  async function updateStatus(id, status, { undo = false } = {}) {
     setActionError('')
+    const before = orders.find(order => order.id === id) ?? (selectedOrder?.id === id ? selectedOrder : null)
     const { error } = await supabase.rpc('advance_order', { p_order_id: id, p_status: status })
 
     if (error) {
-      setActionError(orderActionError(error, 'The status update could not be confirmed. Check the order and retry.'))
+      setActionError(orderActionError(error, 'The status could not be saved. Check the connection and try again.'))
     } else {
-      setSelectedOrder(order => order?.id === id ? { ...order, status } : order)
-      // Marking ready queues the customer's text in the database; ask for it to be sent now.
-      if (status === 'done') void sendQueuedTexts()
+      setSelectedOrder(order => order?.id === id ? { ...order, status, updated_at: new Date().toISOString() } : order)
+      const code = before ? `#${orderCode(before)}` : ''
+      if (status === 'done' && !undo) {
+        clearTimeout(textTimer.current)
+        textTimer.current = setTimeout(() => void sendQueuedTexts(), 9000)
+      }
+      if (undo) {
+        setSaved({ message: status === 'pending' ? 'Back to not ready' : 'Back to ready', detail: code })
+      } else if (status === 'done' || status === 'released') {
+        const previous = status === 'done' ? 'pending' : 'done'
+        setSaved({
+          message: status === 'done' ? 'Marked ready' : 'Given to customer',
+          detail: code,
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              if (status === 'done') clearTimeout(textTimer.current)
+              void updateStatus(id, previous, { undo: true })
+            },
+          },
+        })
+      } else if (status === 'pending') {
+        setSaved({ message: 'Back to not ready', detail: code })
+      }
     }
 
     reloadOrders()
   }
+
+  // Texts still waiting (for example after a lost connection) go out when Orders opens or the
+  // app comes back to the screen.
+  useEffect(() => {
+    if (!user) return
+    void sendQueuedTexts()
+    const onVisible = () => { if (document.visibilityState === 'visible') void sendQueuedTexts() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [user])
 
   async function markPaid(id, request) {
     const { error, status } = await supabase.rpc('record_order_payment', {
@@ -228,8 +283,8 @@ export default function Orders() {
     return ''
   }
 
-  async function deleteOrder(id) {
-    const { error } = await supabase.rpc('delete_order', { p_order_id: id })
+  async function deleteOrder(id, reason) {
+    const { error } = await supabase.rpc('delete_order', { p_order_id: id, p_reason: reason })
 
     if (error) {
       return orderActionError(error, 'The delete could not be confirmed. Refresh the orders before retrying.')
@@ -272,6 +327,7 @@ export default function Orders() {
   function handleNewOrder() {
     setSelectedOrder(null)
     setEditingOrder(null)
+    setFormCustomer(null)
     setShowForm(true)
   }
 
@@ -283,12 +339,7 @@ export default function Orders() {
   function closeForm() {
     setShowForm(false)
     setEditingOrder(null)
-    if (paramOpensForm) {
-      const params = new URLSearchParams(searchParams)
-      params.delete('action')
-      params.delete('customer')
-      setSearchParams(params, { replace: true })
-    }
+    setFormCustomer(null)
   }
 
   async function handleFormCreated(orderId) {
@@ -612,11 +663,11 @@ export default function Orders() {
         </div>
 
         {/* NEW / EDIT ORDER FORM */}
-        {(showForm || paramOpensForm || editingOrder) && (
+        {(showForm || editingOrder) && !paramOpensForm && (
           <NewOrderForm
             key={editingOrder?.id ?? 'new'}
             order={editingOrder}
-            customerId={editingOrder ? null : searchParams.get('customer')}
+            customerId={editingOrder ? null : formCustomer}
             onClose={closeForm}
             onCreated={handleFormCreated}
           />
@@ -639,7 +690,7 @@ export default function Orders() {
           />
         )}
 
-        <Toast message={saved?.message} detail={saved?.detail} fill={saved?.fill} onDone={clearSaved} />
+        <Toast message={saved?.message} detail={saved?.detail} fill={saved?.fill} action={saved?.action} onDone={clearSaved} />
       </main>
     </div>
   )

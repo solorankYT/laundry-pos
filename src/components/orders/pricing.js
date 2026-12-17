@@ -25,6 +25,15 @@ export function chargedQuantity(line) {
   return Math.max(round2(weight), Number(line.minimum_kg) || 0)
 }
 
+// price × quantity in whole centavos, rounded half up like the database's round(…, 2).
+// Plain floating point gets some of these wrong (₱0.50 × 2.01 kg is 1.005 → ₱1.00 instead of
+// ₱1.01), which made the database reject the save with "The price changed".
+export function moneyTimes(price, quantity) {
+  const cents = Math.round(Number(price) * 100)
+  const hundredths = Math.round(Number(quantity) * 100)
+  return Math.round((cents * hundredths) / 100) / 100
+}
+
 export function lineTotal(line) {
-  return round2(line.price * chargedQuantity(line))
+  return moneyTimes(line.price, chargedQuantity(line))
 }

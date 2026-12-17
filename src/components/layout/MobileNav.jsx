@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
+import { useBackButton } from '../../hooks/useBackButton'
 import { PremiumLock } from '../plan/Premium'
 
 const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0.5'
@@ -14,7 +15,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
 
   return (
     <>
-      <div className="h-24 shrink-0 md:hidden" aria-hidden="true" />
+      <div className="h-[calc(6.5rem+env(safe-area-inset-bottom))] shrink-0 md:hidden" aria-hidden="true" />
       <nav
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
@@ -48,10 +49,10 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
           <button
             type="button"
             onClick={() => navigate('/orders?action=new')}
-            aria-label="Add order"
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-tina text-white shadow-raised"
+            className="flex h-14 min-w-14 shrink-0 flex-col items-center justify-center gap-0.5 rounded-full bg-tina px-3 text-white shadow-raised"
           >
             <Plus size={24} aria-hidden="true" />
+            <span className="text-[11px] font-semibold leading-none">New order</span>
           </button>
         )}
       </nav>
@@ -75,6 +76,7 @@ const ROW_CLASS = 'flex min-h-12 items-center gap-3 rounded-control px-3 text-sm
 
 function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, onClose }) {
   const closeRef = useRef(null)
+  useBackButton(true, onClose)
 
   useEffect(() => {
     closeRef.current?.focus()

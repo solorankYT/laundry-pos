@@ -4,6 +4,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
+  // Which build a crash report came from (see src/lib/errorReport.js).
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(new Date().toISOString().slice(0, 16)),
+  },
   plugins: [
     tailwindcss(),
     react(),
@@ -29,7 +33,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}']
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Phones in the Philippines only need the Latin letters (and ₱, in latin-ext). The other
+        // alphabets still load from the internet if ever needed, instead of filling the install.
+        globIgnores: ['**/inter-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2'],
       }
     })
   ]

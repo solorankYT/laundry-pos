@@ -4,8 +4,8 @@ import { supabase } from '../lib/supabase'
 import { button } from '../components/orders/buttons'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
-import { manageStaff, roleLabel } from '../lib/staff'
-import { DeleteStaffAccount, RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
+import { manageStaff, needsBranch, roleLabel } from '../lib/staff'
+import { BranchChoice, DeleteStaffAccount, RolePicker, TemporaryPassword } from '../components/settings/StaffParts'
 import Skeleton from '../components/ui/Skeleton'
 
 const lastSeen = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric' })
@@ -16,7 +16,14 @@ export default function Staff() {
   const [loadError, setLoadError] = useState('')
   const [version, setVersion] = useState(0)
   const [editing, setEditing] = useState(null) // a person, or 'new'
+  const [branches, setBranches] = useState([])
   const reload = useCallback(() => setVersion(value => value + 1), [])
+
+  useEffect(() => {
+    supabase.from('branches').select('id,name,active').eq('active', true).order('name')
+      .then(({ data }) => setBranches(data ?? []))
+  }, [])
+  const multiBranch = branches.length > 1
 
   useEffect(() => {
     let active = true
@@ -70,6 +77,11 @@ export default function Staff() {
                     {person.display_name}{person.is_me && <span className="font-normal text-muted"> (you)</span>}
                   </span>
                   <span className="block truncate text-sm text-muted">{person.email}</span>
+                  {multiBranch && person.role === 'employee' && (
+                    person.branch_name
+                      ? <span className="block truncate text-xs text-muted">{person.branch_name}</span>
+                      : <span className="mt-0.5 block text-xs font-semibold text-warning">Tap to choose their branch</span>
+                  )}
                   <PersonStatus person={person} />
                 </span>
                 <span className="shrink-0 text-sm font-medium text-uling">{roleLabel(person.role)}</span>
@@ -80,8 +92,8 @@ export default function Staff() {
         </ul>
       )}
 
-      {editing === 'new' && <AddStaff onClose={close} onAdded={reload} />}
-      {editing && editing !== 'new' && <EditStaff key={editing.user_id} person={editing} onClose={close} onSaved={reload} />}
+      {editing === 'new' && <AddStaff branches={branches} onClose={close} onAdded={reload} />}
+      {editing && editing !== 'new' && <EditStaff key={editing.user_id} person={editing} branches={branches} onClose={close} onSaved={reload} />}
     </div>
   )
 }
@@ -99,10 +111,11 @@ function PersonStatus({ person }) {
   return null
 }
 
-function AddStaff({ onClose, onAdded }) {
+function AddStaff({ branches, onClose, onAdded }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('employee')
+  const [branchId, setBranchId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
@@ -111,9 +124,12 @@ function AddStaff({ onClose, onAdded }) {
     event.preventDefault()
     if (!name.trim()) return setError('Enter their name.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.')
+    if (needsBranch(role, branchId, branches)) return setError('Choose which branch they work at.')
     setBusy(true)
     setError('')
-    const { data, error: failure } = await manageStaff({ action: 'add', name: name.trim(), email: email.trim(), role })
+    const { data, error: failure } = await manageStaff({
+      action: 'add', name: name.trim(), email: email.trim(), role, branchId: role === 'employee' ? branchId || null : null,
+    })
     setBusy(false)
     if (failure) return setError(failure)
     setResult(data)
@@ -142,6 +158,7 @@ function AddStaff({ onClose, onAdded }) {
           <span className="mt-1 block text-xs font-normal text-muted">They sign in with this. Nothing is sent to it.</span>
         </label>
         <RolePicker value={role} onChange={setRole} />
+        <BranchChoice role={role} value={branchId} onChange={setBranchId} branches={branches} />
         {error && <p role="alert" className="rounded-control bg-danger-bg p-2.5 text-sm text-danger">{error}</p>}
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>
           {busy ? 'Adding…' : 'Add and get a temporary password'}
@@ -151,9 +168,10 @@ function AddStaff({ onClose, onAdded }) {
   )
 }
 
-function EditStaff({ person, onClose, onSaved }) {
+function EditStaff({ person, branches, onClose, onSaved }) {
   const [name, setName] = useState(person.display_name)
   const [role, setRole] = useState(person.role)
+  const [branchId, setBranchId] = useState(person.branch_id ?? '')
   const [active, setActive] = useState(person.active)
   const [email, setEmail] = useState(person.email ?? '')
   const [busy, setBusy] = useState(false)
@@ -162,15 +180,18 @@ function EditStaff({ person, onClose, onSaved }) {
   const [result, setResult] = useState(null)
   const emailChanged = !person.is_me && email.trim().toLowerCase() !== (person.email ?? '').toLowerCase()
   const changed = name.trim() !== person.display_name || role !== person.role || active !== person.active || emailChanged
+    || (branchId || null) !== (person.branch_id ?? null)
 
   async function save(event) {
     event.preventDefault()
     if (!name.trim()) return setError('Enter their name.')
     if (emailChanged && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.')
+    if (needsBranch(role, branchId, branches)) return setError('Choose which branch they work at.')
     setBusy(true)
     setError('')
     const { error: failure } = await supabase.rpc('save_staff', {
       p_user_id: person.user_id, p_display_name: name.trim(), p_role: role, p_active: active,
+      p_branch_id: role === 'employee' ? branchId || null : null,
     })
     if (failure) {
       setBusy(false)
@@ -225,6 +246,7 @@ function EditStaff({ person, onClose, onSaved }) {
           </label>
         )}
         <RolePicker value={role} onChange={setRole} disabled={person.is_me} />
+        <BranchChoice role={role} value={branchId} onChange={setBranchId} branches={branches} />
         <button
           type="button"
           role="switch"

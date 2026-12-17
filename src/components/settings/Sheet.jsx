@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
+import { useBackButton } from '../../hooks/useBackButton'
 
 // A panel for editing: slides up from the bottom on phones, centred on larger screens.
 // Escape and the dimmed background close it, except while it is saving (busy), or with
 // keepOpen, where only the close button does (so a stray tap cannot lose work in progress).
 export default function Sheet({ title, onClose, children, busy, keepOpen }) {
   const closeRef = useRef(null)
+  // The phone's Back button closes the sheet like Escape (not while saving or keepOpen).
+  useBackButton(true, () => { if (!busy && !keepOpen) onClose() })
   useEffect(() => {
     closeRef.current?.focus()
     const onKey = event => { if (event.key === 'Escape' && !busy && !keepOpen) onClose() }

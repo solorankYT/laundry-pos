@@ -81,9 +81,9 @@ function cleanEmail(value) {
 
 const isRole = (role) => role === 'manager' || role === 'employee'
 
-// Owner actions: 'add' ({ email, name, role }) and 'reset' ({ userId }) for the caller's own shop.
+// Owner actions: 'add' ({ email, name, role, branchId }) and 'reset' ({ userId }) for the caller's own shop.
 // App admin actions: 'tenant-create' ({ shopName, branchName, ownerName, email, planId, monthlyFee }),
-// 'tenant-add-staff' ({ shopId, email, name, role }) and 'tenant-reset' ({ userId }) for any shop.
+// 'tenant-add-staff' ({ shopId, email, name, role, branchId }) and 'tenant-reset' ({ userId }) for any shop.
 // Deleting: 'delete' ({ userId }) for owners and 'tenant-delete-staff' ({ userId }) for the app admin
 // remove a staff login that was never used; 'tenant-delete' ({ shopId, confirmName }) removes a
 // whole shop and its staff logins (app admin only).
@@ -125,6 +125,8 @@ export async function handleStaffAction({ action, input, callerId, admin, makePa
     const name = String(input?.name ?? '').trim()
     const role = input?.role
     const shopId = String(input?.shopId ?? '')
+    // The branch they work at; the database requires one for staff of a shop with several branches.
+    const branchId = input?.branchId ? String(input.branchId) : null
     if (!email) return fail(400, 'Enter a valid email address.')
     if (!name) return fail(400, 'Enter their name.')
     if (!isRole(role)) return fail(400, 'Choose Owner or Staff.')
@@ -134,9 +136,12 @@ export async function handleStaffAction({ action, input, callerId, admin, makePa
       email, admin, makePassword,
       fallback: 'The account could not be added to the shop. Try again.',
       attach: (userId) => action === 'add'
-        ? admin.rpc('staff_admin_add', { p_caller: callerId, p_user_id: userId, p_display_name: name, p_role: role })
+        ? admin.rpc('staff_admin_add', {
+          p_caller: callerId, p_user_id: userId, p_display_name: name, p_role: role, p_branch_id: branchId,
+        })
         : admin.rpc('app_admin_add_staff', {
           p_caller: callerId, p_shop_id: shopId, p_user_id: userId, p_display_name: name, p_role: role,
+          p_branch_id: branchId,
         }),
     })
   }

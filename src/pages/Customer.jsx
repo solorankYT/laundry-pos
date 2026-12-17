@@ -105,7 +105,7 @@ export default function Customer() {
 
           <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Orders" value={data.order_count.toLocaleString()} note={data.order_count === 0 ? 'None yet' : `Last: ${lastVisit(data.last_order_at)}`} />
-            <Stat label="Total spent" value={peso(data.total_spent)} note="Voided orders not counted" />
+            <Stat label="Total spent" value={peso(data.total_spent)} note="Cancelled orders not counted" />
             <Stat
               label="Average order"
               value={data.order_count ? peso(Number(data.total_spent) / data.order_count) : '—'}
@@ -148,7 +148,7 @@ export default function Customer() {
                       <span className={`block truncate text-sm font-medium ${voided ? 'text-muted line-through' : 'text-uling'}`}>{formatServices(order.order_items)}</span>
                       <span className="block truncate text-sm text-muted">
                         {dateTime.format(new Date(order.created_at))}
-                        <span className="md:hidden"> · {voided ? 'Voided' : isOrderPaid(order) ? 'Paid' : 'Not paid'}</span>
+                        <span className="md:hidden"> · {voided ? 'Cancelled' : isOrderPaid(order) ? 'Paid' : 'Not paid'}</span>
                       </span>
                     </span>
                     <span className="hidden md:block"><OrderStatus status={order.status} /></span>

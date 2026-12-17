@@ -10,7 +10,7 @@ import {
 import { button } from './buttons'
 import Notice from '../ui/Notice'
 import { orderCode, useOrderQuickActions, peso, PAYMENT_METHODS, formatPickup, isRejectedOrderWrite, orderActionError } from './orderData'
-import { formatKg } from './pricing'
+import { formatKg, moneyTimes } from './pricing'
 import { printClaimStub } from './claimStub'
 import SmsStatus from './SmsStatus'
 import OrderHistory from './OrderHistory'
@@ -18,12 +18,52 @@ import { staffName, useStaffNames } from '../../lib/staffNames'
 import { useAuth } from '../../hooks/useAuth'
 import { businessDateKey } from '../../lib/dateRanges'
 import OrderDatePicker from './OrderDatePicker'
+import { useBackButton } from '../../hooks/useBackButton'
 
 // Secondary order actions: icon over a short label on phones, side by side from sm up.
 const SMALL_ACTION = 'min-w-0 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs'
 
 // Quick reasons for Undo payment, so nobody has to type.
 const UNDO_REASONS = ['Not paid yet', 'Wrong payment method', 'Wrong order', 'Other']
+const CANCEL_REASONS = ['Customer changed mind', 'Entered by mistake', 'Entered twice', 'Other']
+const DELETE_REASONS = ['Test order', 'Entered twice', 'Entered by mistake', 'Other']
+
+// Big reason buttons, so nobody has to type. "Other" opens a short text box.
+function ReasonPicker({ reasons, value, other, onChange, onOtherChange, disabled }) {
+  return (
+    <fieldset disabled={disabled}>
+      <legend className="mb-2 text-sm font-semibold text-uling">Why?</legend>
+      <div className="grid grid-cols-2 gap-2">
+        {reasons.map(reason => (
+          <button
+            key={reason}
+            type="button"
+            aria-pressed={value === reason}
+            onClick={() => onChange(reason)}
+            className={`min-h-12 rounded-control border px-3.5 text-left text-base ${value === reason ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+          >
+            {reason}
+          </button>
+        ))}
+      </div>
+      {value === 'Other' && (
+        <input
+          className="mt-2 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base text-uling outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
+          placeholder="Type the reason"
+          maxLength={150}
+          autoFocus
+          value={other}
+          onChange={event => onOtherChange(event.target.value)}
+        />
+      )}
+    </fieldset>
+  )
+}
+
+const reasonText = (value, other) => (value === 'Other' ? other.trim() : value)
+
+// Undo a status a few minutes later: Ready until the text goes out, Picked up for 15 minutes.
+const UNDO_RELEASE_MS = 15 * 60 * 1000
 
 export default function OrderDrawer({
   order,
@@ -44,11 +84,19 @@ export default function OrderDrawer({
   // Payment date: optional, owners only, hidden until asked for. Null means today.
   const [paidOn, setPaidOn] = useState(null)
   const { role } = useAuth()
+  // The phone's Back button steps back like Escape: an open step first, then the order itself.
+  useBackButton(true, () => {
+    if (panel && !requestInFlight.current && !paymentUnconfirmed) showPanel(null)
+    else if (!panel) handleClose()
+  })
   const today = businessDateKey(new Date())
   const orderDay = businessDateKey(order.created_at)
   const [pendingPaymentAmount, setPendingPaymentAmount] = useState(null)
   const paymentUnconfirmed = pendingPaymentAmount !== null
   const [voidReason, setVoidReason] = useState('')
+  const [voidOther, setVoidOther] = useState('')
+  const [deleteReason, setDeleteReason] = useState('')
+  const [deleteOther, setDeleteOther] = useState('')
   const [undoReason, setUndoReason] = useState('')
   const [undoOther, setUndoOther] = useState('')
   const [tab, setTab] = useState('details')
@@ -80,7 +128,13 @@ export default function OrderDrawer({
   const hasPayment = isPaid && !isFree
   // A payment taken by mistake can be taken back until the order is released.
   const canUndoPayment = !completed && hasPayment
-  const undoText = undoReason === 'Other' ? undoOther.trim() : undoReason
+  const undoText = reasonText(undoReason, undoOther)
+  const voidText = reasonText(voidReason, voidOther)
+  const deleteText = reasonText(deleteReason, deleteOther)
+  // The time is read once when the order opens, which is close enough for a 15-minute window.
+  const [openedAt] = useState(() => Date.now())
+  const canUndoRelease = order.status === 'released' && order.updated_at
+    && openedAt - new Date(order.updated_at).getTime() < UNDO_RELEASE_MS
   const code = orderCode(order)
   const regularPrice = Number(order.subtotal ?? order.total)
   const discounted = regularPrice > Number(order.total)
@@ -94,7 +148,7 @@ export default function OrderDrawer({
         name: item.service_name,
         qty: charged,
         unit: Number(item.price),
-        subtotal: Math.round(Number(item.price) * charged * 100) / 100,
+        subtotal: moneyTimes(item.price, charged),
         detail: perKg
           ? (item.weight_kg
             ? `Weighed ${formatKg(item.weight_kg)}, charged ${formatKg(charged)} minimum at ${peso(item.price)}/kg`
@@ -169,13 +223,13 @@ export default function OrderDrawer({
 
   async function submitVoid(event) {
     event.preventDefault()
-    if (requestInFlight.current || !voidReason.trim()) return
+    if (requestInFlight.current || !voidText) return
 
     requestInFlight.current = true
     setUpdating(true)
     setPanelError('')
     try {
-      const error = await onVoid(order.id, voidReason.trim())
+      const error = await onVoid(order.id, voidText)
       if (error) setPanelError(error)
     } finally {
       requestInFlight.current = false
@@ -206,13 +260,13 @@ export default function OrderDrawer({
 
   async function submitDelete(event) {
     event.preventDefault()
-    if (requestInFlight.current) return
+    if (requestInFlight.current || !deleteText) return
 
     requestInFlight.current = true
     setUpdating(true)
     setPanelError('')
     try {
-      const error = await onDelete(order.id)
+      const error = await onDelete(order.id, deleteText)
       if (error) setPanelError(error)
     } finally {
       requestInFlight.current = false
@@ -480,23 +534,23 @@ export default function OrderDrawer({
           )}
           {panel === 'void' && (
             <form className="space-y-3" onSubmit={submitVoid}>
-              <label className="block text-sm font-semibold text-uling">
-                Why are you voiding this order?
-                <textarea
-                  className="mt-1.5 block w-full rounded-control border border-line bg-surface p-3 text-base font-normal text-uling focus:border-tina-ink focus:outline-none focus:ring-1 focus:ring-tina-ink"
-                  disabled={updating}
-                  required
-                  maxLength={500}
-                  rows={2}
-                  value={voidReason}
-                  onChange={event => setVoidReason(event.target.value)}
-                />
-              </label>
+              <div>
+                <p className="text-base font-semibold text-uling">Cancel order #{code}?</p>
+                <p className="mt-1 text-sm text-muted">It stays on the list as Cancelled, so you can still see it.</p>
+              </div>
+              <ReasonPicker
+                reasons={CANCEL_REASONS}
+                value={voidReason}
+                other={voidOther}
+                onChange={setVoidReason}
+                onOtherChange={setVoidOther}
+                disabled={updating}
+              />
               <PanelActions
-                label="Void order"
+                label="Cancel order"
                 tone="danger"
                 updating={updating}
-                submitDisabled={!voidReason.trim()}
+                submitDisabled={!voidText}
                 onCancel={() => showPanel(null)}
               />
             </form>
@@ -509,32 +563,14 @@ export default function OrderDrawer({
                   The order goes back to <b>not paid</b>, and <span className="num">{peso(order.total)}</span> comes off this shift&apos;s cash count. You can take payment again later.
                 </p>
               </div>
-              <fieldset disabled={updating}>
-                <legend className="mb-2 text-sm font-semibold text-uling">Why?</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {UNDO_REASONS.map(reason => (
-                    <button
-                      key={reason}
-                      type="button"
-                      aria-pressed={undoReason === reason}
-                      onClick={() => setUndoReason(reason)}
-                      className={`min-h-12 rounded-control border px-3.5 text-left text-base ${undoReason === reason ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
-                    >
-                      {reason}
-                    </button>
-                  ))}
-                </div>
-                {undoReason === 'Other' && (
-                  <input
-                    className="mt-2 block h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base text-uling outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink"
-                    placeholder="Type the reason"
-                    maxLength={150}
-                    autoFocus
-                    value={undoOther}
-                    onChange={event => setUndoOther(event.target.value)}
-                  />
-                )}
-              </fieldset>
+              <ReasonPicker
+                reasons={UNDO_REASONS}
+                value={undoReason}
+                other={undoOther}
+                onChange={setUndoReason}
+                onOtherChange={setUndoOther}
+                disabled={updating}
+              />
               <PanelActions
                 label="Undo payment"
                 tone="danger"
@@ -546,16 +582,27 @@ export default function OrderDrawer({
           )}
           {panel === 'delete' && (
             <form className="space-y-3" onSubmit={submitDelete}>
-              <p className="text-sm text-uling">
-                <span className="font-semibold">Delete order #{code} for good?</span>{' '}
-                It disappears from orders, history and reports.
-                {isPaid && !isFree && <> Its payment of <span className="num">{peso(order.total)}</span> is removed from sales and the open shift's cash.</>}
-                {' '}This cannot be undone.
-              </p>
+              <div>
+                <p className="text-base font-semibold text-uling">Delete order #{code}?</p>
+                <p className="mt-1 text-sm text-muted">
+                  It disappears from the order list and sales.
+                  {isPaid && !isFree && <> The <span className="num">{peso(order.total)}</span> payment comes off today&apos;s cash count.</>}
+                  {' '}A record of it is kept for the owner.
+                </p>
+              </div>
+              <ReasonPicker
+                reasons={DELETE_REASONS}
+                value={deleteReason}
+                other={deleteOther}
+                onChange={setDeleteReason}
+                onOtherChange={setDeleteOther}
+                disabled={updating}
+              />
               <PanelActions
                 label="Delete order"
                 tone="danger"
                 updating={updating}
+                submitDisabled={!deleteText}
                 onCancel={() => showPanel(null)}
               />
             </form>
@@ -584,7 +631,19 @@ export default function OrderDrawer({
                   {updating ? 'Saving…' : advance.label}
                 </button>
               )}
-              {releaseBlocked && <p className="text-center text-xs text-muted">Release after payment.</p>}
+              {releaseBlocked && <p className="text-center text-sm text-muted">Take payment first, then give it to the customer.</p>}
+              {order.status === 'done' && onUpdateStatus && (
+                <button type="button" onClick={() => onUpdateStatus(order.id, 'pending')} disabled={updating} className={`w-full ${button('quiet')}`}>
+                  <Undo2 size={20} aria-hidden="true" />
+                  Not ready yet
+                </button>
+              )}
+              {canUndoRelease && onUpdateStatus && (
+                <button type="button" onClick={() => onUpdateStatus(order.id, 'done')} disabled={updating} className={`w-full ${button('secondary')}`}>
+                  <Undo2 size={20} aria-hidden="true" />
+                  Not picked up yet
+                </button>
+              )}
 
               {/* Phones: one row of small icon buttons, so the pinned bar stays short. */}
               <div className="flex gap-1 pt-1 sm:flex-wrap">
@@ -610,7 +669,7 @@ export default function OrderDrawer({
                 {canEditOrder && !hasPayment && onVoid && (
                   <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Ban size={20} aria-hidden="true" />
-                    Void
+                    <span>Cancel order</span>
                   </button>
                 )}
                 {onDelete && (
@@ -635,7 +694,7 @@ function PanelActions({ label, tone = 'primary', updating, submitDisabled, cance
   return (
     <div className="flex gap-2">
       <button type="button" onClick={onCancel} disabled={updating || cancelDisabled} className={`flex-1 ${button('secondary')}`}>
-        Cancel
+        Go back
       </button>
       <button
         type="submit"

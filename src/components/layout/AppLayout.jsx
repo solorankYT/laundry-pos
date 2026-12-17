@@ -1,5 +1,6 @@
-import { createElement, useEffect, useState, useSyncExternalStore } from 'react'
+import { createElement, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import PageLoading from '../ui/PageLoading'
 import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet, WifiOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -218,7 +219,7 @@ export default function AppLayout() {
           // offline, so it points staff to the paper log.
           <div className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-[85] flex justify-center px-4" role="status">
             <Pill tone="warning" icon={WifiOff} size="md" className="shadow-raised">
-              Offline · use the paper log
+              No internet · write orders on paper for now
             </Pill>
           </div>
         )}
@@ -228,7 +229,9 @@ export default function AppLayout() {
         <main className="relative flex-1 overflow-y-auto flex flex-col">
           {signOutError && <Notice className="m-3">{signOutError}</Notice>}
           <div className="flex-1">
-            <Outlet />
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
           </div>
 
           {/* MOBILE NAV */}

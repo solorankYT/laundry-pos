@@ -3,6 +3,7 @@ import SalesTarget from '../components/settings/SalesTarget'
 import ClaimStubSettings from '../components/settings/ClaimStubSettings'
 import PrinterSettings from '../components/settings/PrinterSettings'
 import { useAuth } from '../hooks/useAuth'
+import { Link } from 'react-router-dom'
 import { MyAccount, ShopName } from '../components/settings/OwnerDetails'
 
 // Settings: the shop's name and the owner's account, the shop's daily target and claim stub (managers), then this device's printer and look. Add new sections as cards.
@@ -31,6 +32,12 @@ export default function Settings() {
         </p>
         <ThemeSwitcher />
       </section>
+
+      <p className="text-center text-sm text-muted">
+        <Link to="/privacy" className="inline-flex min-h-12 items-center px-3 underline underline-offset-4">Privacy notice</Link>
+        ·
+        <Link to="/terms" className="inline-flex min-h-12 items-center px-3 underline underline-offset-4">Terms of use</Link>
+      </p>
     </div>
   )
 }

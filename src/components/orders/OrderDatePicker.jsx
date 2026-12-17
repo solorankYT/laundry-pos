@@ -78,7 +78,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid, min, 
                 key={day.key}
                 type="button"
                 onClick={() => choose(day.key)}
-                className={`h-9 flex-1 rounded-control border text-sm font-semibold ${value === day.key ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling hover:bg-puti'}`}
+                className={`h-12 flex-1 rounded-control border text-sm font-semibold ${value === day.key ? 'border-tina-ink bg-tina-50 text-tina-ink' : 'border-line text-uling hover:bg-puti'}`}
               >
                 {day.label}
               </button>
@@ -91,7 +91,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid, min, 
               aria-label="Previous month"
               disabled={atFirstMonth}
               onClick={() => setMonth(m => m.subtract(1, 'month'))}
-              className="grid size-9 place-items-center rounded-control text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent"
+              className="grid size-12 place-items-center rounded-control text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronLeft size={18} aria-hidden="true" />
             </button>
@@ -101,7 +101,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid, min, 
               aria-label="Next month"
               disabled={atThisMonth}
               onClick={() => setMonth(m => m.add(1, 'month'))}
-              className="grid size-9 place-items-center rounded-control text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent"
+              className="grid size-12 place-items-center rounded-control text-uling hover:bg-puti disabled:opacity-30 disabled:hover:bg-transparent"
             >
               <ChevronRight size={18} aria-hidden="true" />
             </button>
@@ -123,7 +123,7 @@ export default function OrderDatePicker({ value, today, onChange, invalid, min, 
                   aria-pressed={selected}
                   aria-label={dayjs(key).format('dddd, MMMM D, YYYY') + (future ? ' (not available)' : '')}
                   onClick={() => choose(key)}
-                  className={`h-9 rounded-control text-sm tabular-nums ${
+                  className={`h-11 rounded-control text-sm tabular-nums ${
                     selected ? 'bg-tina font-semibold text-white'
                       : future ? 'cursor-not-allowed text-muted opacity-40'
                         : key === today ? 'font-semibold text-tina-ink hover:bg-puti'

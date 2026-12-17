@@ -161,6 +161,22 @@ One-time setup:
 
 The sending logic has its own tests: `npm run test:sms`.
 
+## Launch fixes (run before going live)
+
+Run `supabase/migrations/20261231000000_launch_fixes.sql` in the SQL Editor, then redeploy `manage-staff` (`supabase functions deploy manage-staff --no-verify-jwt`). It brings:
+
+- **One branch per staff member.** In a shop with more than one branch, owners now choose the branch when they add or edit Staff. Staff added before this in such a shop have no branch and still see every branch: the Staff page marks them **Tap to choose their branch**. Find them with:
+
+  ```sql
+  select s.name as shop, p.display_name from public.staff_profiles p join public.shops s on s.id = p.shop_id
+  where p.role = 'employee' and p.branch_id is null
+    and (select count(*) from public.branches b where b.shop_id = p.shop_id and b.active) > 1;
+  ```
+- **Deleted orders leave a record** in `public.deleted_orders` (who, when, why, and the whole order). An order whose cash was already counted at the end of a shift cannot be deleted; cancel it instead.
+- **Undo** after **Mark ready** and **Give to customer**: one tap, then an Undo button for a few seconds. Ready can be undone until the customer's text goes out (texts wait about 9 seconds), and Picked up within 15 minutes, from the order.
+- **App crashes** show a "Something went wrong · Start again" screen and are saved for you: `select * from laundry_private.client_errors order by created_at desc limit 50;`
+- **Privacy notice and Terms** at `/privacy` and `/terms`, linked from sign-in and Settings. Set `VITE_OPERATOR_NAME` and `VITE_UPGRADE_CONTACT` so they name you, and have both checked for your business (Data Privacy Act of 2012) before launch.
+
 ## Deploy the app
 
 1. Install and build with Node.js 24 and npm 11. Copy `.env.example` to `.env.local` for local development and replace the two Supabase values. The app reads each shop's name from the database after sign-in. Use the project's publishable key or legacy anon key. Keep administrative keys out of browser builds.
@@ -178,7 +194,7 @@ The sending logic has its own tests: `npm run test:sms`.
 
 - Sign in as a cashier. Create an unpaid order with a service and add-on. Find it by claim number, print the claim stub, and mark it done. Confirm it cannot be released before payment.
 - Record Cash or GCash at pickup, then release the order. Have the manager compare the recorded collection against the closing totals. Run a payment on a different day from order intake and check that it appears on the payment date in Philippine time. Compare the Excel export with the dashboard.
-- Interrupt a checkout in the test project and use the same form’s Retry save button. Verify exactly one complete order and at most one payment appear. Confirm that a manager can void an unpaid order with a reason and that a cashier cannot. Confirm that staff and managers can edit an order until it is released, that a paid order's total cannot change, and that only a manager sees Delete on an order, and that deleting a paid order removes its payment from sales. Verify a disabled staff account cannot open order data, and that staff of a second test shop see none of the first shop's orders.
+- Interrupt a checkout in the test project and use the same form’s Retry save button. Verify exactly one complete order and at most one payment appear. Confirm that a manager can cancel (void) an unpaid order with a reason and that a cashier cannot. Confirm that staff and managers can edit an order until it is released, that a paid order's total cannot change, and that only a manager sees Delete on an order, and that deleting a paid order removes its payment from sales. Verify a disabled staff account cannot open order data, and that staff of a second test shop see none of the first shop's orders.
 - Agree on a paper outage procedure. If the counter loses its connection, use numbered paper entries, then reconcile them against the order list before recording them online. If you closed an unconfirmed checkout, search for it first to avoid entering it twice. The installed web app requires an internet connection for order and payment writes.
 
 Staff can charge less than the regular price, or nothing, with a reason; the order keeps both prices and the dashboard shows the discounts given. The pilot supports full payments. Deposits and refunds need a separate process. Paid and released orders are locked in the POS, so record any refund separately when reconciling the books.
@@ -204,6 +220,15 @@ psql -X -v ON_ERROR_STOP=1 -f supabase/tests/deletes.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/late_orders.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/edit_orders.sql
 psql -X -v ON_ERROR_STOP=1 -f supabase/tests/undo_payment.sql
+psql -X -v ON_ERROR_STOP=1 -f supabase/tests/launch_fixes.sql
 ```
+
+Faster: `npm test` runs the JavaScript tests, and `npm run test:db` builds a fresh database from every migration on a plain Postgres you can throw away (not your Supabase project) and runs every SQL test:
+
+```sh
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:db
+```
+
+GitHub runs lint, the tests, the build and the SQL tests on every push (`.github/workflows/ci.yml`).
 
 The SQL checks exercise rollback, retry, payment, release, and access rules, and confirm that shops and branches cannot see or change each other's data. Run it only in a disposable project. It rolls back fixture rows, and PostgreSQL sequences may still advance.
