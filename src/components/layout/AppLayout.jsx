@@ -41,6 +41,8 @@ export default function AppLayout() {
   const navItems = [
     {
       label: 'Dashboard',
+      // The phone bar has little room; the house icon reads as Home.
+      shortLabel: 'Home',
       section: 'Overview',
       path: '/dashboard',
       icon: House,

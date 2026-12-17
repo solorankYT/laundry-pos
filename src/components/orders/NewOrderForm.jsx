@@ -25,6 +25,7 @@ import Notice from '../ui/Notice'
 import Skeleton from '../ui/Skeleton'
 import { businessDateKey } from '../../lib/dateRanges'
 import OrderDatePicker from './OrderDatePicker'
+import useKeyboardOpen from '../../hooks/useKeyboardOpen'
 
 function orderLines(rows, type) {
   const items = {}
@@ -78,6 +79,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const nameRef = useRef(null)
   const request = useRef(null)
   const submittingRef = useRef(false)
+  const keyboardOpen = useKeyboardOpen()
   const isEditing = !!order
   // A paid order can be edited, but its total must stay the same as the payment.
   const paidTotal = order?.payment_status && Number(order.total) > 0 ? Number(order.total) : null
@@ -522,7 +524,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
    <div className="fixed inset-0 z-[60] flex flex-col bg-puti">
 
       {/* HEADER */}
-      <header className="shrink-0 bg-surface border-b border-line px-4 md:px-[max(1.5rem,calc((100%-56rem)/2))] py-3.5">
+      <header className="shrink-0 bg-surface border-b border-line px-2 md:px-[max(1.5rem,calc((100%-56rem)/2))] pt-[max(0.25rem,env(safe-area-inset-top))] pb-1 md:py-3.5">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -992,8 +994,10 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       </main>
       </div>
 
-      {/* STICKY BOTTOM CHECKOUT */}
-      <footer className="
+      {/* STICKY BOTTOM CHECKOUT. Phones: one compact row, hidden while the keyboard is up so
+          the field being typed in keeps the room. */}
+      <footer className={`
+        ${keyboardOpen ? 'max-md:hidden' : ''}
         shrink-0
         bg-surface
         border-t border-line
@@ -1001,7 +1005,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         md:px-[max(1.5rem,calc((100%-56rem)/2))]
         pt-3
         pb-[max(0.75rem,env(safe-area-inset-bottom))]
-      ">
+      `}>
 
         {(errors.submit || errors.weight || errors.custom) && (
           <Notice className="mb-3">
@@ -1016,7 +1020,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         )}
 
         {!isEditing && (
-          <label className="mb-2 flex min-h-10 w-fit cursor-pointer items-center gap-2.5 text-sm text-uling">
+          <label className="mb-1 flex min-h-10 w-fit cursor-pointer items-center gap-2.5 text-sm text-uling">
             <input
               type="checkbox"
               checked={printStub}
@@ -1032,7 +1036,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           </label>
         )}
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 md:gap-4">
 
           <div className="min-w-0 flex-1">
             {customOn && customAmount !== null && customAmount < total ? (
@@ -1040,16 +1044,16 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 <p className="text-sm text-muted">
                   To pay <s className="num ml-1">{peso(total)}</s>
                 </p>
-                <p className="num text-money-sm text-uling md:text-money">
+                <p className="num truncate text-title text-uling md:text-money">
                   {isFree ? 'Free' : peso(charged)}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-sm text-muted">
-                  Total
+                  Total{!itemCount && <span className="md:hidden"> · tap a service</span>}
                 </p>
-                <p className="num text-money-sm text-uling md:text-money">
+                <p className="num truncate text-title text-uling md:text-money">
                   {peso(total)}
                 </p>
               </>
@@ -1065,7 +1069,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
               !customerName.trim() ||
               catalogState !== 'ready'
             }
-            className={`${button('primary')} ${BUTTON.counter} md:min-w-56`}
+            className={`${button('primary')} ${BUTTON.counter} shrink-0 max-sm:px-5 md:min-w-56`}
           >
             {submitting
               ? (isEditing ? 'Saving…' : 'Creating…')
@@ -1074,7 +1078,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         </div>
 
         {!itemCount && (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-sm text-muted max-md:hidden">
             Tap a service to add it.
           </p>
         )}

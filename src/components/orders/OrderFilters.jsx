@@ -2,7 +2,7 @@ import { ArrowDownUp, CalendarDays, ChevronDown, X } from 'lucide-react'
 import { DATE_FILTERS, PAYMENT_FILTERS, SORTS } from './orderFilterOptions'
 
 const SELECT = `
-  h-12 appearance-none rounded-full border bg-surface pl-9 pr-8 text-sm font-medium text-uling
+  h-12 appearance-none truncate rounded-full border bg-surface pl-9 pr-8 max-sm:pl-8 max-sm:pr-7 text-sm font-medium text-uling
   focus:outline-none focus:border-tina-ink focus:ring-1 focus:ring-tina-ink transition-colors cursor-pointer
 `
 
@@ -39,7 +39,7 @@ export default function OrderFilters({ filters, unpaidCount, onChange, onClear }
 
       <label className="relative min-w-0 flex-1 sm:flex-none">
         <span className="sr-only">Filter by date</span>
-        <CalendarDays size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <CalendarDays size={16} aria-hidden="true" className="pointer-events-none absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <select
           value={filters.date}
           onChange={e => onChange({ date: e.target.value })}
@@ -47,12 +47,12 @@ export default function OrderFilters({ filters, unpaidCount, onChange, onClear }
         >
           {DATE_FILTERS.map(option => <option key={option.key || 'any'} value={option.key}>{option.label}</option>)}
         </select>
-        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 text-muted" />
       </label>
 
       <label className="relative min-w-0 flex-1 sm:flex-none">
         <span className="sr-only">Sort orders</span>
-        <ArrowDownUp size={16} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <ArrowDownUp size={16} aria-hidden="true" className="pointer-events-none absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-muted" />
         <select
           value={filters.sort}
           onChange={e => onChange({ sort: e.target.value })}
@@ -60,7 +60,7 @@ export default function OrderFilters({ filters, unpaidCount, onChange, onClear }
         >
           {SORTS.map(option => <option key={option.key || 'newest'} value={option.key}>{option.label}</option>)}
         </select>
-        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
+        <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 text-muted" />
       </label>
 
       {active && (
