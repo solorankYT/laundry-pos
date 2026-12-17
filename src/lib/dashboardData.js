@@ -19,7 +19,9 @@ async function fetchInRange(table, columns, timestamp, start, end, client) {
       .limit(PAGE_SIZE);
 
     if (cursor) {
-      query = query.or(`${timestamp}.lt.${cursor[timestamp]},and(${timestamp}.eq.${cursor[timestamp]},id.lt.${cursor.id})`);
+      // Quoted, because a timestamp holds ':' '.' and '+', which the filter syntax could misread.
+      const at = `"${cursor[timestamp]}"`;
+      query = query.or(`${timestamp}.lt.${at},and(${timestamp}.eq.${at},id.lt.${cursor.id})`);
     }
 
     const { data, error } = await query;

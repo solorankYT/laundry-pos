@@ -345,7 +345,7 @@ begin
 
   if not ((p_status = 'done' and target_order.status = 'pending')
        or (p_status = 'released' and target_order.status = 'done' and target_order.payment_status)) then
-    raise exception 'Finish the laundry and collect payment before release.' using errcode = '22023';
+    raise exception 'Mark it ready and take payment first, then give it to the customer.' using errcode = '22023';
   end if;
   update public.orders set status = p_status, updated_at = clock_timestamp() where id = p_order_id;
   perform laundry_private.audit_order(p_order_id, p_status);

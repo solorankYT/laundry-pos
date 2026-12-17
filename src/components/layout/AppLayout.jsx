@@ -219,7 +219,7 @@ export default function AppLayout() {
           // offline, so it points staff to the paper log.
           <div className="pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-[85] flex justify-center px-4" role="status">
             <Pill tone="warning" icon={WifiOff} size="md" className="shadow-raised">
-              Offline · use the paper log
+              No internet · write orders on paper for now
             </Pill>
           </div>
         )}

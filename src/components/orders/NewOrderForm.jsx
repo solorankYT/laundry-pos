@@ -593,34 +593,30 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
         <fieldset disabled={submitting || retryLocked} className="space-y-3">
 
           {branchChoices.length > 0 && (
-            <div>
-              <label
-                htmlFor="order-branch"
-                className="block mb-1.5 text-sm font-medium text-uling"
-              >
-                Branch
-              </label>
-              <select
-                id="order-branch"
-                value={branchId}
-                onChange={e => {
-                  setBranchId(e.target.value)
-                  setErrors(p => ({ ...p, branch: null }))
-                }}
-                aria-invalid={errors.branch ? true : undefined}
-                className={`block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink ${errors.branch ? 'border-danger' : 'border-line'}`}
-              >
-                <option value="">Choose a branch</option>
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-medium text-uling">Which branch is this order for?</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {branchChoices.map(branch => (
-                  <option key={branch.id} value={branch.id}>{branch.name}</option>
+                  <button
+                    key={branch.id}
+                    type="button"
+                    aria-pressed={branchId === branch.id}
+                    onClick={() => {
+                      setBranchId(branch.id)
+                      setErrors(p => ({ ...p, branch: null }))
+                    }}
+                    className={`min-h-12 rounded-control border px-3 text-left text-base ${branchId === branch.id ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : errors.branch ? 'border-danger bg-surface text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+                  >
+                    {branch.name}
+                  </button>
                 ))}
-              </select>
+              </div>
               {errors.branch && (
                 <p className="mt-1.5 text-sm text-danger">
                   {errors.branch}
                 </p>
               )}
-            </div>
+            </fieldset>
           )}
 
           {/* Customer */}

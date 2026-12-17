@@ -669,7 +669,7 @@ export default function OrderDrawer({
                 {canEditOrder && !hasPayment && onVoid && (
                   <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Ban size={20} aria-hidden="true" />
-                    <span>Cancel<span className="max-sm:hidden"> order</span></span>
+                    <span>Cancel order</span>
                   </button>
                 )}
                 {onDelete && (
