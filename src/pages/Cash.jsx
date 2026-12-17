@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDownToLine, ArrowLeft, Check, ChevronRight, MinusCircle, Trash2 } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, Check, ChevronRight, Pencil } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../hooks/useAuth'
-import { BUTTON, button } from '../components/orders/buttons'
+import { button } from '../components/orders/buttons'
 import Notice from '../components/ui/Notice'
 import Skeleton from '../components/ui/Skeleton'
 import EmptyState from '../components/ui/EmptyState'
+import Toast from '../components/ui/Toast'
 import { peso } from '../components/orders/orderData'
 import Sheet from '../components/settings/Sheet'
 import { INPUT, saveError } from '../components/settings/forms'
+import { FixStartSheet, MoneyOutRow, MoneyOutSheet } from '../components/cash/MoneyOut'
+import { KINDS, moneyOutLabel } from '../components/cash/moneyOutKinds'
 import CashCount from '../components/cash/CashCount'
 import { countPayload, emptyCount } from '../components/cash/cashMath'
 import EndShift from '../components/cash/EndShift'
@@ -19,20 +22,47 @@ const time = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', hour: '
 const day = new Intl.DateTimeFormat('en-PH', { timeZone: 'Asia/Manila', weekday: 'short', month: 'short', day: 'numeric' })
 const when = (value) => `${day.format(new Date(value))}, ${time.format(new Date(value))}`
 
-const CASH_OUT_REASONS = ['Detergent', 'Fabric softener', 'Plastic bags', 'Water', 'Load / fare']
-
 // The cash drawer, as three steps staff follow every shift:
-// 1. count the change at the start, 2. write down money taken out, 3. count and hand over at the end.
-// Owners also receive the envelopes and see past shifts.
+// 1. count the change at the start, 2. write down money taken out (bought something, or a
+// salary), 3. count and hand over at the end. Every entry can be fixed or deleted, and a new one
+// undone from the message that confirms it. Owners also receive the envelopes and see past shifts.
 export default function Cash() {
-  const { role } = useAuth()
+  const { role, user } = useAuth()
   const owner = role === 'manager'
   const [drawer, setDrawer] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [version, setVersion] = useState(0)
   const [sheet, setSheet] = useState(null)
+  const [toast, setToast] = useState(null)
+  const [undoError, setUndoError] = useState('')
   const reload = useCallback(() => setVersion(value => value + 1), [])
   const close = useCallback(() => setSheet(null), [])
+  const clearToast = useCallback(() => setToast(null), [])
+  // Opening a screen clears the last message, so it never covers the screen's buttons.
+  const open = useCallback((next) => { setToast(null); setSheet(next) }, [])
+
+  // After saving, fixing or deleting an entry: close the sheet and say what happened.
+  // A new entry can be undone from the message.
+  function moneySaved(saved) {
+    close()
+    reload()
+    setUndoError('')
+    setToast({
+      message: saved.edited ? 'Fixed' : 'Saved',
+      detail: `${peso(saved.amount)} · ${saved.what}`,
+      action: saved.edited ? undefined : { label: 'Undo', onClick: () => undo(saved.id) },
+    })
+  }
+  function moneyDeleted(deleted) {
+    close()
+    reload()
+    setToast({ message: 'Deleted', detail: `${peso(deleted.amount)} · ${deleted.what}` })
+  }
+  async function undo(id) {
+    const { error } = await supabase.rpc('delete_cash_out', { p_id: id })
+    if (error && error.code !== 'P0002') setUndoError(`${saveError(error)} Tap the entry to delete it.`)
+    reload()
+  }
 
   useEffect(() => {
     let active = true
@@ -48,6 +78,7 @@ export default function Cash() {
   const needsStart = drawer && (!shift || shift.opening_counted == null)
   const cashOuts = shift?.cash_outs ?? []
   const cashOutTotal = cashOuts.reduce((sum, item) => sum + Number(item.amount), 0)
+  const fixMoney = (item) => open({ kind: 'money', item })
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6 lg:p-8">
@@ -80,6 +111,11 @@ export default function Cash() {
                   <h2 id="shift-heading" className="text-title text-uling">Your shift is open</h2>
                   <p className="mt-1 text-base text-muted">
                     Started {when(shift.opened_at)}. {shift.opening_checked_by || 'Someone'} counted {peso(shift.opening_counted)} at the start.
+                    {shift.can_fix_start && (
+                      <button type="button" onClick={() => open({ kind: 'fix-start', shift })} className="ml-1 inline-flex min-h-12 items-center gap-1 align-middle font-semibold text-tina-ink underline underline-offset-4">
+                        <Pencil size={14} aria-hidden="true" /> Fix
+                      </button>
+                    )}
                   </p>
                 </div>
 
@@ -96,27 +132,26 @@ export default function Cash() {
                 </div>}
 
                 <div className="space-y-3 p-5">
-                  <div>
-                    <h3 className="text-section text-uling">Did you take money from the drawer?</h3>
-                    <p className="mt-1 text-base text-muted">
-                      For example, to buy detergent. Tap the button <strong className="text-uling">right away</strong>, so the money adds up at the end.
-                    </p>
+                  <h3 className="text-section text-uling">Took money from the drawer?</h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(KINDS).map(([key, option]) => (
+                      <button key={key} type="button" onClick={() => open({ kind: 'money', moneyKind: key })} className={`${BIG_SECONDARY} min-h-24! flex-col gap-1! px-3!`}>
+                        <option.Icon size={28} aria-hidden="true" className="shrink-0 text-tina-ink" />
+                        {option.label}
+                      </button>
+                    ))}
                   </div>
-                  <button type="button" onClick={() => setSheet({ kind: 'cash-out' })} className={`w-full ${BIG_SECONDARY}`}>
-                    <MinusCircle size={24} aria-hidden="true" className="shrink-0" />
-                    I took money from the drawer
-                  </button>
+                  {undoError && <Notice>{undoError}</Notice>}
                   {cashOuts.length > 0 && (
                     <div>
                       <ul className="divide-y divide-line">
-                        {cashOuts.map(item => (
-                          <CashOutRow key={item.id} item={item} canDelete={owner} onDeleted={reload} />
-                        ))}
+                        {cashOuts.map(item => <MoneyOutRow key={item.id} item={item} onFix={fixMoney} />)}
                       </ul>
-                      <p className="flex justify-between border-t border-line pt-2 text-sm font-semibold text-uling">
+                      <p className="flex justify-between border-t border-line pt-2 text-base font-semibold text-uling">
                         <span>Total taken out</span>
                         <span className="num">{peso(cashOutTotal)}</span>
                       </p>
+                      {cashOuts.some(item => item.can_fix) && <p className="mt-1 text-sm text-muted">Wrong? Tap it to fix or delete.</p>}
                     </div>
                   )}
                 </div>
@@ -126,7 +161,7 @@ export default function Cash() {
                 <StepLabel n={3}>When your shift is over</StepLabel>
                 <h2 id="end-heading" className="text-title text-uling">Going home?</h2>
                 <p className="mt-1 text-base text-muted">Tap the button. The app will help you count the money, one step at a time.</p>
-                <button type="button" onClick={() => setSheet({ kind: 'close', shift, changeFund: drawer.change_fund })} className={`mt-4 w-full ${BIG_PRIMARY}`}>
+                <button type="button" onClick={() => open({ kind: 'close', shift, changeFund: drawer.change_fund })} className={`mt-4 w-full ${BIG_PRIMARY}`}>
                   End my shift
                 </button>
               </section>
@@ -135,13 +170,27 @@ export default function Cash() {
         </>
       )}
 
-      {owner && <OwnerCash version={version} onChanged={reload} changeFund={drawer?.change_fund} openSheet={setSheet} />}
+      {owner && <OwnerCash version={version} onChanged={reload} changeFund={drawer?.change_fund} openSheet={open} />}
 
-      {sheet?.kind === 'cash-out' && <CashOut onClose={close} onSaved={reload} />}
+      {sheet?.kind === 'money' && (
+        <MoneyOutSheet
+          kind={sheet.moneyKind}
+          item={sheet.item}
+          people={drawer?.people ?? []}
+          me={user?.id}
+          onClose={close}
+          onSaved={moneySaved}
+          onDeleted={moneyDeleted}
+        />
+      )}
+      {sheet?.kind === 'fix-start' && (
+        <FixStartSheet shift={sheet.shift} onClose={close} onSaved={value => { close(); reload(); setToast({ message: 'Fixed', detail: `start count ${peso(value)}` }) }} />
+      )}
+      <Toast message={toast?.message} detail={toast?.detail} action={toast?.action} onDone={clearToast} />
       {/* The sheet keeps its own copy: after closing, the drawer reloads with no open shift. */}
       {sheet?.kind === 'close' && <EndShift shift={sheet.shift} changeFund={sheet.changeFund} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'receive' && <ReceiveCash shift={sheet.shift} onClose={close} onSaved={reload} />}
-      {sheet?.kind === 'details' && <ShiftDetails shift={sheet.shift} onClose={close} />}
+      {sheet?.kind === 'details' && <ShiftDetails shift={sheet.shift} onClose={close} onFix={fixMoney} />}
       {sheet?.kind === 'change-fund' && <ChangeFund amount={drawer?.change_fund} onClose={close} onSaved={reload} />}
     </div>
   )
@@ -244,112 +293,6 @@ function StartCheck({ expected, lastClosed, onDone }) {
       )}
       {error && <Notice>{error}</Notice>}
     </section>
-  )
-}
-
-// One cash out of the open shift. Owners can delete one recorded by mistake.
-function CashOutRow({ item, canDelete, onDeleted }) {
-  const [confirming, setConfirming] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  async function remove() {
-    setBusy(true)
-    setError('')
-    const { error: failure } = await supabase.rpc('delete_cash_out', { p_id: item.id })
-    setBusy(false)
-    if (failure) {
-      setError(['22023', 'P0002', '42501'].includes(failure.code) ? failure.message : 'The cash out could not be deleted. Try again.')
-      return
-    }
-    setConfirming(false)
-    onDeleted()
-  }
-
-  return (
-    <li className="py-2 text-sm">
-      <div className="flex items-center justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block font-medium text-uling">{item.reason}</span>
-          <span className="block text-muted">{item.recorded_by}, {time.format(new Date(item.recorded_at))}</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-1">
-          <span className="num font-semibold text-uling">{peso(item.amount)}</span>
-          {canDelete && !confirming && (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              aria-label={`Delete cash out: ${item.reason}, ${peso(item.amount)}`}
-              className="grid h-12 w-12 place-items-center rounded-control text-muted hover:bg-danger-bg hover:text-danger"
-            >
-              <Trash2 size={18} aria-hidden="true" />
-            </button>
-          )}
-        </span>
-      </div>
-      {confirming && (
-        <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
-          <span className="text-uling">Delete this cash out? Expected cash goes up by <span className="num">{peso(item.amount)}</span>.</span>
-          <button type="button" onClick={() => setConfirming(false)} disabled={busy} className={button('secondary')}>Keep</button>
-          <button type="button" onClick={remove} disabled={busy} className={button('danger')}>{busy ? 'Deleting…' : 'Delete'}</button>
-        </div>
-      )}
-      {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
-    </li>
-  )
-}
-
-function CashOut({ onClose, onSaved }) {
-  const [amount, setAmount] = useState('')
-  const [reason, setReason] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const ready = Number(amount) > 0 && reason.trim()
-
-  async function save(event) {
-    event.preventDefault()
-    if (!(Number(amount) > 0)) return setError('Type how much money you took.')
-    if (!reason.trim()) return setError('Tap what you bought, or type it.')
-    setBusy(true)
-    setError('')
-    const { error: failure } = await supabase.rpc('record_cash_out', { p_amount: Number(amount), p_reason: reason.trim() })
-    setBusy(false)
-    if (failure) return setError(saveError(failure))
-    onSaved()
-    onClose()
-  }
-
-  return (
-    <Sheet title="Money taken from the drawer" onClose={onClose} busy={busy}>
-      <form onSubmit={save} className="space-y-5" noValidate>
-        <MoneyField label="1. How much money did you take?" value={amount} onChange={setAmount} autoFocus />
-        <fieldset>
-          <legend className="text-lg font-semibold text-uling">2. What did you buy?</legend>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {CASH_OUT_REASONS.map(option => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={reason === option}
-                onClick={() => setReason(option)}
-                className={`inline-flex min-h-14 items-center justify-center gap-1.5 rounded-control border-2 px-3 text-base font-medium ${reason === option ? 'border-tina-ink bg-banlaw text-uling' : 'border-line bg-surface text-uling hover:bg-puti'}`}
-              >
-                {reason === option && <Check size={16} strokeWidth={3} aria-hidden="true" />}
-                {option}
-              </button>
-            ))}
-          </div>
-          <input aria-label="Something else? Type it here" value={CASH_OUT_REASONS.includes(reason) ? '' : reason} onChange={e => setReason(e.target.value)} maxLength={120} placeholder="Something else? Type it here" className={`${INPUT} h-14 text-lg`} />
-        </fieldset>
-        <Notice tone="info">
-          <span className="text-base"><strong>Keep the receipt</strong> and give it to the owner.</span>
-        </Notice>
-        {error && <Notice>{error}</Notice>}
-        <button type="submit" disabled={busy} className={`w-full ${BIG_PRIMARY}`}>
-          {busy ? 'Saving…' : ready ? `Save ${peso(Number(amount))} for ${reason.trim()}` : 'Save'}
-        </button>
-      </form>
-    </Sheet>
   )
 }
 
@@ -490,7 +433,7 @@ function ReceiveCash({ shift, onClose, onSaved }) {
   )
 }
 
-function ShiftDetails({ shift, onClose }) {
+function ShiftDetails({ shift, onClose, onFix }) {
   return (
     <Sheet title={`Shift closed ${when(shift.closed_at)}`} onClose={onClose}>
       <div className="space-y-4">
@@ -513,10 +456,8 @@ function ShiftDetails({ shift, onClose }) {
         {shift.cash_outs.length > 0 && (
           <div>
             <h3 className="text-sm font-semibold text-uling">Cash taken out</h3>
-            <ul className="mt-1 text-sm text-uling">
-              {shift.cash_outs.map((item, i) => (
-                <li key={i} className="flex justify-between gap-3 py-1"><span>{item.reason} · {item.recorded_by}</span><span className="num">{peso(item.amount)}</span></li>
-              ))}
+            <ul className="mt-1 divide-y divide-line">
+              {shift.cash_outs.map(item => <MoneyOutRow key={item.id ?? moneyOutLabel(item) + item.recorded_at} item={item} onFix={onFix} />)}
             </ul>
           </div>
         )}

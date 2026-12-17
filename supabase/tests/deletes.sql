@@ -1,5 +1,6 @@
 -- Run with psql as the database owner on a disposable database after all migrations.
--- Checks the delete functions: owners delete customers and cash outs, never staff; staff
+-- Checks the delete functions: owners delete customers and cash outs (staff only their own
+-- cash outs, while the shift is open); staff
 -- accounts are deleted only when never used; the app admin deletes branches, plans and whole
 -- shops. Rolls back its fixture rows.
 begin;
@@ -46,15 +47,20 @@ begin
   perform set_config('test.cash_out', public.record_cash_out(50, 'Wrong amount')::text, true);
   perform set_config('test.shift', shift::text, true);
   begin
-    perform public.delete_cash_out(current_setting('test.cash_out')::uuid);
-    raise exception 'A cashier deleted a cash out';
-  exception when insufficient_privilege then null;
-  end;
-  begin
     perform public.delete_customer((select id from public.customers where name = 'Maria'));
     raise exception 'A cashier deleted a customer';
   exception when insufficient_privilege then null;
   end;
+end;
+$$;
+
+-- Another cashier cannot delete the first cashier's cash out.
+select set_config('request.jwt.claims', '{"sub":"de000000-0000-4000-8000-0000000000a3"}', true);
+do $$
+begin
+  perform public.delete_cash_out(current_setting('test.cash_out')::uuid);
+  raise exception 'A cashier deleted someone else''s cash out';
+exception when insufficient_privilege then null;
 end;
 $$;
 
@@ -83,11 +89,11 @@ begin
 
   second_out := public.record_cash_out(20, 'Ice');
   perform public.close_shift(current_setting('test.shift')::uuid, '{"100": 9, "20": 4}', 980);
-  begin
-    perform public.delete_cash_out(second_out);
-    raise exception 'A cash out of a closed shift was deleted';
-  exception when invalid_parameter_value then null;
-  end;
+  -- The owner can still delete it; the counted shift should then have had P20 more.
+  perform public.delete_cash_out(second_out);
+  if (select cash_out_total from public.cash_shifts where id = current_setting('test.shift')::uuid) <> 0 then
+    raise exception 'Deleting a counted shift''s cash out did not update the shift';
+  end if;
 end;
 $$;
 
