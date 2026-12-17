@@ -1,5 +1,6 @@
-import { createElement, useEffect, useState, useSyncExternalStore } from 'react'
+import { createElement, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import PageLoading from '../ui/PageLoading'
 import { Banknote, Briefcase, House, KeyRound, Layers, List, LogOut, MessageSquare, Settings, Tag, Users, UsersRound, Wallet, WifiOff } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import MobileNav from './MobileNav'
@@ -228,7 +229,9 @@ export default function AppLayout() {
         <main className="relative flex-1 overflow-y-auto flex flex-col">
           {signOutError && <Notice className="m-3">{signOutError}</Notice>}
           <div className="flex-1">
-            <Outlet />
+            <Suspense fallback={<PageLoading />}>
+              <Outlet />
+            </Suspense>
           </div>
 
           {/* MOBILE NAV */}

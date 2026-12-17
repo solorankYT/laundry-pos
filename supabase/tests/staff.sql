@@ -26,10 +26,10 @@ insert into public.staff_profiles (user_id, shop_id, branch_id, display_name, ro
 -- The Edge Function's helpers: not callable from the app.
 do $$
 begin
-  if has_function_privilege('authenticated', 'public.staff_admin_add(uuid, uuid, text, text)', 'execute')
+  if has_function_privilege('authenticated', 'public.staff_admin_add(uuid, uuid, text, text, uuid)', 'execute')
       or has_function_privilege('authenticated', 'public.staff_admin_reset(uuid, uuid)', 'execute')
       or has_function_privilege('anon', 'public.staff_list()', 'execute')
-      or not has_function_privilege('service_role', 'public.staff_admin_add(uuid, uuid, text, text)', 'execute') then
+      or not has_function_privilege('service_role', 'public.staff_admin_add(uuid, uuid, text, text, uuid)', 'execute') then
     raise exception 'manage-staff helpers have the wrong permissions';
   end if;
 end $$;
@@ -64,7 +64,7 @@ begin
   end;
   begin
     perform public.staff_admin_add('73000000-0000-4000-8000-000000000073',
-      '74000000-0000-4000-8000-000000000074', 'Stolen', 'employee');
+      '74000000-0000-4000-8000-000000000074', 'Stolen', 'manager');
     raise exception 'another shop took over a login';
   exception when unique_violation then null;
   end;

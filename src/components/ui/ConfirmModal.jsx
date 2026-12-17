@@ -8,6 +8,7 @@ export default function ConfirmModal({
   message,
   detail,
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   tone = 'primary',
   onConfirm,
   onCancel,
@@ -45,7 +46,7 @@ export default function ConfirmModal({
 
         <div className="mt-6 flex gap-3">
           <button ref={cancelRef} type="button" onClick={onCancel} className={`flex-1 ${button('secondary')}`}>
-            Cancel
+            {cancelLabel}
           </button>
           <button ref={confirmRef} type="button" onClick={onConfirm} className={`flex-1 ${button(danger ? 'danger' : 'primary')}`}>
             {confirmLabel}

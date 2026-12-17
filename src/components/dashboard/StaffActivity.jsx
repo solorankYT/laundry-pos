@@ -15,7 +15,7 @@ export default function StaffActivity({ rows }) {
             <tr className="border-b border-line">
               <th scope="col" className="py-2 pr-3 font-medium">Name</th>
               <th scope="col" className="py-2 px-3 text-right font-medium">Orders</th>
-              <th scope="col" className="py-2 px-3 text-right font-medium">Voided</th>
+              <th scope="col" className="py-2 px-3 text-right font-medium">Cancelled</th>
               <th scope="col" className="py-2 pl-3 text-right font-medium">Collected</th>
             </tr>
           </thead>

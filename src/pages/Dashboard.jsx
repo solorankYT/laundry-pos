@@ -358,10 +358,10 @@ function Insights({ orderValue, unpaidAmount, collected, expenses, dayCount, ser
       ? { label: 'Busiest hour', value: best ? `${hourLabel(best.key)}–${hourLabel(best.key + 1)}` : '—', note: best ? <><span className="num">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' }
       : { label: 'Best day', value: best ? dayDate.format(new Date(`${best.key}T00:00:00Z`)) : '—', note: best ? <><span className="num">{formatPesoShort(best.amount)}</span> collected</> : 'No payments yet' },
     {
-      label: 'Voided orders',
+      label: 'Cancelled orders',
       value: voids.count,
       valueClass: voids.count > 0 ? 'text-danger' : undefined,
-      note: voids.count > 0 ? <>worth <span className="num">{formatPesoShort(voids.amount)}</span>, check the reasons</> : 'Nothing voided',
+      note: voids.count > 0 ? <>worth <span className="num">{formatPesoShort(voids.amount)}</span>, check the reasons</> : 'Nothing cancelled',
       to: voids.count > 0 ? '/orders?status=all' : undefined,
     },
   ];

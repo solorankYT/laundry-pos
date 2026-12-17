@@ -80,6 +80,11 @@ export default function Login() {
             {loading ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+        <p className="mt-6 text-center text-sm text-muted">
+          <Link to="/privacy" className="inline-flex min-h-12 items-center px-2 underline underline-offset-4">Privacy</Link>
+          ·
+          <Link to="/terms" className="inline-flex min-h-12 items-center px-2 underline underline-offset-4">Terms</Link>
+        </p>
       </div>
     </div>
   )

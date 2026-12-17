@@ -1,23 +1,28 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import PageLoading from './components/ui/PageLoading'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import AppLayout from './components/layout/AppLayout'
 import Login from './pages/Login'
 import ChangePassword from './pages/ChangePassword'
 import ForgotPassword from './pages/ForgotPassword'
+// The counter's screen loads with the app; every other page loads the first time it is opened,
+// so a cashier's phone does not download the dashboard, charts and admin pages up front.
 import Orders from './pages/Orders'
-import Dashboard from './pages/Dashboard'
-import Staff from './pages/Staff'
-import Services from './pages/Services'
-import TextMessages from './pages/TextMessages'
-import Settings from './pages/Settings'
-import Cash from './pages/Cash'
-import Expenses from './pages/Expenses'
-import Customers from './pages/Customers'
-import Customer from './pages/Customer'
-import Tenants from './pages/admin/Tenants'
-import Tenant from './pages/admin/Tenant'
-import Plans from './pages/admin/Plans'
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Staff = lazy(() => import('./pages/Staff'))
+const Services = lazy(() => import('./pages/Services'))
+const TextMessages = lazy(() => import('./pages/TextMessages'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Cash = lazy(() => import('./pages/Cash'))
+const Expenses = lazy(() => import('./pages/Expenses'))
+const Customers = lazy(() => import('./pages/Customers'))
+const Customer = lazy(() => import('./pages/Customer'))
+const Tenants = lazy(() => import('./pages/admin/Tenants'))
+const Tenant = lazy(() => import('./pages/admin/Tenant'))
+const Plans = lazy(() => import('./pages/admin/Plans'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Terms = lazy(() => import('./pages/Terms'))
 import { Splash } from './components/brand/Logo'
 import { PremiumGate, Upgrade } from './components/plan/Premium'
 
@@ -102,6 +107,8 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/change-password" element={<ChangePassword />} />
+        <Route path="/privacy" element={<Suspense fallback={<PageLoading />}><Privacy /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={<PageLoading />}><Terms /></Suspense>} />
 
         <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
           <Route index element={<StaffHome />} />

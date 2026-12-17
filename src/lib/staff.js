@@ -26,3 +26,8 @@ export async function manageStaff(body) {
     return { error: offline }
   }
 }
+
+// Staff of a shop with several branches must have one before saving.
+export function needsBranch(role, value, branches) {
+  return role === 'employee' && branches.filter(branch => branch.active !== false).length > 1 && !value
+}

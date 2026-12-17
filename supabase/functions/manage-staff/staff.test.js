@@ -43,14 +43,14 @@ test('temporary passwords are readable and vary', () => {
 test('adding staff creates a confirmed login, adds it to the shop and returns the password', async () => {
   const admin = fakeAdmin()
   const result = await handleStaffAction({
-    action: 'add', input: { email: ' Joy@Example.TEST ', name: ' Ate Joy ', role: 'employee' },
+    action: 'add', input: { email: ' Joy@Example.TEST ', name: ' Ate Joy ', role: 'employee', branchId: 'branch-2' },
     callerId: 'owner-1', admin, makePassword,
   })
   assert.equal(result.status, 200)
   assert.deepEqual(result.body, { email: 'joy@example.test', password: 'abcd-2345-efgh' })
   assert.deepEqual(admin.calls[0], ['createUser', 'joy@example.test', true])
   assert.deepEqual(admin.calls[1], ['rpc', 'staff_admin_add',
-    { p_caller: 'owner-1', p_user_id: 'new-user', p_display_name: 'Ate Joy', p_role: 'employee' }])
+    { p_caller: 'owner-1', p_user_id: 'new-user', p_display_name: 'Ate Joy', p_role: 'employee', p_branch_id: 'branch-2' }])
 })
 
 test('bad input is refused before anything is created', async () => {
@@ -176,7 +176,7 @@ test('the app admin adds staff to a chosen shop and resets anyone’s password',
   })
   assert.equal(added.status, 200)
   assert.deepEqual(admin.calls[1], ['rpc', 'app_admin_add_staff',
-    { p_caller: 'admin-1', p_shop_id: 'shop-9', p_user_id: 'new-user', p_display_name: 'Kuya Ben', p_role: 'employee' }])
+    { p_caller: 'admin-1', p_shop_id: 'shop-9', p_user_id: 'new-user', p_display_name: 'Kuya Ben', p_role: 'employee', p_branch_id: null }])
 
   const missingShop = await handleStaffAction({
     action: 'tenant-add-staff', input: { email: 'ben@example.test', name: 'Kuya Ben', role: 'employee' },

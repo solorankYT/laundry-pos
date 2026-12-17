@@ -6,10 +6,10 @@ import { useRpc } from '../../hooks/useRpc'
 import { button } from '../../components/orders/buttons'
 import Sheet from '../../components/settings/Sheet'
 import { INPUT, saveError } from '../../components/settings/forms'
-import { DeleteStaffAccount, RolePicker, TemporaryPassword } from '../../components/settings/StaffParts'
+import { BranchChoice, DeleteStaffAccount, RolePicker, TemporaryPassword } from '../../components/settings/StaffParts'
 import { FormError, LoadError, RecordPaymentSheet, Section, Stat, StatusBadge, Switch } from '../../components/admin/AdminParts'
 import { methodLabel, monthLabel, peso, planFeatures, shortDate, sinceLabel, trialLabel } from '../../lib/admin'
-import { manageStaff, roleLabel } from '../../lib/staff'
+import { manageStaff, needsBranch, roleLabel } from '../../lib/staff'
 import Skeleton from '../../components/ui/Skeleton'
 
 const ROW = 'flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-puti'
@@ -254,7 +254,7 @@ export default function Tenant() {
       {sheet?.kind === 'sms' && <EditSms shop={shop} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'branch' && <EditBranch shopId={shop.id} branch={sheet.item} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'staff' && <EditStaff person={sheet.item} branches={shop.branches} onClose={close} onSaved={reload} />}
-      {sheet?.kind === 'add-staff' && <AddStaff shopId={shop.id} onClose={close} onSaved={reload} />}
+      {sheet?.kind === 'add-staff' && <AddStaff shopId={shop.id} branches={shop.branches} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'reset-shop' && <ResetShop shop={shop} onClose={close} onSaved={reload} />}
       {sheet?.kind === 'delete-shop' && <DeleteShop shop={shop} onClose={close} />}
     </div>
@@ -604,21 +604,6 @@ function EditBranch({ shopId, branch, onClose, onSaved }) {
   )
 }
 
-function BranchPicker({ value, onChange, branches }) {
-  return (
-    <label className="block text-sm font-medium text-uling">
-      Branch
-      <select value={value} onChange={e => onChange(e.target.value)} className={INPUT}>
-        <option value="">All branches</option>
-        {branches.filter(branch => branch.active || branch.id === value).map(branch => (
-          <option key={branch.id} value={branch.id} disabled={!branch.active}>{branch.name}{branch.active ? '' : ' (closed)'}</option>
-        ))}
-      </select>
-      <span className="mt-1 block text-xs font-normal text-muted">Staff with one branch only see that branch’s orders.</span>
-    </label>
-  )
-}
-
 function EditStaff({ person, branches, onClose, onSaved }) {
   const [name, setName] = useState(person.display_name)
   const [role, setRole] = useState(person.role)
@@ -632,8 +617,10 @@ function EditStaff({ person, branches, onClose, onSaved }) {
   function submit(event) {
     event.preventDefault()
     if (!name.trim()) return setError('Enter their name.')
+    if (needsBranch(role, branchId, branches)) return setError('Choose which branch they work at.')
     save('admin_save_staff', {
-      p_user_id: person.user_id, p_display_name: name.trim(), p_role: role, p_active: active, p_branch_id: branchId || null,
+      p_user_id: person.user_id, p_display_name: name.trim(), p_role: role, p_active: active,
+      p_branch_id: role === 'employee' ? branchId || null : null,
     })
   }
 
@@ -665,7 +652,7 @@ function EditStaff({ person, branches, onClose, onSaved }) {
           <input value={name} onChange={e => setName(e.target.value)} maxLength={100} className={INPUT} />
         </label>
         <RolePicker value={role} onChange={setRole} />
-        <BranchPicker value={branchId} onChange={setBranchId} branches={branches} />
+        <BranchChoice role={role} value={branchId} onChange={setBranchId} branches={branches} />
         <Switch
           checked={active}
           onChange={setActive}
@@ -700,10 +687,11 @@ function EditStaff({ person, branches, onClose, onSaved }) {
   )
 }
 
-function AddStaff({ shopId, onClose, onSaved }) {
+function AddStaff({ shopId, branches, onClose, onSaved }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [role, setRole] = useState('employee')
+  const [branchId, setBranchId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
@@ -712,9 +700,13 @@ function AddStaff({ shopId, onClose, onSaved }) {
     event.preventDefault()
     if (!name.trim()) return setError('Enter their name.')
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.')
+    if (needsBranch(role, branchId, branches)) return setError('Choose which branch they work at.')
     setBusy(true)
     setError('')
-    const { data, error: failure } = await manageStaff({ action: 'tenant-add-staff', shopId, name: name.trim(), email: email.trim(), role })
+    const { data, error: failure } = await manageStaff({
+      action: 'tenant-add-staff', shopId, name: name.trim(), email: email.trim(), role,
+      branchId: role === 'employee' ? branchId || null : null,
+    })
     setBusy(false)
     if (failure) return setError(failure)
     setResult(data)
@@ -742,6 +734,7 @@ function AddStaff({ shopId, onClose, onSaved }) {
           <span className="mt-1 block text-xs font-normal text-muted">They sign in with this. Nothing is sent to it.</span>
         </label>
         <RolePicker value={role} onChange={setRole} />
+        <BranchChoice role={role} value={branchId} onChange={setBranchId} branches={branches} />
         <FormError>{error}</FormError>
         <button type="submit" disabled={busy} className={`w-full ${button('primary')}`}>{busy ? 'Adding…' : 'Add and get a temporary password'}</button>
       </form>

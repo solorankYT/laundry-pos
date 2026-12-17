@@ -14,8 +14,10 @@ const STEPS = {
   paid: { icon: Banknote, dot: 'bg-success-bg text-success', verb: 'Took payment' },
   payment_undone: { icon: Undo2, dot: 'bg-warning-bg text-warning', verb: 'Undid the payment' },
   done: { icon: Check, dot: 'bg-success-bg text-success', verb: 'Marked it ready' },
+  ready_undone: { icon: Undo2, dot: 'bg-warning-bg text-warning', verb: 'Changed it back to not ready' },
+  release_undone: { icon: Undo2, dot: 'bg-warning-bg text-warning', verb: 'Changed it back to not picked up' },
   released: { icon: PackageCheck, dot: 'bg-puti text-uling ring-1 ring-line', verb: 'Gave it to the customer' },
-  cancelled: { icon: Ban, dot: 'bg-danger-bg text-danger', verb: 'Voided the order' },
+  cancelled: { icon: Ban, dot: 'bg-danger-bg text-danger', verb: 'Cancelled the order' },
 }
 
 const methodLabel = method => PAYMENT_METHODS.find(item => item.value === method)?.label ?? method

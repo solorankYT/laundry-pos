@@ -1,6 +1,7 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Ellipsis, KeyRound, LogOut, Plus, X } from 'lucide-react'
+import { useBackButton } from '../../hooks/useBackButton'
 import { PremiumLock } from '../plan/Premium'
 
 const ITEM_CLASS = 'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0.5'
@@ -75,6 +76,7 @@ const ROW_CLASS = 'flex min-h-12 items-center gap-3 rounded-control px-3 text-sm
 
 function MoreSheet({ items, pathname, email, shopName, signingOut, onSignOut, onClose }) {
   const closeRef = useRef(null)
+  useBackButton(true, onClose)
 
   useEffect(() => {
     closeRef.current?.focus()

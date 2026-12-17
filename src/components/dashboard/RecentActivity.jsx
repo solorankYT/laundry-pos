@@ -29,7 +29,7 @@ function describe(event) {
     case 'payment_undone': return <><b>{who}</b> undid the payment for {customer}’s order{event.reason ? <>: “{event.reason}”</> : ''}</>;
     case 'done': return <><b>{who}</b> marked {customer}’s laundry ready</>;
     case 'released': return <><b>{who}</b> gave {customer} their laundry</>;
-    case 'cancelled': return <><b>{who}</b> voided {customer}’s order{event.reason ? <>: “{event.reason}”</> : ''}</>;
+    case 'cancelled': return <><b>{who}</b> cancelled {customer}’s order{event.reason ? <>: “{event.reason}”</> : ''}</>;
     default: return <><b>{who}</b> updated {customer}’s order</>;
   }
 }

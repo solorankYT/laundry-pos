@@ -62,7 +62,7 @@ const sumAmounts = (rows, amount) => rows.reduce((sum, row) => sum + toCents(amo
 const isActive = (order) => order.status !== 'cancelled';
 
 export const PAYMENT_METHOD_LABELS = { cash: 'Cash', gcash: 'GCash', other: 'Other' };
-export const ORDER_STATUS_LABELS = { pending: 'Pending', done: 'Ready', released: 'Released', cancelled: 'Voided' };
+export const ORDER_STATUS_LABELS = { pending: 'Pending', done: 'Ready', released: 'Picked up', cancelled: 'Cancelled' };
 
 export function getPaymentStats(orders, payments = []) {
   const unpaid = orders.filter((order) => isActive(order) && !order.payment_status);
@@ -218,7 +218,7 @@ export function getNeedsAttention(orders, { delayHours = 24 } = {}) {
     { key: 'done', severity: 'positive', title: 'Ready for pickup', count: ready.length },
     { key: 'unpaid', severity: 'urgent', title: 'Unpaid orders', subtitle: `${formatPeso(unpaidAmount)} outstanding`, count: unpaidCount },
     { key: 'delayed', severity: 'warning', title: 'Delayed orders', count: delayed.length },
-    { key: 'cancelled', severity: 'neutral', title: 'Voided orders', count: cancelled.length },
+    { key: 'cancelled', severity: 'neutral', title: 'Cancelled orders', count: cancelled.length },
   ].filter(({ count }) => count);
 }
 

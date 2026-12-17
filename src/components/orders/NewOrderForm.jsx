@@ -26,6 +26,9 @@ import Skeleton from '../ui/Skeleton'
 import { businessDateKey } from '../../lib/dateRanges'
 import OrderDatePicker from './OrderDatePicker'
 import useKeyboardOpen from '../../hooks/useKeyboardOpen'
+import { useBackButton } from '../../hooks/useBackButton'
+import ConfirmModal from '../ui/ConfirmModal'
+import { phoneHint } from '../../lib/phone'
 
 function orderLines(rows, type) {
   const items = {}
@@ -75,6 +78,22 @@ function toManilaInput(value) {
   return new Date(Date.parse(value) + 8 * 60 * 60 * 1000).toISOString().slice(0, 16)
 }
 
+// Quick pickup choices, so nobody has to work a date-and-time picker: later today at 5 PM
+// (until 4 PM), then tomorrow and the next days at 5 PM. Values are Manila 'YYYY-MM-DDTHH:mm'.
+function pickupChoices(now = new Date()) {
+  const manila = toManilaInput(now.toISOString())
+  const day = manila.slice(0, 10)
+  const hour = Number(manila.slice(11, 13))
+  const addDays = (key, n) => new Date(Date.parse(`${key}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10)
+  const weekday = key => new Intl.DateTimeFormat('en-PH', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
+  const choices = []
+  if (hour < 16) choices.push({ label: 'Today 5 PM', value: `${day}T17:00` })
+  choices.push({ label: 'Tomorrow 5 PM', value: `${addDays(day, 1)}T17:00` })
+  choices.push({ label: `${weekday(addDays(day, 2))} 5 PM`, value: `${addDays(day, 2)}T17:00` })
+  choices.push({ label: `${weekday(addDays(day, 3))} 5 PM`, value: `${addDays(day, 3)}T17:00` })
+  return choices
+}
+
 export default function NewOrderForm({ order, customerId, onClose, onCreated }) {
   const nameRef = useRef(null)
   const request = useRef(null)
@@ -104,6 +123,10 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const [suggestFor, setSuggestFor] = useState(null)
   const [suggestions, setSuggestions] = useState({ term: '', rows: [] })
   const [pickupTime, setPickupTime] = useState(toManilaInput(order?.pickup_at))
+  const [pickupChoicesNow] = useState(() => pickupChoices())
+  const [pickupOther, setPickupOther] = useState(() => Boolean(order?.pickup_at))
+  const [phoneTouched, setPhoneTouched] = useState(Boolean(order?.customer_phone))
+  const [askLeave, setAskLeave] = useState(null) // null, 'unsaved' or 'retry'
   const [paymentMethod, setPaymentMethod] = useState('')
   const [notes, setNotes] = useState(order?.notes ?? '')
   const [showNotes, setShowNotes] = useState(Boolean(order?.notes))
@@ -143,6 +166,15 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   const [otherReason, setOtherReason] = useState(
     startingReason && !DISCOUNT_REASONS.includes(startingReason) ? startingReason : ''
   )
+
+  // Has anything been typed or chosen? Then closing asks first, so an order is never lost.
+  const formSnapshot = JSON.stringify([
+    customerName.trim(), customerPhone.trim(), pickupTime, notes.trim(), paymentMethod, priceMode, customText,
+    Object.values(selectedServices).map(line => [line.id, line.quantity, line.weightText ?? '']),
+    Object.values(selectedAddons).map(line => [line.id, line.quantity]),
+  ])
+  const [startSnapshot] = useState(formSnapshot)
+  const dirty = formSnapshot !== startSnapshot
 
   useEffect(() => {
     const controller = new AbortController()
@@ -381,6 +413,7 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
       errors.submit = `This order is paid, so the total must stay ${peso(paidTotal)}. To change the price, close this and tap Undo payment first.`
     }
     if (isLate && orderDate > today) errors.orderDate = 'Choose today or an earlier day'
+    if (!isEditing && pickupTime && pickupTime.slice(0, 10) < orderDate) errors.pickup = 'The pickup time is in the past. Choose a later time.'
     if (missingWeight) errors.weight = `Enter the weight for ${missingWeight.name}`
     if (customOn) {
       if (customAmount === null || customAmount < 0) errors.custom = 'Enter the amount to charge, or tap Free'
@@ -515,10 +548,14 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
   )
 
   const handleClose = () => {
-    if (submittingRef.current) return
-    if (retryLocked && !window.confirm('This order may have been saved. Close and check the order list before registering it again?')) return
+    if (submittingRef.current || askLeave) return
+    if (retryLocked) return setAskLeave('retry')
+    if (dirty) return setAskLeave('unsaved')
     onClose()
   }
+
+  // The phone's Back button closes the form the same way as the X (asking first if needed).
+  useBackButton(true, handleClose)
 
   return (
    <div className="fixed inset-0 z-[60] flex flex-col bg-puti">
@@ -644,21 +681,57 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
                 maxLength={40}
                 value={customerPhone}
                 autoComplete="off"
+                inputMode="tel"
+                placeholder="0917 123 4567"
                 onChange={event => editCustomerField('phone', event.target.value)}
-                onFocus={() => setSuggestFor('phone')}
-                onBlur={() => setSuggestFor(null)}
+                onFocus={() => { setSuggestFor('phone'); setPhoneTouched(false) }}
+                onBlur={() => { setSuggestFor(null); setPhoneTouched(true) }}
               />
               {suggestionList('phone')}
+              {phoneTouched && phoneHint(customerPhone) && (
+                <span role="status" className="mt-1.5 block text-sm font-normal text-warning">{phoneHint(customerPhone)}</span>
+              )}
             </label>
-            <label className="text-sm font-medium text-uling">
-              Pickup <span className="font-normal text-muted">(Manila time)</span>
-              <input
-                className="mt-1.5 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink border-line"
-                type="datetime-local"
-                value={pickupTime}
-                onChange={event => setPickupTime(event.target.value)}
-              />
-            </label>
+            <fieldset className="text-sm font-medium text-uling">
+              <legend className="mb-1.5">When will they pick it up? <span className="font-normal text-muted">(optional)</span></legend>
+              <div className="flex flex-wrap gap-2">
+                {pickupChoicesNow.map(choice => (
+                  <button
+                    key={choice.value}
+                    type="button"
+                    aria-pressed={!pickupOther && pickupTime === choice.value}
+                    onClick={() => {
+                      const same = !pickupOther && pickupTime === choice.value
+                      setPickupOther(false)
+                      setPickupTime(same ? '' : choice.value)
+                      setErrors(p => ({ ...p, pickup: null }))
+                    }}
+                    className={`min-h-12 rounded-control border px-3 text-sm ${!pickupOther && pickupTime === choice.value ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  aria-pressed={pickupOther}
+                  onClick={() => setPickupOther(value => !value)}
+                  className={`min-h-12 rounded-control border px-3 text-sm ${pickupOther ? 'border-tina-ink bg-tina-50 font-semibold text-tina-ink' : 'border-line bg-surface text-uling hover:bg-puti'}`}
+                >
+                  Other time
+                </button>
+              </div>
+              {pickupOther && (
+                <input
+                  aria-label="Pickup date and time"
+                  className={`mt-2 block w-full h-12 rounded-control border bg-surface px-3.5 text-base text-uling placeholder:text-muted outline-none transition-colors focus:border-tina-ink focus:ring-1 focus:ring-tina-ink ${errors.pickup ? 'border-danger' : 'border-line'}`}
+                  type="datetime-local"
+                  min={isEditing ? undefined : `${orderDate}T00:00`}
+                  value={pickupTime}
+                  onChange={event => { setPickupTime(event.target.value); setErrors(p => ({ ...p, pickup: null })) }}
+                />
+              )}
+              {errors.pickup && <p className="mt-1.5 text-sm font-normal text-danger">{errors.pickup}</p>}
+            </fieldset>
           </div>
 
           {canBackdate && (
@@ -1083,6 +1156,19 @@ export default function NewOrderForm({ order, customerId, onClose, onCreated }) 
           </p>
         )}
       </footer>
+
+      <ConfirmModal
+        isOpen={askLeave !== null}
+        tone="danger"
+        message={askLeave === 'retry' ? 'This order may already be saved' : 'Leave without saving?'}
+        detail={askLeave === 'retry'
+          ? 'Check the order list before typing it again, so it is not entered twice.'
+          : 'What you typed for this order will be lost.'}
+        cancelLabel={askLeave === 'retry' ? 'Stay here' : 'Keep typing'}
+        confirmLabel={askLeave === 'retry' ? 'Close and check' : 'Leave'}
+        onCancel={() => setAskLeave(null)}
+        onConfirm={() => { setAskLeave(null); onClose() }}
+      />
     </div>
   )
 }

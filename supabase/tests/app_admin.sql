@@ -37,7 +37,7 @@ begin
       or has_function_privilege('anon', 'public.admin_tenants()', 'execute')
       or has_function_privilege('authenticated', 'public.app_admin_create_tenant(uuid, uuid, text, text, text, bigint, numeric)', 'execute')
       or has_function_privilege('authenticated', 'public.app_admin_reset(uuid, uuid)', 'execute')
-      or not has_function_privilege('service_role', 'public.app_admin_add_staff(uuid, uuid, uuid, text, text)', 'execute')
+      or not has_function_privilege('service_role', 'public.app_admin_add_staff(uuid, uuid, uuid, text, text, uuid)', 'execute')
       or has_table_privilege('authenticated', 'laundry_private.subscription_payments', 'select')
       or has_table_privilege('authenticated', 'laundry_private.shop_accounts', 'select') then
     raise exception 'app admin functions or tables have the wrong permissions';

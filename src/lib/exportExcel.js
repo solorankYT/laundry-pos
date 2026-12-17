@@ -55,7 +55,7 @@ function orderDetails(orders, rangeLabel, names) {
       addons ?? '',
       Number(order.total),
       isVoided || order.payment_status ? 0 : Number(order.total),
-      isVoided ? 'Voided' : order.payment_status ? 'Paid' : 'Unpaid',
+      isVoided ? 'Cancelled' : order.payment_status ? 'Paid' : 'Unpaid',
       ORDER_STATUS_LABELS[order.status] ?? order.status,
       staffName(names, order.created_by, order.created_by_email ?? ''),
     ];
@@ -85,7 +85,7 @@ function paymentDetails(payments, rangeLabel, names) {
 }
 
 function dailyClose(orders, payments, rangeLabel) {
-  const columns = ['Business Day', 'Orders Opened', 'Voided Orders', 'Order Value', 'Cash Collected', 'GCash Collected', 'Other Collected', 'Total Collected', 'Outstanding on Orders Opened'];
+  const columns = ['Business Day', 'Orders Opened', 'Cancelled Orders', 'Order Value', 'Cash Collected', 'GCash Collected', 'Other Collected', 'Total Collected', 'Outstanding on Orders Opened'];
   function closeRow(label, report) {
     const methods = Object.fromEntries(report.collections.byMethod.map(({ method, amount }) => [method, amount]));
     return [
