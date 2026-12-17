@@ -312,13 +312,16 @@ export default function Orders() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6rem-env(safe-area-inset-bottom))] bg-puti md:h-dvh">
+    // Phones: the whole page scrolls, with search and the status tabs pinned on top, so the
+    // list gets the full screen. Tablets and up: the header stays put and the list scrolls.
+    <div className="flex bg-puti md:h-dvh">
 
-      <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="relative flex min-w-0 flex-1 flex-col md:overflow-hidden">
         <h1 className="sr-only">Orders</h1>
 
+        <div className="sticky top-0 z-20 shadow-[0_1px_0_var(--color-line)] md:static md:shadow-none">
         {/* SEARCH + NEW ORDER */}
-        <div className="bg-surface px-4 pt-3 pb-2 flex items-center gap-3 md:px-6 md:pt-4">
+        <div className="bg-surface px-3 pt-2.5 pb-1.5 flex items-center gap-3 md:px-6 md:pt-4 md:pb-2">
 
           <div className="flex-1 relative">
 
@@ -334,7 +337,7 @@ export default function Orders() {
             <input
               ref={searchRef}
               type="search"
-              placeholder="Search name, claim #, or phone"
+              placeholder="Name, claim #, or phone"
               aria-label="Search orders across all statuses"
               maxLength={120}
               value={search}
@@ -394,10 +397,11 @@ export default function Orders() {
         {/* FILTER TABS */}
         <div className="
           bg-surface
-          border-b border-line
-          px-2 md:px-4
+          md:border-b md:border-line
+          px-1.5 md:px-4
           flex
           overflow-x-auto
+          [scrollbar-width:none]
         " role="group" aria-label="Filter orders by status">
           {TABS.map(tab => {
             const isActive = !search.trim() && filter === tab.key
@@ -410,10 +414,10 @@ export default function Orders() {
                 aria-pressed={isActive}
                 className={`
                   relative shrink-0
-                  h-12 px-1.5 sm:px-3
+                  h-12 px-2.5 sm:px-3
                   text-sm
                   transition-colors
-                  after:absolute after:inset-x-1.5 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
+                  after:absolute after:inset-x-2.5 sm:after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-full
 
                   ${
                     isActive
@@ -431,6 +435,7 @@ export default function Orders() {
               </button>
             )
           })}
+        </div>
         </div>
 
         <OrderFilters
@@ -468,7 +473,7 @@ export default function Orders() {
         )}
 
         {/* ORDER LIST */}
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
 
           {loadError ? (
             <Notice className="mx-4 mt-4 md:mx-6">

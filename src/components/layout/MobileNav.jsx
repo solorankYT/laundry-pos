@@ -20,7 +20,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
         className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 flex items-center gap-2 md:hidden"
       >
         <div className="flex min-w-0 flex-1 items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-raised">
-          {items.map(({ path, label, icon }) => (
+          {items.map(({ path, label, shortLabel, icon }) => (
             <NavLink
               key={path}
               to={path}
@@ -29,7 +29,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
               }
             >
               {createElement(icon, { size: 20, 'aria-hidden': true })}
-              <span className="max-w-full truncate text-xs font-medium leading-none tracking-tight">{label}</span>
+              <span className="max-w-full truncate text-[11px] font-medium leading-none tracking-tight min-[400px]:text-xs">{shortLabel ?? label}</span>
             </NavLink>
           ))}
           <button
@@ -41,7 +41,7 @@ export default function MobileNav({ items, moreItems, email, shopName, onSignOut
             className={`${ITEM_CLASS} ${moreOpen || onMorePage ? 'bg-tina-50 text-tina-ink' : 'text-muted'}`}
           >
             <Ellipsis size={20} aria-hidden="true" />
-            <span className="max-w-full truncate text-xs font-medium leading-none tracking-tight">More</span>
+            <span className="max-w-full truncate text-[11px] font-medium leading-none tracking-tight min-[400px]:text-xs">More</span>
           </button>
         </div>
         {canAddOrder && (

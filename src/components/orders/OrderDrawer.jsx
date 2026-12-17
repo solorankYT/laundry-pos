@@ -19,6 +19,9 @@ import { useAuth } from '../../hooks/useAuth'
 import { businessDateKey } from '../../lib/dateRanges'
 import OrderDatePicker from './OrderDatePicker'
 
+// Secondary order actions: icon over a short label on phones, side by side from sm up.
+const SMALL_ACTION = 'min-w-0 max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs'
+
 // Quick reasons for Undo payment, so nobody has to type.
 const UNDO_REASONS = ['Not paid yet', 'Wrong payment method', 'Wrong order', 'Other']
 
@@ -256,8 +259,12 @@ export default function OrderDrawer({
           <div className="h-1 w-9 rounded-full bg-line" />
         </div>
 
+        {/* Phones: header, totals and details scroll together, so the details always have room;
+            only the actions stay pinned. Larger screens: the header stays and the details scroll. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain md:overflow-hidden">
+
         {/* HEADER: tag, customer, close */}
-        <header className="px-5 pt-3 md:pt-6">
+        <header className="px-5 pt-2 md:pt-6">
           <div className="flex items-start justify-between gap-3">
             <ClaimTag code={code} size="lg" />
             <button
@@ -269,7 +276,7 @@ export default function OrderDrawer({
               <X size={20} aria-hidden="true" />
             </button>
           </div>
-          <h2 className="mt-4 text-title text-uling">
+          <h2 className="mt-2 text-title text-uling md:mt-4">
             {order.customer_name}
           </h2>
           <p className="mt-1 text-sm text-muted">
@@ -310,13 +317,13 @@ export default function OrderDrawer({
         </div>}
 
         {tab === 'history' && !panel && (
-          <div id="order-panel-history" role="tabpanel" aria-labelledby="order-tab-history" className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-line px-5 py-4">
+          <div id="order-panel-history" role="tabpanel" aria-labelledby="order-tab-history" className="mt-3 border-t border-line px-5 py-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
             <OrderHistory order={order} />
           </div>
         )}
 
         {/* DETAILS */}
-        <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details' || Boolean(panel)} className="mt-3 min-h-0 flex-1 space-y-5 overflow-y-auto border-t border-line px-5 py-4">
+        <div id="order-panel-details" role="tabpanel" aria-labelledby="order-tab-details" hidden={tab !== 'details' || Boolean(panel)} className="mt-3 space-y-5 border-t border-line px-5 py-4 md:min-h-0 md:flex-1 md:overflow-y-auto">
           <section aria-labelledby="order-items-heading">
             <h3 id="order-items-heading" className="num mb-1 text-base font-semibold text-uling">
               {items.length} {items.length === 1 ? 'item' : 'items'}
@@ -390,6 +397,8 @@ export default function OrderDrawer({
               </div>
             </section>
           )}
+        </div>
+
         </div>
 
         {/* ACTIONS */}
@@ -577,34 +586,35 @@ export default function OrderDrawer({
               )}
               {releaseBlocked && <p className="text-center text-xs text-muted">Release after payment.</p>}
 
-              <div className="flex flex-wrap gap-1 pt-1">
+              {/* Phones: one row of small icon buttons, so the pinned bar stays short. */}
+              <div className="flex gap-1 pt-1 sm:flex-wrap">
                 {/* The stub goes out when the order is made; once released it has been handed back. */}
                 {!completed && (
-                  <button type="button" onClick={printStub} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                  <button type="button" onClick={printStub} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent`}>
                     <Printer size={20} aria-hidden="true" />
-                    Print claim stub
+                    <span>Print<span className="max-sm:hidden"> claim</span> stub</span>
                   </button>
                 )}
                 {canEditOrder && onEdit && (
-                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                  <button type="button" onClick={() => onEdit(order)} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent`}>
                     <Pencil size={20} aria-hidden="true" />
                     Edit
                   </button>
                 )}
                 {canUndoPayment && onUndoPayment && (
-                  <button type="button" onClick={() => showPanel('undo')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent`}>
+                  <button type="button" onClick={() => showPanel('undo')} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent`}>
                     <Undo2 size={20} aria-hidden="true" />
-                    Undo payment
+                    <span>Undo<span className="max-sm:hidden"> payment</span></span>
                   </button>
                 )}
                 {canEditOrder && !hasPayment && onVoid && (
-                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
+                  <button type="button" onClick={() => showPanel('void')} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Ban size={20} aria-hidden="true" />
                     Void
                   </button>
                 )}
                 {onDelete && (
-                  <button type="button" onClick={() => showPanel('delete')} disabled={updating} className={`flex-1 ${button('quiet')} bg-transparent text-danger hover:bg-danger-bg`}>
+                  <button type="button" onClick={() => showPanel('delete')} disabled={updating} className={`flex-1 ${button('quiet')} ${SMALL_ACTION} bg-transparent text-danger hover:bg-danger-bg`}>
                     <Trash2 size={20} aria-hidden="true" />
                     Delete
                   </button>
