@@ -1,8 +1,10 @@
 import { supabase } from './supabase.js';
 import { businessDateKey } from './dateRanges.js';
+import { staffName } from './staffNames.js';
 
 // What owners spend money on. `drawer` is cash taken out of the drawer during a shift,
 // which the Cash page records; it is counted automatically and never entered twice.
+// A salary paid from the drawer counts under Salaries.
 export const EXPENSE_CATEGORIES = [
   { key: 'rent', label: 'Rent' },
   { key: 'salaries', label: 'Salaries' },
@@ -35,7 +37,7 @@ export async function fetchExpenses({ start, end }, startKey, endKey) {
       .order('spent_on', { ascending: false })
       .order('recorded_at', { ascending: false }),
     supabase.from('cash_outs')
-      .select('id, amount, reason, recorded_at, recorded_by, cash_shifts(branch_id)')
+      .select('id, amount, reason, kind, paid_to, recorded_at, recorded_by, cash_shifts(branch_id)')
       .gte('recorded_at', start.toISOString())
       .lt('recorded_at', end.toISOString())
       .order('recorded_at', { ascending: false }),
@@ -59,15 +61,21 @@ export async function fetchExpenses({ start, end }, startKey, endKey) {
       id: `drawer-${row.id}`,
       source: 'drawer',
       day: businessDateKey(row.recorded_at),
-      category: 'drawer',
+      category: row.kind === 'salary' ? 'salaries' : 'drawer',
       amount: Number(row.amount),
-      note: row.reason,
+      note: row.kind === 'salary' ? null : row.reason,
+      paidTo: row.paid_to ?? null,
       branchId: row.cash_shifts?.branch_id ?? null,
       recordedBy: row.recorded_by,
       at: row.recorded_at,
     })),
   ];
   return rows.sort((a, b) => (b.day.localeCompare(a.day)) || b.at.localeCompare(a.at));
+}
+
+// The note shown with an expense; a salary from the drawer says who got it.
+export function expenseNote(row, names) {
+  return row.paidTo ? `Paid to ${staffName(names, row.paidTo)}` : row.note;
 }
 
 export function sumExpenses(rows) {

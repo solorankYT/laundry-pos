@@ -23,6 +23,7 @@ import {
   EXPENSE_CATEGORIES,
   categoryLabel,
   deleteExpense,
+  expenseNote,
   expensesByCategory,
   fetchExpenses,
   saveExpense,
@@ -403,7 +404,7 @@ function ExpenseList({ rows, days, branchNames, names, onEdit }) {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-uling">
                           {categoryLabel(row.category)}
-                          {row.note && <span className="font-normal text-muted"> · {row.note}</span>}
+                          {expenseNote(row, names) && <span className="font-normal text-muted"> · {expenseNote(row, names)}</span>}
                         </p>
                         <p className="truncate text-sm text-muted">
                           {row.source === 'drawer' ? 'Taken from the drawer' : 'Recorded'} by {staffName(names, row.recordedBy)}

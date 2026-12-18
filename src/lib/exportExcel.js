@@ -8,7 +8,7 @@ import {
   summarizeReport,
 } from './dashboardData.js';
 import { fetchStaffNames, staffName } from './staffNames.js';
-import { categoryLabel, fetchExpenses, sumExpenses } from './expenses.js';
+import { categoryLabel, expenseNote, fetchExpenses, sumExpenses } from './expenses.js';
 import { businessDateKey, BUSINESS_TIME_ZONE, formatRangeLabel, formatDateTime } from './dateRanges.js';
 
 const PESO_FMT = '"₱"#,##0.00';
@@ -138,7 +138,7 @@ function profitSheet(payments, expenses, rangeLabel, names) {
   const rows = expenses.map((row) => [
     row.day,
     categoryLabel(row.category),
-    row.note ?? '',
+    expenseNote(row, names) ?? '',
     row.amount,
     row.source === 'drawer' ? 'Cash drawer' : 'Expense entry',
     staffName(names, row.recordedBy, ''),
